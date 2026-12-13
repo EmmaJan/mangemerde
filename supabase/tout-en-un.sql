@@ -1,4 +1,4 @@
--- MangeMerde : les 3 migrations d'un coup, à coller une seule fois dans l'éditeur SQL de Supabase.
+-- MangeMerde : les migrations d'un coup, à coller une seule fois dans l'éditeur SQL de Supabase.
 -- Généré à partir de supabase/migrations/ (ne pas modifier à la main).
 
 -- ═══ 0001_init.sql ═══
@@ -223,3 +223,18 @@ $$;
 
 create trigger sortie_pas_dans_le_futur before insert or update of date on public.visits
   for each row execute function public.sortie_pas_dans_le_futur();
+
+-- ═══ 0004_securite.sql ═══
+-- Corrections signalées par l'outil de sécurité de Supabase.
+
+-- Les fonctions qui lisent sans passer par les règles d'accès ne servent qu'aux amies connectées :
+-- personne d'autre (rôle anon, ou tout le monde par défaut) ne peut les appeler.
+revoke execute on function public.est_membre(), public.nb_membres(), public.revelee_pour_moi(uuid),
+  public.statuts_notes(uuid), public.reveler_quand_meme(uuid) from public, anon;
+grant execute on function public.est_membre(), public.nb_membres(), public.revelee_pour_moi(uuid),
+  public.statuts_notes(uuid), public.reveler_quand_meme(uuid) to authenticated;
+
+-- Chemin de recherche fixe, pour qu'aucune fonction ne puisse être détournée par un objet homonyme.
+alter function public.ping() set search_path = public;
+alter function public.proteger_note_validee() set search_path = public;
+alter function public.sortie_pas_dans_le_futur() set search_path = public;
