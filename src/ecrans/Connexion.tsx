@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { store, type Profil } from '../data';
 import { asset, Avatar, Bouton, Champ, CodeConnexion, InstallerApp, Message } from '../ds';
+import { biometrieIci, textesBiometrie } from '../lib/biometrie';
 
 const CLE_EMAIL = 'mangemerde-email';
 const CLE_PASSKEY = 'mangemerde-passkey';
@@ -49,6 +50,7 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
   const [essai, setEssai] = useState(0);
   const [connectee, setConnectee] = useState<string | null>(null);
   const passkeyIci = store.passkeyPossible() && lire(CLE_PASSKEY) === '1';
+  const bio = textesBiometrie(biometrieIci());
 
   async function envoyer() {
     setOccupee(true);
@@ -70,7 +72,7 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
       await store.verifierCode(email.trim(), code);
       const id = await store.session();
       if (!id) return;
-      // Première connexion sur ce téléphone : on propose Face ID pour les suivantes.
+      // Première connexion sur ce téléphone : on propose Face ID ou Touch ID pour les suivantes.
       if (store.passkeyPossible() && lire(CLE_PASSKEY) === null) { setConnectee(id); setEtape('faceid'); }
       else onConnectee(id);
     } catch {
@@ -84,7 +86,7 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
     try {
       onConnectee(await store.connexionPasskey());
     } catch {
-      setErreur("Face ID n'a pas marché. Reçois un code par e-mail.");
+      setErreur("Ça n'a pas marché. Reçois un code par e-mail.");
     }
   }
 
@@ -106,10 +108,10 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
         <Logo />
         <div className="flex flex-col gap-(--space-1)">
           <h1 className="titre-2">Plus de code</h1>
-          <p className="corps">La prochaine fois, ton visage suffit.</p>
+          <p className="corps">{bio.phrase}</p>
         </div>
         <div className="flex flex-col gap-(--space-2)">
-          <Bouton pleineLargeur disabled={occupee} onClick={() => void activerFaceId()}>Utiliser Face ID</Bouton>
+          <Bouton pleineLargeur disabled={occupee} onClick={() => void activerFaceId()}>{bio.bouton}</Bouton>
           <Bouton variante="discret" pleineLargeur onClick={() => { ecrire(CLE_PASSKEY, '0'); onConnectee(connectee!); }}>Plus tard</Bouton>
         </div>
       </main>
@@ -136,7 +138,7 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
       <h1 className="titre-2">Connexion</h1>
       {passkeyIci && (
         <>
-          <Bouton pleineLargeur onClick={() => void avecFaceId()}>Utiliser Face ID</Bouton>
+          <Bouton pleineLargeur onClick={() => void avecFaceId()}>{bio.bouton === 'Activer' ? 'Se connecter sans code' : bio.bouton}</Bouton>
           <p className="legende text-center text-(--ink-muted)">Ou reçois un code par e-mail :</p>
         </>
       )}

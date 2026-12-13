@@ -26,8 +26,8 @@ PWA en React, TypeScript et Vite, avec Supabase pour les données. Le design sys
 | Carte | Repères des restos testés (avec la note) et à tester, filtres, fiche courte et itinéraire vélo. Il faut la clé Google Maps : en démo, la carte ne s'affiche pas. |
 | Moi | Avatar (une couleur par amie) et app pour le vélo. |
 | Installer | Sur iPhone dans Safari : les 3 étapes pour mettre l'app sur l'écran d'accueil, ou « Continuer dans Safari ». |
-| Connexion | Code à 6 chiffres reçu par e-mail, puis « Plus de code » propose Face ID (passkey). Les fois suivantes, « Utiliser Face ID » ; le code par e-mail reste en secours. |
-| Accueil | Une fois par amie : « Salut DD » avec son avatar déjà choisi (modifiable), puis 3 écrans courts qu'on peut passer, illustrés avec vos vrais restos et vos avatars. |
+| Connexion | Code à 6 chiffres reçu par e-mail, puis « Plus de code » propose Face ID ou Touch ID selon le modèle d'iPhone (passkey). Les fois suivantes, un bouton suffit ; le code par e-mail reste en secours. |
+| Accueil | Une fois, et différent pour chacune. Emma : son avatar, puis « Avant le jour J » (compte de DD prêt, Mélanie passée ou non, souvenirs ajoutés). Mélanie : l'avatar qu'Emma lui a gardé, « Motus » pour garder le secret, puis la visite guidée. DD : l'avatar qu'on lui a gardé, la visite guidée, ses souvenirs et la sortie du jour. Les textes sont dans `src/contenu/accueils.ts`. |
 | Souvenirs | Emma ajoute les restos faits avant l'app (Nos restos > Ajouter un souvenir, avec la date). À la fin de l'accueil, « Vos souvenirs » les liste à noter et ouvre la sortie du jour. Une sortie n'est jamais dans le futur. |
 
 ## Le jour de la surprise

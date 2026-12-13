@@ -2,33 +2,31 @@ import { useState } from 'react';
 import type { Profil } from '../data';
 import { aujourdhui, pastilleDate } from '../domain/regles';
 import {
-  Avatar, BandeauHero, BasculeVue, Bouton, CarteSortie, ChoixAvatar, Critere, Distinction, LigneResto, Mascotte,
+  Avatar, BandeauHero, BasculeVue, Bouton, CarteSortie, ChoixAvatar, Critere, Distinction, Icone, LigneResto, Mascotte,
   Message, NoteChiffre, StatutCopine, type AvatarValeur
 } from '../ds';
+import { PREPARATION, SECRET, VISITE, phraseSalut, roleDe, type Role } from '../contenu/accueils';
 import { aller, useApp } from '../lib/app';
 import { Barre } from './Onglets';
 
-const COULEURS: Record<AvatarValeur['couleur'], string> = {
-  rose: 'le rose', orange: "l'orange", sauge: 'le vert sauge', sable: 'le sable', foret: 'le vert forêt'
-};
-const ACCESSOIRES: Record<AvatarValeur['accessoire'], string> = {
-  classique: 'la merde classique', beret: 'un béret', lunettes: 'des lunettes', toque: 'une toque', noeud: 'un nœud pap', moustache: 'une moustache'
-};
-
-/** « On t'a gardé l'orange et un béret. » */
-export const phraseAvatar = (a: AvatarValeur) => `On t'a gardé ${COULEURS[a.couleur]} et ${ACCESSOIRES[a.accessoire]}. Tu changes ce que tu veux.`;
-
 /**
- * Le jour de la surprise : « Salut DD », son avatar déjà choisi, puis 3 écrans courts
- * qu'on peut passer. Vu une seule fois par chacune.
+ * Première ouverture, différente pour chacune (voir src/contenu/accueils.ts) :
+ * Emma prépare le jour J, Mélanie garde le secret, DD découvre tout au resto.
+ * Vu une seule fois.
  */
 export function Accueil() {
-  const { moi, store, recharger, aNoter, sorties } = useApp();
-  const [etape, setEtape] = useState(0);
+  const { moi, profils, store, recharger, aNoter, sorties } = useApp();
+  const role = roleDe(moi);
   const [avatar, setAvatar] = useState<AvatarValeur>(moi.avatar);
   const [erreur, setErreur] = useState<string | null>(null);
+  // Les écrans de chacune, dans l'ordre.
+  const ecrans: Ecran[] = role === 'creatrice' ? ['salut', 'preparation']
+    : role === 'complice' ? ['salut', 'secret', 1, 2, 3]
+    : ['salut', 1, 2, 3];
+  const [i, setI] = useState(0);
+  const parNom = (r: Role) => profils.find((p) => p.id !== moi.id && roleDe(p) === r);
 
-  async function terminer() {
+  async function terminer(ensuite?: string) {
     setErreur(null);
     try {
       await store.modifierProfil({ avatar, accueillie: true });
@@ -36,19 +34,36 @@ export function Accueil() {
       setErreur("Ça n'a pas été enregistré. Vérifie le réseau et réessaie.");
       return;
     }
-    // Des souvenirs attendent sa note : on les montre. Sinon, la sortie du jour si elle existe.
     const souvenirs = aNoter.filter((s) => s.date < aujourdhui());
     const duJour = sorties.find((s) => s.date === aujourdhui());
     await recharger();
-    if (souvenirs.length > 0) aller('souvenirs', true);
+    if (ensuite) aller(ensuite, true);
+    else if (souvenirs.length > 0 && role !== 'creatrice') aller('souvenirs', true);
     else aller(duJour ? `sortie/${duJour.id}` : '', true);
   }
 
-  if (etape === 0) return <Salut avatar={avatar} onAvatar={setAvatar} onContinuer={() => setEtape(1)} />;
-  return <Tuto etape={etape} onSuivant={() => (etape < 3 ? setEtape(etape + 1) : void terminer())} onPasser={() => void terminer()} erreur={erreur} />;
+  const suivant = () => (i < ecrans.length - 1 ? setI(i + 1) : void terminer());
+  const ecran = ecrans[i];
+
+  if (ecran === 'salut') {
+    const phrase = phraseSalut(role, moi.avatar, parNom('creatrice')?.prenom ?? 'Emma');
+    return <Salut avatar={avatar} phrase={phrase} onAvatar={setAvatar} onContinuer={suivant} />;
+  }
+  if (ecran === 'preparation') {
+    return <Preparation surprise={parNom('surprise')} complice={parNom('complice')} erreur={erreur}
+      onSouvenir={() => void terminer('souvenir')} onTerminer={() => void terminer()} />;
+  }
+  if (ecran === 'secret') {
+    return <Secret surprise={parNom('surprise')?.prenom ?? 'DD'} createrice={parNom('creatrice')?.prenom ?? 'Emma'} onContinuer={suivant} />;
+  }
+  return <Tuto etape={ecran} onSuivant={suivant} onPasser={() => void terminer()} erreur={erreur} />;
 }
 
-function Salut({ avatar, onAvatar, onContinuer }: { avatar: AvatarValeur; onAvatar: (a: AvatarValeur) => void; onContinuer: () => void }) {
+type Ecran = 'salut' | 'preparation' | 'secret' | 1 | 2 | 3;
+
+function Salut({ avatar, phrase, onAvatar, onContinuer }: {
+  avatar: AvatarValeur; phrase: string; onAvatar: (a: AvatarValeur) => void; onContinuer: () => void;
+}) {
   const { moi, profils } = useApp();
   const prises = Object.fromEntries(profils.filter((p) => p.id !== moi.id).map((p) => [p.avatar.couleur, p.prenom]));
   return (
@@ -57,7 +72,7 @@ function Salut({ avatar, onAvatar, onContinuer }: { avatar: AvatarValeur; onAvat
         <Avatar avatar={avatar} nom={moi.prenom} taille={88} />
       </BandeauHero>
       <div className="flex flex-col gap-(--space-4) px-(--space-4)">
-        <p className="corps-l">{phraseAvatar(moi.avatar)}</p>
+        <p className="corps-l">{phrase}</p>
         <ChoixAvatar nom={moi.prenom} valeur={avatar} prises={prises} apercu={false} onChange={onAvatar} />
         <Bouton pleineLargeur onClick={onContinuer}>Continuer</Bouton>
       </div>
@@ -65,15 +80,59 @@ function Salut({ avatar, onAvatar, onContinuer }: { avatar: AvatarValeur; onAvat
   );
 }
 
-const TEXTES = [
-  null,
-  { titre: 'À tester', texte: 'Le carnet qui ne reste pas à la maison. Chacune y ajoute les restos qui lui font envie.' },
-  { titre: 'À table', texte: 'Au resto, une photo quand les plats arrivent. Une note dans un temps mort.' },
-  { titre: 'La révélation', texte: 'Personne ne voit rien avant que les 3 aient noté. Ensuite, on sait enfin qui mange de la merde.' }
-];
+/** Emma : ce qui est prêt avant le jour J, calculé à partir des données. */
+function Preparation({ surprise, complice, erreur, onSouvenir, onTerminer }: {
+  surprise?: Profil; complice?: Profil; erreur: string | null; onSouvenir: () => void; onTerminer: () => void;
+}) {
+  const { sorties } = useApp();
+  const souvenirs = sorties.filter((s) => s.date < aujourdhui()).length;
+  const lignes = [
+    surprise && { ok: true, texte: PREPARATION.compte(surprise.prenom), avatar: surprise },
+    complice && { ok: complice.accueillie, texte: PREPARATION.complice(complice.prenom, complice.accueillie), avatar: complice },
+    { ok: souvenirs > 0, texte: PREPARATION.souvenirs(souvenirs) }
+  ].filter(Boolean) as { ok: boolean; texte: string; avatar?: Profil }[];
+
+  return (
+    <main className="ecran">
+      <h1 className="titre-1">{PREPARATION.titre}</h1>
+      <ul className="flex flex-col gap-(--space-2)">
+        {lignes.map((l) => (
+          <li key={l.texte} className="flex items-center gap-(--space-3) rounded-(--radius-lg) bg-(--surface-raised) px-(--space-4) py-(--space-3)">
+            {l.avatar ? <Avatar avatar={l.avatar.avatar} nom={l.avatar.prenom} taille={40} /> : <span className="size-10" aria-hidden="true" />}
+            <span className="corps flex-1">{l.texte}</span>
+            <span className={`grid size-7 place-items-center rounded-full ${l.ok ? 'bg-(--brand) text-(--on-action)' : 'bg-(--surface-container) text-(--ink-muted)'}`}
+              aria-label={l.ok ? 'Fait' : 'À faire'}>
+              <Icone nom={l.ok ? 'check' : 'plus'} taille={16} />
+            </span>
+          </li>
+        ))}
+      </ul>
+      {erreur && <Message ton="erreur">{erreur}</Message>}
+      <div className="flex-1" />
+      <div className="flex flex-col gap-(--space-2)">
+        <Bouton variante="secondaire" icone="plus" pleineLargeur onClick={onSouvenir}>Ajouter un souvenir</Bouton>
+        <Bouton pleineLargeur onClick={onTerminer}>C'est prêt</Bouton>
+      </div>
+    </main>
+  );
+}
+
+/** Mélanie : garder le secret jusqu'au resto. */
+function Secret({ surprise, createrice, onContinuer }: { surprise: string; createrice: string; onContinuer: () => void }) {
+  return (
+    <main className="ecran">
+      <div className="flex flex-1 flex-col items-center justify-center gap-(--space-4) text-center">
+        <Mascotte note={null} taille={120} alt="" />
+        <h1 className="titre-1">{SECRET.titre}</h1>
+        <p className="corps-l">{SECRET.texte(surprise, createrice)}</p>
+      </div>
+      <Bouton pleineLargeur onClick={onContinuer}>Promis</Bouton>
+    </main>
+  );
+}
 
 function Tuto({ etape, onSuivant, onPasser, erreur }: { etape: number; onSuivant: () => void; onPasser: () => void; erreur: string | null }) {
-  const t = TEXTES[etape]!;
+  const t = VISITE[etape - 1];
   const derniere = etape === 3;
   return (
     <main className="flex h-dvh flex-col gap-(--space-4) px-(--space-4) pb-[calc(var(--space-6)+env(safe-area-inset-bottom))] pt-[calc(var(--space-4)+env(safe-area-inset-top))]">
