@@ -40,7 +40,7 @@ set request.jwt.claim.sub = :E;
 update ratings set commentaire = 'Top' where user_id = auth.uid() and commentaire is null;
 update ratings set commentaire = 'Autre' where user_id = auth.uid(); -- ERREUR attendue
 -- visites : pas de modif directe de revelee_le
-update visits set revelee_le = null;                                -- 0 ligne (pas de policy)
+update visits set revelee_le = null;                                -- ERREUR attendue (aucun droit de modifier)
 select revelee_le is not null as toujours_revelee from visits;
 -- retirer : un resto testé ne se retire pas, un resto jamais testé oui
 set request.jwt.claim.sub = :E;
@@ -93,3 +93,31 @@ set request.jwt.claim.sub = :M;
 update profiles set admin = true where id = auth.uid();                        -- ERREUR attendue (colonne interdite)
 update profiles set avatar = 'moustache' where id = auth.uid();                 -- 1 ligne
 reset role;
+
+-- durcissement (0008)
+set role anon;
+select count(*) from public.restaurants;                                       -- ERREUR attendue (anon n'a aucun droit)
+set role authenticated;
+set request.jwt.claim.sub = :E;
+update restaurants set nom = 'Piraté';                                         -- ERREUR attendue (pas de droit de modifier)
+update ratings set restaurant_id = (select id from restaurants where nom = 'Futur') where user_id = auth.uid(); -- ERREUR attendue (une note ne change pas de resto)
+update ratings set maj_le = now() where user_id = auth.uid();                  -- ERREUR attendue (colonne interdite)
+insert into restaurants (nom, regime, pourquoi) values ('Long', 'Vegan', repeat('x', 501)); -- ERREUR attendue (trop long)
+insert into ratings (restaurant_id, user_id, plats) select id, auth.uid(), 5 from restaurants where nom = 'Futur'
+  on conflict (restaurant_id, user_id) do update set restaurant_id = excluded.restaurant_id, user_id = excluded.user_id, plats = excluded.plats; -- 1 ligne (brouillon, comme l'app)
+insert into ratings (restaurant_id, user_id, plats) select id, auth.uid(), 7 from restaurants where nom = 'Futur'
+  on conflict (restaurant_id, user_id) do update set restaurant_id = excluded.restaurant_id, user_id = excluded.user_id, plats = excluded.plats; -- 1 ligne (mise à jour du brouillon)
+truncate public.ratings;                                                        -- ERREUR attendue
+select count(*) as invitations_lisibles from public.invitations;               -- ERREUR attendue
+insert into storage.objects (bucket_id, name) values ('photos', 'pas-une-sortie/x.jpg'); -- ERREUR attendue (dossier inconnu)
+insert into storage.objects (bucket_id, name) select 'photos', id::text || '/x.jpg' from visits limit 1; -- 1 ligne
+set realtime.topic = 'sortie:abc';
+insert into realtime.messages (topic) values ('sortie:abc');                   -- 1 ligne
+set realtime.topic = 'autre';
+insert into realtime.messages (topic) values ('autre');                        -- ERREUR attendue
+set request.jwt.claim.sub = :X;
+set realtime.topic = 'sortie:abc';
+insert into realtime.messages (topic) values ('sortie:abc');                   -- ERREUR attendue (intrus)
+reset role;
+reset request.jwt.claim.sub;
+select length(public.nouveau_code_invitation('Emma')) as code_sans_biais;     -- 9

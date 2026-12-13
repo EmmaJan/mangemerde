@@ -111,7 +111,7 @@ export function Noter({ id }: { id: string }) {
         </div>
 
         {mot ? (
-          <Champ libelle="Un mot sur ce resto" multiligne value={b.commentaire ?? ''}
+          <Champ libelle="Un mot sur ce resto" multiligne maxLength={1000} value={b.commentaire ?? ''}
             aide="Visible après la révélation."
             onChange={(e) => modifier({ commentaire: e.target.value || null })} />
         ) : (

@@ -281,7 +281,7 @@ function RevelationEcran({ d, recharger }: { d: DonneesSortie; recharger: () => 
           {erreur && <Message ton="erreur">{erreur}</Message>}
           {commentaire !== null ? (
             <form className="flex flex-col gap-(--space-2)" onSubmit={(e) => { e.preventDefault(); void envoyerCommentaire(); }}>
-              <Champ libelle="Ton commentaire" multiligne value={commentaire} autoFocus
+              <Champ libelle="Ton commentaire" multiligne maxLength={1000} value={commentaire} autoFocus
                 aide="Il ne pourra plus changer." onChange={(e) => setCommentaire(e.target.value)} />
               <Bouton type="submit" pleineLargeur disabled={!commentaire.trim()}>Publier</Bouton>
               <Bouton type="button" variante="discret" pleineLargeur onClick={() => setCommentaire(null)}>Annuler</Bouton>

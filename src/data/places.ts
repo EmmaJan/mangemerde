@@ -41,7 +41,7 @@ export function chargerGoogle<T>(bibliotheque: string): Promise<T> {
     const w = window as unknown as { google?: { maps: { importLibrary(n: string): Promise<unknown> } }; __mmGoogle?: () => void };
     w.__mmGoogle = () => resolve(w.google!.maps);
     const s = document.createElement('script');
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(CLE ?? '')}&v=weekly&language=fr&region=FR&loading=async&callback=__mmGoogle`;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(CLE ?? '')}&v=quarterly&language=fr&region=FR&loading=async&callback=__mmGoogle`;
     s.async = true;
     s.onerror = () => { api = null; reject(new Error('Google Maps ne répond pas')); };
     document.head.appendChild(s);

@@ -6,7 +6,11 @@ import type { Store } from '../data/types';
 const LARGEUR = 1600;
 const file = createStore('mangemerde-envois', 'photos');
 
+const TAILLE_MAX_ORIGINAL = 40 * 1024 * 1024;
+
 export async function compresser(fichier: File): Promise<Blob> {
+  // Seules les images passent, et pas les fichiers démesurés (ils feraient planter le téléphone).
+  if (!fichier.type.startsWith('image/') || fichier.size > TAILLE_MAX_ORIGINAL) throw new Error('Pas une photo');
   const url = URL.createObjectURL(fichier);
   try {
     const img = new Image();
@@ -50,8 +54,10 @@ export function viderFile(store: Store): Promise<void> {
 }
 
 export async function ajouterPhotos(store: Store, sortieId: string, fichiers: FileList | File[]) {
-  for (const f of Array.from(fichiers)) {
-    const blob = await compresser(f);
+  for (const f of Array.from(fichiers).slice(0, 10)) {
+    // Recompressée en JPEG : les métadonnées (dont la position GPS) disparaissent au passage.
+    const blob = await compresser(f).catch(() => null);
+    if (!blob) continue;
     await set(crypto.randomUUID(), { sortieId, blob, ajoutee: Date.now() } satisfies Envoi, file);
   }
   await viderFile(store);

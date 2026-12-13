@@ -141,7 +141,7 @@ function CarteGoogleMaps() {
             {p.note != null && <NoteChiffre valeur={p.note} taille="m" surDix={false} />}
           </button>
           {lien && (
-            <a href={lien} target="_blank" rel="noopener" aria-label={`Y aller à vélo : ${p.resto.nom}`}
+            <a href={lien} target="_blank" rel="noopener noreferrer" aria-label={`Y aller à vélo : ${p.resto.nom}`}
               className="bouton-rond bg-(--brand)! text-(--on-action)!">
               <Icone nom="bicycle" taille={24} />
             </a>

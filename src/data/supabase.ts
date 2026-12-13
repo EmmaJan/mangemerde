@@ -86,10 +86,10 @@ export function creerStoreSupabase(url: string, cle: string): Store {
       // La fonction connexion-invitation vérifie le code et renvoie un jeton à usage unique.
       const { data, error } = await sb.functions.invoke<{ token_hash?: string; erreur?: string }>('connexion-invitation', { body: { code } });
       if (error) {
-        let raison: 'code' | 'deja' | 'reseau' = 'reseau';
+        let raison: 'code' | 'deja' | 'trop' | 'reseau' = 'reseau';
         try {
           const corps = await (error as { context?: Response }).context?.json();
-          if (corps?.erreur === 'code' || corps?.erreur === 'deja') raison = corps.erreur;
+          if (corps?.erreur === 'code' || corps?.erreur === 'deja' || corps?.erreur === 'trop') raison = corps.erreur;
         } catch { /* réponse illisible : réseau */ }
         throw new ErreurCode(raison);
       }
@@ -223,7 +223,9 @@ export function creerStoreSupabase(url: string, cle: string): Store {
     },
 
     ecouter(sortieId, rappel) {
-      const canal = sb.channel(`sortie:${sortieId}`)
+      // Canal privé : seules les membres connectées peuvent l'écouter ou y écrire (règles sur realtime.messages).
+      void sb.realtime.setAuth();
+      const canal = sb.channel(`sortie:${sortieId}`, { config: { private: true } })
         .on('broadcast', { event: 'maj' }, rappel)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'visits', filter: `id=eq.${sortieId}` }, rappel)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'photos', filter: `visit_id=eq.${sortieId}` }, rappel)
@@ -237,7 +239,7 @@ export function creerStoreSupabase(url: string, cle: string): Store {
       void canaux.get(sortieId)?.send({ type: 'broadcast', event: 'maj', payload: {} });
     },
 
-    rechercher: (texte) => (placesDisponible() ? rechercherGoogle(texte) : demo.rechercher(texte)),
+    rechercher: (texte) => (placesDisponible() ? rechercherGoogle(texte.slice(0, 100)) : demo.rechercher(texte.slice(0, 100))),
     infos: (placeId) => (placesDisponible() ? infosGoogle(placeId) : demo.infos(placeId)),
     suggestions: (ville) => (placesDisponible() ? suggestionsGoogle(ville) : demo.suggestions(ville))
   };

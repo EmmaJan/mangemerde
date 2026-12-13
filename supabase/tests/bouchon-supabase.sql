@@ -17,3 +17,13 @@ insert into auth.users values
  ('00000000-0000-0000-0000-00000000000a','mel@x.fr'),
  ('00000000-0000-0000-0000-00000000000d','dd@x.fr'),
  ('00000000-0000-0000-0000-0000000000ff','intrus@x.fr');
+
+-- Ce que Storage et Realtime fournissent, en version minimale.
+create or replace function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+alter table storage.buckets add column if not exists file_size_limit bigint, add column if not exists allowed_mime_types text[];
+create schema if not exists realtime;
+create table realtime.messages (id bigint generated always as identity, topic text);
+alter table realtime.messages enable row level security;
+create or replace function realtime.topic() returns text language sql stable as $$ select current_setting('realtime.topic', true) $$;
+grant usage on schema storage, realtime, extensions to authenticated;
+grant all on storage.objects, realtime.messages to authenticated;

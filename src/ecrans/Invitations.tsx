@@ -11,8 +11,10 @@ function QrCode({ texte }: { texte: string }) {
   const qr = qrcode(0, 'M');
   qr.addData(texte);
   qr.make();
+  // Affiché comme une image : rien n'est injecté dans la page.
   const svg = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
-  return <div className="mx-auto w-56 rounded-(--radius-lg) bg-white p-(--space-2)" role="img" aria-label="QR code de connexion" dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`} alt="QR code de connexion"
+    className="mx-auto w-56 rounded-(--radius-lg) bg-white p-(--space-2)" />;
 }
 
 /**

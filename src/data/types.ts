@@ -24,7 +24,7 @@ export interface EtatInvitation {
 
 /** Ce qui peut mal tourner avec un code d'invitation. */
 export class ErreurCode extends Error {
-  constructor(readonly raison: 'code' | 'deja' | 'reseau') { super(raison); }
+  constructor(readonly raison: 'code' | 'deja' | 'trop' | 'reseau') { super(raison); }
 }
 
 export interface Resto {

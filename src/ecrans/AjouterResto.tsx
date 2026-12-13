@@ -133,9 +133,9 @@ function Formulaire({ lieu, resto, souvenir, onRetour }: { lieu: Lieu; resto: Re
           <BasculeVue valeur={regime} label="Régime" options={[['Végé', 'Végé'], ['Vegan', 'Vegan']]}
             onChange={(v) => setRegime(v as Regime)} />
         </div>}
-        {!resto && <Champ libelle="Cuisine" aide="Facultatif" placeholder="Libanaise, coréenne…" value={cuisine}
+        {!resto && <Champ libelle="Cuisine" aide="Facultatif" placeholder="Libanaise, coréenne…" maxLength={60} value={cuisine}
           onChange={(e) => setCuisine(e.target.value)} />}
-        {!souvenir && <Champ libelle="Pourquoi le tester ?" aide="Facultatif" multiligne placeholder="Vu sur le compte de…"
+        {!souvenir && <Champ libelle="Pourquoi le tester ?" aide="Facultatif" multiligne maxLength={500} placeholder="Vu sur le compte de…"
           value={pourquoi} onChange={(e) => setPourquoi(e.target.value)} />}
         {erreur && <Message ton="erreur">{erreur}</Message>}
         <div className="flex flex-col gap-(--space-2)">

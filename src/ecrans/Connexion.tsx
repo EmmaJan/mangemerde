@@ -64,6 +64,7 @@ function Installer({ onContinuer }: { onContinuer: () => void }) {
 const ERREURS = {
   code: 'Ce code ne marche pas.',
   deja: 'Ce code a déjà servi. Demande-en un nouveau.',
+  trop: "Trop d'essais. Réessaie dans un quart d'heure.",
   reseau: 'Pas de réseau. Réessaie dans un instant.'
 } as const;
 

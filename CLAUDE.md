@@ -8,3 +8,5 @@
 - Règles produit dans `src/domain/regles.ts` (testées) et appliquées côté serveur dans `supabase/migrations`. Toute nouvelle règle va aux deux endroits.
 - Google : seul le `place_id` est stocké. Note Google, horaires et photos se rechargent à l'affichage.
 - Avant de livrer : `npm test`, `npm run typecheck`, `npm run build`.
+- Dépendances en versions exactes (pas de `^`, `~`, `*`) : `.npmrc` a `save-exact=true`. Lancer `npm audit` avant de livrer.
+- Toute nouvelle table : RLS, droits par colonne, et une ligne dans `supabase/tests/regles.sql`. Voir `SECURITE.md`.

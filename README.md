@@ -82,6 +82,10 @@ Vercel ou Netlify : importe le dépôt, commande `npm run build`, dossier `dist`
 
 Le workflow `.github/workflows/garder-supabase-eveille.yml` appelle la base une fois par jour pour qu'elle ne soit pas mise en pause. Il lui faut les secrets `SUPABASE_URL` et `SUPABASE_ANON_KEY` dans le dépôt.
 
+## Sécurité
+
+Voir [SECURITE.md](SECURITE.md) : ce qui protège l'app, l'audit du 13 décembre 2026 et les réglages à faire à la main.
+
 ## Organisation du code
 
 ```

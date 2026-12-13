@@ -2,11 +2,15 @@
 // 1. Le code (8 caractères) est comparé à son empreinte dans public.invitations.
 // 2. Si le compte n'existe pas encore, il est créé (son profil suit, par le déclencheur creer_profil_invite).
 // 3. On génère un jeton de connexion à usage unique, que l'app échange contre une session (verifyOtp).
-// Un code sert une fois. Il reste valable 15 minutes après sa première utilisation, si le réseau a coupé.
-import { createClient } from 'npm:@supabase/supabase-js@2';
+// Un code sert une fois. Il reste valable 15 minutes après sa première utilisation, si le réseau a coupé,
+// et expire 7 jours après sa création. Au-delà de 10 essais ratés en 15 minutes, une adresse IP attend.
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 
 const ORIGINES = ['https://mangemerde.vercel.app', 'http://localhost:5173', 'http://localhost:5174', 'http://localhost:4173'];
 const GRACE_MS = 15 * 60 * 1000;
+const VALIDITE_MS = 7 * 24 * 60 * 60 * 1000;
+const FENETRE_MS = 15 * 60 * 1000;
+const ESSAIS_MAX = 10;
 
 function entetes(req: Request): Record<string, string> {
   const origine = req.headers.get('origin') ?? '';
@@ -46,15 +50,26 @@ Deno.serve(async (req) => {
     if (propre.length !== 8) return repondre({ erreur: 'code' }, 400);
 
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, cleSecrete(), { auth: { persistSession: false, autoRefreshToken: false } });
+
+    // Frein aux essais au hasard : 10 échecs en 15 minutes depuis la même adresse, et on attend.
+    const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'inconnue';
+    const depuis = new Date(Date.now() - FENETRE_MS).toISOString();
+    const { count } = await admin.from('tentatives_code').select('id', { count: 'exact', head: true }).eq('ip', ip).gte('le', depuis);
+    if ((count ?? 0) >= ESSAIS_MAX) return repondre({ erreur: 'trop' }, 429);
+    const echec = async (raison: 'code' | 'deja') => {
+      await admin.from('tentatives_code').insert({ ip });
+      await admin.from('tentatives_code').delete().lt('le', new Date(Date.now() - 24 * 3600 * 1000).toISOString());
+      await pause(800);
+      return repondre({ erreur: raison }, 400);
+    };
+
     const hash = await empreinte(propre);
     const { data: inv, error: e1 } = await admin.from('invitations')
-      .select('email, code_utilise_le').eq('code_hash', hash).maybeSingle();
+      .select('email, code_cree_le, code_utilise_le').eq('code_hash', hash).maybeSingle();
     if (e1) throw e1;
-    // Mauvais code : on ralentit, pour qu'essayer au hasard ne mène nulle part.
-    if (!inv) { await pause(800); return repondre({ erreur: 'code' }, 400); }
-    if (inv.code_utilise_le && Date.now() - new Date(inv.code_utilise_le).getTime() > GRACE_MS) {
-      return repondre({ erreur: 'deja' }, 400);
-    }
+    if (!inv) return echec('code');
+    if (inv.code_cree_le && Date.now() - new Date(inv.code_cree_le).getTime() > VALIDITE_MS) return echec('code');
+    if (inv.code_utilise_le && Date.now() - new Date(inv.code_utilise_le).getTime() > GRACE_MS) return echec('deja');
 
     let lien = await admin.auth.admin.generateLink({ type: 'magiclink', email: inv.email });
     if (lien.error) {

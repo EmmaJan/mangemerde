@@ -1,0 +1,13 @@
+# Mises à jour de sécurité proposées chaque semaine, en versions exactes (voir .npmrc).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    versioning-strategy: increase
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
