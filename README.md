@@ -53,7 +53,7 @@ Ouvre trois onglets sur l'adresse affichée et choisis une amie par onglet. Les 
 ## Brancher Supabase
 
 1. Crée un projet Supabase (offre gratuite).
-2. Dans l'éditeur SQL, exécute les fichiers de `supabase/migrations/` dans l'ordre (0001, 0002, 0003).
+2. Dans l'éditeur SQL, colle et exécute `supabase/tout-en-un.sql` (les 3 migrations d'un coup).
 3. Authentication > Sign In / Providers : désactive les inscriptions publiques. Dans Email, passe la durée du code à 10 minutes. Dans le modèle d'e-mail « Magic Link », affiche le code avec `{{ .Token }}` (sans lien).
 4. Authentication > Configuration > Passkeys : active les passkeys (bêta) et renseigne le domaine de l'app. Sans ça, la création échoue et l'app reste au code par e-mail sur ce téléphone.
 5. Authentication > Users > Add user : crée les 3 comptes, sans e-mail d'invitation.
