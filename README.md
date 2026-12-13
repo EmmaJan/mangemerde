@@ -26,7 +26,8 @@ PWA en React, TypeScript et Vite, avec Supabase pour les données. Le design sys
 | Carte | Repères des restos testés (avec la note) et à tester, filtres, fiche courte et itinéraire vélo. Il faut la clé Google Maps : en démo, la carte ne s'affiche pas. |
 | Moi | Avatar (une couleur par amie) et app pour le vélo. |
 | Installer | Sur iPhone dans Safari : les 3 étapes pour mettre l'app sur l'écran d'accueil, ou « Continuer dans Safari ». |
-| Connexion | Code à 6 chiffres reçu par e-mail, puis « Plus de code » propose Face ID ou Touch ID selon le modèle d'iPhone (passkey). Les fois suivantes, un bouton suffit ; le code par e-mail reste en secours. |
+| Connexion | Page animée (la mascotte sort de son assiette et fait coucou). On entre son **code d'invitation** (8 caractères, ou le QR code), puis « Plus de code » propose Face ID ou Touch ID selon l'iPhone. Aucun e-mail n'est envoyé. |
+| Codes d'invitation | Emma (admin) crée le code de chacune dans Moi > Codes d'invitation, avec un QR code à faire scanner. Un code sert une fois ; en créer un nouveau désactive l'ancien. Le compte se crée tout seul à la première connexion. |
 | Accueil | Une fois, et différent pour chacune. Emma : son avatar, puis « Avant le jour J » (compte de DD prêt, Mélanie passée ou non, souvenirs ajoutés). Mélanie : l'avatar qu'Emma lui a gardé, « Motus » pour garder le secret, puis la visite guidée. DD : l'avatar qu'on lui a gardé, la visite guidée, ses souvenirs et la sortie du jour. Les textes sont dans `src/contenu/accueils.ts`. |
 | Souvenirs | Emma ajoute les restos faits avant l'app (Nos restos > Ajouter un souvenir, avec la date). À la fin de l'accueil, « Vos souvenirs » les liste à noter et ouvre la sortie du jour. Une sortie n'est jamais dans le futur. |
 
@@ -35,7 +36,7 @@ PWA en React, TypeScript et Vite, avec Supabase pour les données. Le design sys
 1. Avant : créer les 3 comptes (sans e-mail d'invitation), lancer `supabase/profils.sql`, mettre l'app en ligne.
 2. Emma et Mélanie se connectent, passent l'accueil et choisissent leur avatar. Emma ajoute les souvenirs.
 3. Au resto : Emma touche le rond « À table » et choisit le resto ; la sortie du jour est créée.
-4. DD ouvre le lien (QR code sur le téléphone d'Emma), installe l'app, se connecte avec le code reçu par e-mail, et arrive sur « Salut DD ».
+4. Emma ouvre Moi > Codes d'invitation > DD > Nouveau code. DD scanne le QR code, installe l'app, tape son code (il s'affiche aussi sur l'écran d'installation), choisit Face ID ou Touch ID et arrive sur « Salut DD ».
 
 En démo, les restos sont inventés (Le Comptoir des Pois, Feuille de Chou…) : la démo ne prête ni note ni horaires à de vrais restos.
 
@@ -56,10 +57,10 @@ Ouvre trois onglets sur l'adresse affichée et choisis une amie par onglet. Les 
 
 1. Crée un projet Supabase (offre gratuite).
 2. Dans l'éditeur SQL, colle et exécute `supabase/tout-en-un.sql` (toutes les migrations d'un coup).
-3. Authentication > Sign In / Providers : désactive les inscriptions publiques. Dans Email, passe la durée du code à 10 minutes. Dans le modèle d'e-mail « Magic Link », affiche le code avec `{{ .Token }}` (sans lien).
+3. Authentication > Sign In / Providers : désactive les inscriptions publiques. Aucun réglage d'e-mail n'est nécessaire : la connexion passe par les codes d'invitation.
 4. Authentication > Configuration > Passkeys : active les passkeys (bêta) et renseigne le domaine de l'app. Sans ça, la création échoue et l'app reste au code par e-mail sur ce téléphone.
-5. Authentication > Users > Add user : crée les 3 comptes, sans e-mail d'invitation.
-6. Remplace les 3 adresses dans `supabase/profils.sql` et exécute-le (avant ou après la création des comptes : chaque profil apparaît dès que le compte existe).
+5. Remplace les 3 adresses dans `supabase/profils.sql` et exécute-le. Les comptes se créent à la première connexion ; l'adresse ne sert qu'à les identifier, aucun e-mail n'est envoyé.
+6. Déploie la fonction `supabase/functions/connexion-invitation` (sans vérification JWT), marque l'admin (`update profiles set admin = true where prenom = 'Emma'`), puis crée les codes : `select nouveau_code_invitation('Emma');`.
 7. Copie `.env.example` en `.env` et renseigne l'URL et la clé `anon` du projet (Project Settings > API).
 
 Les règles produit sont appliquées par Postgres, pas seulement par l'app :

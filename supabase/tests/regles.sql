@@ -51,7 +51,7 @@ select count(*) as restos_restants from restaurants;                -- 1
 -- profil : je change le mien, pas celui des autres ; une couleur ne se partage pas
 update profiles set couleur = 'sable' where id = auth.uid();        -- 1 ligne
 update profiles set couleur = 'sauge' where id = auth.uid();        -- ERREUR attendue (prise)
-update profiles set prenom = 'X' where id <> auth.uid();            -- 0 ligne
+update profiles set prenom = 'X' where id <> auth.uid();            -- ERREUR attendue (le prénom ne se change pas)
 -- pas de sortie dans le futur
 insert into restaurants (nom, regime) values ('Futur', 'Vegan');
 insert into visits (restaurant_id, date) select id, current_date + 2 from restaurants where nom = 'Futur';  -- ERREUR attendue
@@ -67,3 +67,29 @@ reset role;
 insert into public.invitations values ('nouvelle@x.fr', 'Nouvelle', 'noeud', 'foret');
 insert into auth.users values ('00000000-0000-0000-0000-0000000000aa', 'Nouvelle@X.fr');
 select prenom, couleur from profiles where id = '00000000-0000-0000-0000-0000000000aa';  -- Nouvelle, foret
+
+-- codes d'invitation
+reset role;
+reset request.jwt.claim.sub;
+select length(public.nouveau_code_invitation('DD')) as longueur_code;          -- 9 (XXXX-XXXX), depuis l'éditeur SQL
+select code_hash is not null as empreinte, code_utilise_le is null as neuf from invitations where prenom = 'DD';
+set role authenticated;
+set request.jwt.claim.sub = :M;
+select public.nouveau_code_invitation('DD');                                    -- ERREUR attendue (Mélanie n'est pas admin)
+select count(*) as mel_voit_invitations from public.etat_invitations();         -- 0
+reset role;
+update profiles set admin = true where prenom = 'Emma';
+set role authenticated;
+set request.jwt.claim.sub = :E;
+select length(public.nouveau_code_invitation('Mélanie')) as code_par_emma;     -- 9
+select prenom, a_un_code from public.etat_invitations();                         -- 4 lignes
+set role anon;
+select public.nouveau_code_invitation('DD');                                    -- ERREUR attendue (anon)
+reset role;
+
+-- une amie ne peut pas se donner le statut d'admin
+set role authenticated;
+set request.jwt.claim.sub = :M;
+update profiles set admin = true where id = auth.uid();                        -- ERREUR attendue (colonne interdite)
+update profiles set avatar = 'moustache' where id = auth.uid();                 -- 1 ligne
+reset role;

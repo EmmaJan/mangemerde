@@ -3,12 +3,12 @@
 // entre eux : on peut jouer une sortie à 3 sur un seul ordinateur.
 import { get, set } from 'idb-keyval';
 import { dateDeSortiePossible, etatRevelation, criteresRemplis, peutRetirer, peutValider, type Criteres } from '../domain/regles';
-import type { Lieu, Note, Photo, Profil, Resto, Sortie, Store } from './types';
+import { ErreurCode, type Lieu, type Note, type Photo, type Profil, type Resto, type Sortie, type Store } from './types';
 
 interface NoteStockee extends Note { restaurantId: string }
 interface PhotoStockee { id: string; sortieId: string; userId: string; cle: string }
 interface Base {
-  version: 4;
+  version: 5;
   profils: Profil[];
   restos: Resto[];
   sorties: Sortie[];
@@ -45,11 +45,11 @@ function base0(): Base {
     return { id: id(), googlePlaceId: l.placeId, nom: l.nom, ville: l.ville, quartier: l.quartier, regime: l.regime!, cuisine: null, pourquoi, ajoutePar, creeLe: t };
   };
   return {
-    version: 4,
+    version: 5,
     profils: [
-      { id: 'emma', prenom: 'Emma', avatar: { accessoire: 'lunettes', couleur: 'rose' }, appVelo: null, accueillie: false },
-      { id: 'mel', prenom: 'Mélanie', avatar: { accessoire: 'toque', couleur: 'sauge' }, appVelo: null, accueillie: false },
-      { id: 'dd', prenom: 'DD', avatar: { accessoire: 'beret', couleur: 'orange' }, appVelo: null, accueillie: false }
+      { id: 'emma', prenom: 'Emma', avatar: { accessoire: 'lunettes', couleur: 'rose' }, appVelo: null, accueillie: false, admin: true },
+      { id: 'mel', prenom: 'Mélanie', avatar: { accessoire: 'toque', couleur: 'sauge' }, appVelo: null, accueillie: false, admin: false },
+      { id: 'dd', prenom: 'DD', avatar: { accessoire: 'beret', couleur: 'orange' }, appVelo: null, accueillie: false, admin: false }
     ],
     restos: [
       r('demo-pois', 'mel'),
@@ -67,7 +67,7 @@ function base0(): Base {
 function lire(): Base {
   try {
     const b = JSON.parse(localStorage.getItem(CLE) ?? 'null') as Base | null;
-    if (b?.version === 4) return b;
+    if (b?.version === 5) return b;
   } catch { /* base abîmée : on repart de zéro */ }
   const b = base0();
   localStorage.setItem(CLE, JSON.stringify(b));
@@ -110,11 +110,17 @@ export function creerStoreDemo(): Store {
     mode: 'demo',
 
     async session() { return sessionStorage.getItem(CLE_MOI); },
-    async envoyerCode() { /* en démo, on choisit son prénom */ },
-    async verifierCode(email) {
-      if (!lire().profils.some((p) => p.id === email)) throw new Error('Inconnue');
-      sessionStorage.setItem(CLE_MOI, email);
+    // En démo, le « code » est l'identifiant de l'amie choisie (« emma », « mel », « dd »).
+    async connexionCode(code) {
+      const id = code.toLowerCase();
+      if (!lire().profils.some((p) => p.id === id)) throw new ErreurCode('code');
+      sessionStorage.setItem(CLE_MOI, id);
+      return id;
     },
+    async etatInvitations() {
+      return lire().profils.map((p) => ({ prenom: p.prenom, aUnCode: true, codeCreeLe: null, codeUtiliseLe: null, compteCree: true }));
+    },
+    async nouveauCode() { return 'DEMO-CODE'; },
     async deconnexion() { sessionStorage.removeItem(CLE_MOI); },
     passkeyPossible: () => false,
     async creerPasskey() { throw new Error('Pas en démo'); },

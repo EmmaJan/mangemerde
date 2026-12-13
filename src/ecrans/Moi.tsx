@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { reinitialiserDemo } from '../data/demo';
 import { Avatar, Bouton, ChoixAvatar, Filtres, Message, type AvatarValeur } from '../ds';
 import { useApp } from '../lib/app';
+import { Invitations } from './Invitations';
 
 const APPS = { 'Google Maps': 'google', Plans: 'apple' } as const;
 type NomApp = keyof typeof APPS;
@@ -49,6 +50,7 @@ export function Moi() {
         <Filtres key={appActive ?? 'aucune'} options={Object.keys(APPS)} actifs={appActive ? [appActive] : []}
           onChange={(a) => void changerApp(a)} />
       </section>
+      <Invitations />
       {store.mode === 'demo' ? (
         <div className="flex flex-col gap-(--space-2)">
           <Bouton variante="secondaire" pleineLargeur onClick={() => void deconnecter()}>Changer d'amie</Bouton>

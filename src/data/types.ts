@@ -10,6 +10,21 @@ export interface Profil {
   appVelo: 'google' | 'apple' | null;
   /** A vu l'accueil (avatar, 3 écrans). */
   accueillie: boolean;
+  /** Peut créer les codes d'invitation des autres. */
+  admin: boolean;
+}
+
+export interface EtatInvitation {
+  prenom: string;
+  aUnCode: boolean;
+  codeCreeLe: string | null;
+  codeUtiliseLe: string | null;
+  compteCree: boolean;
+}
+
+/** Ce qui peut mal tourner avec un code d'invitation. */
+export class ErreurCode extends Error {
+  constructor(readonly raison: 'code' | 'deja' | 'reseau') { super(raison); }
 }
 
 export interface Resto {
@@ -82,8 +97,8 @@ export interface Store {
 
   // Connexion
   session(): Promise<string | null>;
-  envoyerCode(email: string): Promise<void>;
-  verifierCode(email: string, code: string): Promise<void>;
+  /** Connexion avec un code d'invitation (XXXX-XXXX). Renvoie l'id de la connectée. */
+  connexionCode(code: string): Promise<string>;
   deconnexion(): Promise<void>;
   /** Face ID / passkey : disponible seulement avec Supabase et un navigateur compatible. */
   passkeyPossible(): boolean;
@@ -96,6 +111,11 @@ export interface Store {
   sorties(): Promise<Sortie[]>;
 
   ajouterResto(r: Pick<Resto, 'googlePlaceId' | 'nom' | 'ville' | 'quartier' | 'regime'> & Partial<Pick<Resto, 'cuisine' | 'pourquoi'>>): Promise<Resto>;
+  /** Admin : où en est l'invitation de chacune. */
+  etatInvitations(): Promise<EtatInvitation[]>;
+  /** Admin : un nouveau code pour cette personne (l'ancien ne marche plus). */
+  nouveauCode(prenom: string): Promise<string>;
+
   /** Retire un resto jamais testé de « À tester ». */
   retirerResto(restaurantId: string): Promise<void>;
   /** Crée la sortie du jour pour ce resto ; renvoie celle qui existe déjà si besoin. */

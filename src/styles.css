@@ -232,3 +232,6 @@
   .coucou-bulle, .entree-feuille, .entree-pret { animation: none !important; }
   .coucou-paupieres ellipse { transform: scaleY(0); }
 }
+
+/* Le code d'invitation se lit comme un code : grandes lettres espacées. */
+.code-invitation input { font-family: var(--font-chiffre, inherit); font-size: 28px; letter-spacing: 0.12em; text-align: center; text-transform: uppercase; }

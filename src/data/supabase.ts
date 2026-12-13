@@ -4,7 +4,7 @@ import { createClient, type RealtimeChannel } from '@supabase/supabase-js';
 import type { Criteres } from '../domain/regles';
 import { infosGoogle, placesDisponible, rechercherGoogle, suggestionsGoogle } from './places';
 import { creerStoreDemo } from './demo';
-import type { Note, Profil, Resto, Sortie, Store } from './types';
+import { ErreurCode, type Note, type Profil, type Resto, type Sortie, type Store } from './types';
 
 interface LigneNote {
   user_id: string;
@@ -82,11 +82,28 @@ export function creerStoreSupabase(url: string, cle: string): Store {
       const { data } = await sb.auth.getSession();
       return data.session?.user.id ?? null;
     },
-    async envoyerCode(email) {
-      ok(await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } }));
+    async connexionCode(code) {
+      // La fonction connexion-invitation vérifie le code et renvoie un jeton à usage unique.
+      const { data, error } = await sb.functions.invoke<{ token_hash?: string; erreur?: string }>('connexion-invitation', { body: { code } });
+      if (error) {
+        let raison: 'code' | 'deja' | 'reseau' = 'reseau';
+        try {
+          const corps = await (error as { context?: Response }).context?.json();
+          if (corps?.erreur === 'code' || corps?.erreur === 'deja') raison = corps.erreur;
+        } catch { /* réponse illisible : réseau */ }
+        throw new ErreurCode(raison);
+      }
+      if (!data?.token_hash) throw new ErreurCode('reseau');
+      const v = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: 'email' });
+      if (v.error || !v.data.user) throw new ErreurCode('reseau');
+      return v.data.user.id;
     },
-    async verifierCode(email, code) {
-      ok(await sb.auth.verifyOtp({ email, token: code, type: 'email' }));
+    async etatInvitations() {
+      const rows = ok(await sb.rpc('etat_invitations')) as { prenom: string; a_un_code: boolean; code_cree_le: string | null; code_utilise_le: string | null; compte_cree: boolean }[];
+      return rows.map((r) => ({ prenom: r.prenom, aUnCode: r.a_un_code, codeCreeLe: r.code_cree_le, codeUtiliseLe: r.code_utilise_le, compteCree: r.compte_cree }));
+    },
+    async nouveauCode(prenom) {
+      return ok(await sb.rpc('nouveau_code_invitation', { p_prenom: prenom })) as string;
     },
     async deconnexion() { await sb.auth.signOut(); },
     passkeyPossible: () => typeof window !== 'undefined' && 'PublicKeyCredential' in window,
@@ -98,12 +115,13 @@ export function creerStoreSupabase(url: string, cle: string): Store {
     },
 
     async profils() {
-      const rows = plein(await sb.from('profiles').select('id, prenom, avatar, couleur, app_velo, accueillie').order('cree_le'));
+      const rows = plein(await sb.from('profiles').select('id, prenom, avatar, couleur, app_velo, accueillie, admin').order('cree_le'));
       return rows.map((r): Profil => ({
         id: r.id, prenom: r.prenom,
         avatar: { accessoire: r.avatar, couleur: r.couleur },
         appVelo: r.app_velo,
-        accueillie: r.accueillie
+        accueillie: r.accueillie,
+        admin: r.admin
       }));
     },
     async modifierProfil(maj) {

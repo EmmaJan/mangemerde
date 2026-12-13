@@ -27,4 +27,4 @@ function creer(): Store {
 }
 
 export const store: Store = creer();
-export type * from './types';
+export * from './types';
