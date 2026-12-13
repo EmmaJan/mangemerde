@@ -100,42 +100,135 @@
   .feuille { animation: none; }
 }
 
-/* La crotte qui fait coucou (page de connexion). */
-.crotte-coucou-bras {
+/* ─── Page de connexion : la mascotte qui fait coucou ─────────────────────── */
+
+.entree {
+  background: var(--degrade-four);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Petites crottes et étincelles qui montent derrière. */
+.petille { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.petille-el {
+  position: absolute;
+  bottom: -60px;
+  opacity: 0;
+  animation: petille-monte linear infinite;
+}
+@keyframes petille-monte {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.55; }
+  50% { transform: translateY(-50vh) translateX(14px) rotate(12deg); }
+  85% { opacity: 0.4; }
+  100% { transform: translateY(-105vh) translateX(-10px) rotate(-8deg); opacity: 0; }
+}
+
+/* Le logo tombe et rebondit. */
+.entree-logo { animation: logo-tombe 900ms var(--courbe-rebond) both; }
+@keyframes logo-tombe {
+  0% { transform: translateY(-120%) scale(0.9); opacity: 0; }
+  60% { transform: translateY(6%) scale(1.02); opacity: 1; }
+  100% { transform: none; }
+}
+
+/* La scène : une assiette crème, la mascotte en sort, une bulle apparaît. */
+.coucou-scene { position: relative; width: var(--taille); height: var(--taille); }
+.coucou-assiette {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  overflow: hidden;
+  animation: assiette-pose 500ms var(--courbe-rebond) 200ms both;
+}
+@keyframes assiette-pose { from { transform: scale(0); } to { transform: scale(1); } }
+.coucou-bouton {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding: 0 0 12% 4%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.coucou-bouton:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; border-radius: 50%; }
+.coucou-svg {
+  width: 96%;
+  overflow: visible;
+  animation: coucou-sort 700ms var(--courbe-rebond) 550ms both, coucou-respire 2.6s ease-in-out 1.6s infinite;
+}
+@keyframes coucou-sort { from { transform: translateY(80%); } to { transform: none; } }
+@keyframes coucou-respire {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-3%) scale(0.98, 1.03); }
+}
+.coucou-svg.coucou-saute { animation: coucou-saute 600ms var(--courbe-ecrase) both, coucou-respire 2.6s ease-in-out 600ms infinite; }
+@keyframes coucou-saute {
+  0% { transform: scale(1.12, 0.84); }
+  35% { transform: translateY(-22%) scale(0.92, 1.1); }
+  70% { transform: translateY(0) scale(1.08, 0.92); }
+  100% { transform: none; }
+}
+.coucou-bras {
   transform-box: view-box;
   transform-origin: 222px 170px;
-  animation: coucou 0.5s ease-in-out 0.6s 6 alternate both;
+  animation: coucou-salue 0.45s ease-in-out 1.2s 6 alternate both, coucou-resalue 7s ease-in-out 4.5s infinite;
 }
-@keyframes coucou {
-  from { transform: rotate(-14deg); }
-  to { transform: rotate(14deg); }
+@keyframes coucou-salue { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes coucou-resalue {
+  0%, 80%, 100% { transform: rotate(0deg); }
+  84%, 92% { transform: rotate(-16deg); }
+  88%, 96% { transform: rotate(16deg); }
 }
-.crotte-coucou-corps {
+.coucou-paupieres ellipse {
   transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: mm-plop 600ms var(--courbe-douce) both;
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  animation: coucou-cligne 4.2s ease-in-out 2.2s infinite;
 }
-.crotte-coucou-etincelles { animation: coucou-scintille 1.8s ease-in-out infinite alternate; }
-@keyframes coucou-scintille { from { opacity: 0.45; } to { opacity: 1; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .crotte-coucou-bras, .crotte-coucou-corps, .crotte-coucou-etincelles { animation: none; }
+@keyframes coucou-cligne {
+  0%, 92%, 100% { transform: scaleY(0); }
+  95% { transform: scaleY(1); }
 }
-
-/* Bulle « Coucou ! » */
-.bulle-coucou {
-  position: relative;
-  background: var(--brand-soft);
+.coucou-bulle {
+  position: absolute;
+  z-index: 1;
+  left: -18%;
+  top: 4%;
+  white-space: nowrap;
+  background: var(--surface);
   color: var(--brand);
   border-radius: var(--radius-lg);
   padding: var(--space-2) var(--space-4);
+  transform-origin: 80% 100%;
+  animation: bulle-pop 450ms var(--courbe-rebond) 1.3s both;
 }
-.bulle-coucou::after {
+.coucou-bulle::after {
   content: '';
   position: absolute;
-  left: var(--space-5);
-  bottom: -8px;
-  border: 8px solid transparent;
-  border-top-color: var(--brand-soft);
+  right: 18%;
+  bottom: -9px;
+  border: 9px solid transparent;
+  border-top-color: var(--surface);
   border-bottom: 0;
+}
+.coucou-bulle-vite { animation-delay: 0ms; }
+@keyframes bulle-pop { from { transform: scale(0) rotate(-8deg); } to { transform: none; } }
+
+/* La feuille du formulaire monte en dernier. */
+.entree-feuille { animation: feuille-monte 600ms var(--courbe-douce) 900ms both; }
+@keyframes feuille-monte { from { transform: translateY(100%); } to { transform: none; } }
+
+/* Le bouton invite doucement quand l'e-mail est prêt. */
+.entree-pret { animation: entree-invite 1.6s ease-in-out infinite; }
+@keyframes entree-invite { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .petille { display: none; }
+  .entree-logo, .coucou-assiette, .coucou-svg, .coucou-bras, .coucou-paupieres ellipse,
+  .coucou-bulle, .entree-feuille, .entree-pret { animation: none !important; }
+  .coucou-paupieres ellipse { transform: scaleY(0); }
 }

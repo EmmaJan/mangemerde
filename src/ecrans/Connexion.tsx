@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { store, type Profil } from '../data';
 import { asset, Avatar, Bouton, Champ, CodeConnexion, InstallerApp, Message } from '../ds';
 import { biometrieIci, textesBiometrie } from '../lib/biometrie';
-import { CrotteCoucou } from './CrotteCoucou';
+import { CrotteCoucou, FondQuiPetille } from './CrotteCoucou';
 
 const CLE_EMAIL = 'mangemerde-email';
 const CLE_PASSKEY = 'mangemerde-passkey';
@@ -29,22 +29,19 @@ export function Connexion({ onConnectee }: { onConnectee: (id: string) => void }
 }
 
 /**
- * La page d'arrivée, aux couleurs de l'app : le logo sur le rouge brique,
- * puis une feuille crème où la mascotte fait coucou au-dessus du formulaire.
+ * La page d'arrivée, le seul écran avec un dégradé : le logo tombe et rebondit,
+ * l'assiette se pose, la mascotte en sort et fait coucou, de petites crottes
+ * montent en fond, puis la feuille du formulaire arrive.
  */
 function Cadre({ coucou = true, children }: { coucou?: boolean; children: React.ReactNode }) {
   return (
-    <main className="flex min-h-dvh flex-col bg-(--brand)">
-      <div className="flex min-h-36 flex-1 items-center justify-center px-(--space-5) pt-[calc(var(--space-6)+env(safe-area-inset-top))] pb-(--space-6)">
-        <img src={asset('principal-beige')} alt="MangeMerde" className="w-full max-w-80" />
+    <main className="entree flex min-h-dvh flex-col">
+      <FondQuiPetille />
+      <div className="relative flex flex-1 flex-col items-center justify-center gap-(--space-5) px-(--space-5) pt-[calc(var(--space-6)+env(safe-area-inset-top))] pb-(--space-6)">
+        <img src={asset('principal-beige')} alt="MangeMerde" className="entree-logo w-full max-w-72" />
+        {coucou && <CrotteCoucou taille={Math.round(Math.min(220, Math.max(140, window.innerHeight * 0.27)))} />}
       </div>
-      <section className="flex flex-col gap-(--space-4) rounded-t-(--radius-2xl) bg-(--surface) px-(--space-4) pt-(--space-5) pb-[calc(var(--space-6)+env(safe-area-inset-bottom))]">
-        {coucou && (
-          <div className="flex items-end justify-center gap-(--space-1)">
-            <p className="bulle-coucou titre-3 mb-(--space-6) whitespace-nowrap" aria-hidden="true">Coucou !</p>
-            <CrotteCoucou largeur={200} />
-          </div>
-        )}
+      <section className="entree-feuille relative flex flex-col gap-(--space-4) rounded-t-(--radius-2xl) bg-(--surface) px-(--space-4) pt-(--space-5) pb-[calc(var(--space-6)+env(safe-area-inset-bottom))]">
         {children}
       </section>
     </main>
@@ -161,6 +158,7 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
         <Champ libelle="Ton e-mail" type="email" autoComplete="email" inputMode="email" required
           value={email} onChange={(e) => setEmail(e.target.value)} erreur={erreur ?? undefined} />
         <Bouton type="submit" variante={passkeyIci ? 'secondaire' : 'principal'} pleineLargeur
+          className={!passkeyIci && /.+@.+\..+/.test(email) && !occupee ? 'entree-pret' : undefined}
           disabled={occupee || !email.includes('@')}>Recevoir un code</Bouton>
       </form>
     </Cadre>
