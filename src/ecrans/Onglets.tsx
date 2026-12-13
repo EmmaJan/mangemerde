@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { reinitialiserDemo } from '../data/demo';
 import { noteResto, pastilleDate } from '../domain/regles';
-import { Avatar, BarreOnglets, Bouton, CarteSortie, EtatVide, LigneResto } from '../ds';
+import { Avatar, BarreOnglets, Bouton, CarteSortie, EtatVide } from '../ds';
+import { ATester } from './ATester';
 import { aller, useApp, useRondATable } from '../lib/app';
 import type { Sortie } from '../data';
 
@@ -34,7 +35,7 @@ export function Barre({ actif }: { actif?: Onglet }) {
 }
 
 /** Les sorties qui attendent ma note : le seul rappel de l'app. */
-function ANoter() {
+export function ANoter() {
   const { aNoter, restos } = useApp();
   if (aNoter.length === 0) return null;
   return (
@@ -53,31 +54,6 @@ function LigneSortie({ sortie, nom, aNoter, note }: { sortie: Sortie; nom: strin
     <button type="button" className="text-left" onClick={() => aller(`sortie/${sortie.id}`)}>
       <CarteSortie jour={jour} mois={mois} nom={nom} aNoter={aNoter} note={note ?? undefined} />
     </button>
-  );
-}
-
-function ATester() {
-  const { restos, sorties, profils } = useApp();
-  const testes = new Set(sorties.map((s) => s.restaurantId));
-  const liste = restos.filter((r) => !testes.has(r.id));
-  return (
-    <>
-      <h1 className="titre-1">À tester</h1>
-      <ANoter />
-      {liste.length === 0 ? (
-        <EtatVide titre="Aucune envie en stock" texte="Le prochain resto où vous allez sans l'avoir prévu s'ajoute ici." />
-      ) : (
-        <div className="flex flex-col gap-(--space-2)">
-          {liste.map((r) => {
-            const p = profils.find((x) => x.id === r.ajoutePar);
-            return (
-              <LigneResto key={r.id} nom={r.nom} quartier={r.quartier ?? undefined} regime={r.regime}
-                ideeDe={p ? { nom: p.prenom, avatar: p.avatar } : undefined} />
-            );
-          })}
-        </div>
-      )}
-    </>
   );
 }
 
@@ -100,7 +76,7 @@ function Restos() {
     <>
       <h1 className="titre-1">Restos</h1>
       {sorties.length === 0 ? (
-        <EtatVide titre="Aucun resto testé" texte="Votre première sortie apparaîtra ici, avec sa note." />
+        <EtatVide titre="Pas encore de verdict" texte="Votre premier resto noté à trois arrivera ici, classé." image="merde-en-attente" />
       ) : (
         <div className="flex flex-col gap-(--space-2)">
           {sorties.map((s) => (

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { store } from './data';
+import { AjouterResto } from './ecrans/AjouterResto';
 import { ATable } from './ecrans/ATable';
 import { Connexion } from './ecrans/Connexion';
 import { Noter } from './ecrans/Noter';
@@ -33,6 +34,7 @@ function Routes() {
   const r = useRoute();
   switch (r.ecran) {
     case 'a-table': return <ATable />;
+    case 'ajouter': return <AjouterResto />;
     case 'sortie': return <SortieEcran key={r.id} id={r.id} />;
     case 'noter': return <Noter key={r.id} id={r.id} />;
     default: return <Onglets onglet={r.onglet} />;

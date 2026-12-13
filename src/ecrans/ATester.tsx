@@ -1,0 +1,140 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { Lieu, Resto } from '../data';
+import { BasculeVue, Bouton, EtatVide, Filtres, LigneResto, OnVaOu, type CarteRestoProps } from '../ds';
+import { aller, useApp } from '../lib/app';
+import { infosDe, useInfos } from '../lib/useInfos';
+import { ANoter } from './Onglets';
+
+type Vue = 'liste' | 'cartes';
+const CLE_VUE = 'mangemerde-vue-a-tester';
+const OUVERT = 'Ouvert maintenant';
+
+/** Onglet « À tester » : la liste, ou la pile de cartes « On va où ? ». */
+export function ATester() {
+  const { restos, sorties } = useApp();
+  const [vue, setVue] = useState<Vue>(() => (localStorage.getItem(CLE_VUE) as Vue | null) ?? 'liste');
+  const testes = new Set(sorties.map((s) => s.restaurantId));
+  const liste = restos.filter((r) => !testes.has(r.id)).sort((a, b) => b.creeLe.localeCompare(a.creeLe));
+
+  function changerVue(v: string) {
+    setVue(v as Vue);
+    try { localStorage.setItem(CLE_VUE, v); } catch { /* préférence non gardée */ }
+  }
+
+  return (
+    <>
+      <h1 className="titre-1">À tester</h1>
+      <BasculeVue valeur={vue} onChange={changerVue} label="Affichage" />
+      {liste.length === 0 ? (
+        <>
+          <ANoter />
+          <EtatVide titre="Aucune envie en stock" texte="Le premier resto qui vous fait de l'œil, c'est ici." />
+          <Bouton icone="plus" onClick={() => aller('ajouter')}>Ajouter un resto</Bouton>
+        </>
+      ) : vue === 'liste' ? (
+        <Liste liste={liste} />
+      ) : (
+        <Cartes liste={liste} />
+      )}
+    </>
+  );
+}
+
+function Liste({ liste }: { liste: Resto[] }) {
+  const { profils } = useApp();
+  const { infos } = useInfos(liste);
+  const [actifs, setActifs] = useState<string[]>([]);
+
+  const villes = [...new Set(liste.map((r) => r.ville).filter((v): v is string => Boolean(v)))];
+  const horairesConnus = liste.some((r) => infosDe(infos, r).ouverture);
+  const options = [...(villes.length > 1 ? villes : []), ...(horairesConnus ? [OUVERT] : [])];
+  const villesActives = actifs.filter((a) => a !== OUVERT);
+  const affiches = liste.filter((r) =>
+    (villesActives.length === 0 || villesActives.includes(r.ville ?? '')) &&
+    (!actifs.includes(OUVERT) || infosDe(infos, r).ouverture === 'ouvert'));
+
+  return (
+    <>
+      <ANoter />
+      {options.length > 0 && <Filtres options={options} actifs={actifs} onChange={setActifs} />}
+      <Bouton variante="secondaire" icone="plus" pleineLargeur onClick={() => aller('ajouter')}>Ajouter un resto</Bouton>
+      <div className="flex flex-col gap-(--space-2)">
+        {affiches.map((r) => {
+          const i = infosDe(infos, r);
+          const p = profils.find((x) => x.id === r.ajoutePar);
+          return (
+            <LigneResto key={r.id} nom={r.nom} quartier={r.quartier ?? undefined} regime={r.regime}
+              prix={i.prix} ouverture={i.ouverture} noteGoogle={i.noteGoogle} photo={i.photo}
+              ideeDe={p ? { nom: p.prenom, avatar: p.avatar } : undefined} />
+          );
+        })}
+        {affiches.length === 0 && <p className="corps text-(--ink-muted)">Aucun resto ne correspond à ces filtres.</p>}
+      </div>
+    </>
+  );
+}
+
+/**
+ * « On va où ? » : votre liste d'abord, puis des suggestions Google végé ou vegan.
+ * Rien n'est gardé d'une ouverture à l'autre : la pile est refaite à chaque fois.
+ * Une suggestion choisie entre dans « À tester ».
+ */
+function Cartes({ liste }: { liste: Resto[] }) {
+  const { store, profils, restos, recharger } = useApp();
+  const { infos, pret } = useInfos(liste);
+  const [suggestions, setSuggestions] = useState<Lieu[] | null>(null);
+  // La pile est figée à l'ouverture : ajouter une suggestion à la liste ne doit pas la refaire.
+  const [pile, setPile] = useState<{ restos: CarteRestoProps[]; suggestions: CarteRestoProps[] } | null>(null);
+
+  const villes = useMemo(() => {
+    const v = [...new Set(liste.map((r) => r.ville).filter((x): x is string => Boolean(x)))];
+    return v.length ? v : ['Paris'];
+  }, [liste]);
+  const villeInitiale = villes.includes('Paris') ? 'Paris' : villes[0];
+
+  useEffect(() => {
+    let actif = true;
+    void Promise.all(villes.slice(0, 3).map((v) => store.suggestions(v).catch(() => [] as Lieu[])))
+      .then((r) => { if (actif) setSuggestions(r.flat()); });
+    return () => { actif = false; };
+    // Une seule fois par ouverture de la vue.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (pile || !pret || suggestions === null) return;
+    const connus = new Set(restos.map((r) => r.googlePlaceId).filter(Boolean));
+    const nomsConnus = new Set(restos.map((r) => r.nom.toLowerCase()));
+    setPile({
+      restos: liste.map((r) => {
+        const i = infosDe(infos, r);
+        const p = profils.find((x) => x.id === r.ajoutePar);
+        return {
+          nom: r.nom, statut: 'a-tester', quartier: r.quartier ?? undefined, ville: r.ville ?? undefined, regime: r.regime,
+          prix: i.prix, ouverture: i.ouverture, noteGoogle: i.noteGoogle, photo: i.photo, creditPhoto: i.creditPhoto,
+          ideeDe: p ? { nom: p.prenom, avatar: p.avatar } : undefined
+        };
+      }),
+      suggestions: suggestions
+        .filter((l) => !connus.has(l.placeId) && !nomsConnus.has(l.nom.toLowerCase()))
+        .map((l) => ({
+          nom: l.nom, quartier: l.quartier ?? undefined, ville: l.ville ?? undefined, regime: l.regime,
+          prix: l.prix, ouverture: l.ouverture, noteGoogle: l.noteGoogle, photo: l.photo, creditPhoto: l.creditPhoto
+        }))
+    });
+  }, [pile, pret, suggestions, liste, infos, profils, restos]);
+
+  async function choisir(c: CarteRestoProps) {
+    if (c.source !== 'google') return;
+    const l = suggestions?.find((x) => x.nom === c.nom && x.regime);
+    if (!l?.regime) return;
+    await store.ajouterResto({ googlePlaceId: l.placeId, nom: l.nom, ville: l.ville, quartier: l.quartier, regime: l.regime });
+    await recharger();
+  }
+
+  if (!pile) return <p className="corps text-(--ink-muted)" aria-live="polite">Le chapeau se remplit…</p>;
+  return (
+    <OnVaOu restos={pile.restos} suggestions={pile.suggestions} villeInitiale={villeInitiale} titre={null}
+      onChoix={(c) => void choisir(c)} />
+  );
+}

@@ -8,7 +8,7 @@ import type { Lieu, Note, Photo, Profil, Resto, Sortie, Store } from './types';
 interface NoteStockee extends Note { restaurantId: string }
 interface PhotoStockee { id: string; sortieId: string; userId: string; cle: string }
 interface Base {
-  version: 1;
+  version: 2;
   profils: Profil[];
   restos: Resto[];
   sorties: Sortie[];
@@ -24,22 +24,38 @@ const canal = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CLE
 const id = () => crypto.randomUUID();
 const maintenant = () => new Date().toISOString();
 
+// Lieux inventés : la démo ne prête ni note ni horaires à de vrais restos.
+const LIEUX: Lieu[] = [
+  { placeId: 'demo-pois', nom: 'Le Comptoir des Pois', adresse: '8 rue des Envierges, Paris 20e', ville: 'Paris', quartier: 'Paris 20e', regime: 'Vegan', prix: '€', ouverture: 'ouvert', noteGoogle: { note: 4.6, avis: 312 } },
+  { placeId: 'demo-haricot', nom: 'Le Petit Haricot', adresse: '14 rue Saint-Sauveur, Paris 2e', ville: 'Paris', quartier: 'Paris 2e', regime: 'Végé', prix: '€€', ouverture: 'ferme', noteGoogle: { note: 4.2, avis: 76 } },
+  { placeId: 'demo-lentille', nom: 'Chez Lentille', adresse: '3 rue Chenoise, Grenoble', ville: 'Grenoble', quartier: 'Grenoble', regime: 'Végé', prix: '€', ouverture: 'ouvert', noteGoogle: { note: 4.4, avis: 128 } },
+  { placeId: 'demo-radis', nom: 'Le Radis Rieur', adresse: '41 rue de Meaux, Paris 19e', ville: 'Paris', quartier: 'Paris 19e', regime: 'Vegan', prix: '€€', ouverture: 'ouvert', noteGoogle: { note: 4.5, avis: 233 } },
+  { placeId: 'demo-chou', nom: 'Feuille de Chou', adresse: '22 rue Oberkampf, Paris 11e', ville: 'Paris', quartier: 'Paris 11e', regime: 'Vegan', prix: '€€', ouverture: 'ouvert', noteGoogle: { note: 4.7, avis: 540 } },
+  { placeId: 'demo-table', nom: 'La Table Lentille', adresse: '9 rue Daguerre, Paris 14e', ville: 'Paris', quartier: 'Paris 14e', regime: 'Végé', prix: '€', ouverture: 'ouvert', noteGoogle: { note: 4.3, avis: 205 } },
+  { placeId: 'demo-poispois', nom: 'Pois Pois Pois', adresse: '30 rue Bobillot, Paris 13e', ville: 'Paris', quartier: 'Paris 13e', regime: 'Végé', prix: '€', ouverture: 'ouvert', noteGoogle: { note: 4.5, avis: 1180 } },
+  { placeId: 'demo-gourmand', nom: 'Au Pois Gourmand', adresse: '6 rue Ramey, Paris 18e', ville: 'Paris', quartier: 'Paris 18e', prix: '€€', ouverture: 'ouvert', noteGoogle: { note: 4.1, avis: 94 } },
+  { placeId: 'demo-ancien', nom: 'Le Vieux Navet', adresse: '2 rue du Temple, Paris 4e', ville: 'Paris', quartier: 'Paris 4e', regime: 'Vegan', ouverture: 'definitif', noteGoogle: { note: 4.0, avis: 60 } }
+];
+const lieu = (placeId: string) => LIEUX.find((l) => l.placeId === placeId)!;
+
 function base0(): Base {
   const t = maintenant();
-  const r = (nom: string, quartier: string, regime: Resto['regime'], ajoutePar: string): Resto =>
-    ({ id: id(), googlePlaceId: null, nom, ville: 'Paris', quartier, regime, ajoutePar, creeLe: t });
+  const r = (placeId: string, ajoutePar: string, pourquoi: string | null = null): Resto => {
+    const l = lieu(placeId);
+    return { id: id(), googlePlaceId: l.placeId, nom: l.nom, ville: l.ville, quartier: l.quartier, regime: l.regime!, cuisine: null, pourquoi, ajoutePar, creeLe: t };
+  };
   return {
-    version: 1,
+    version: 2,
     profils: [
       { id: 'emma', prenom: 'Emma', avatar: { accessoire: 'lunettes', couleur: 'rose' }, appVelo: null },
       { id: 'mel', prenom: 'Mélanie', avatar: { accessoire: 'toque', couleur: 'sauge' }, appVelo: null },
       { id: 'dd', prenom: 'DD', avatar: { accessoire: 'beret', couleur: 'orange' }, appVelo: null }
     ],
     restos: [
-      r('Le Potager de Charlotte', 'Paris 9e', 'Vegan', 'dd'),
-      r('Abattoir Végétal', 'Paris 18e', 'Vegan', 'mel'),
-      r('Le Grenier de Notre-Dame', 'Paris 5e', 'Végé', 'emma'),
-      r('Jah Jah', 'Paris 10e', 'Vegan', 'dd')
+      r('demo-pois', 'mel'),
+      r('demo-haricot', 'emma'),
+      r('demo-lentille', 'dd'),
+      r('demo-radis', 'dd')
     ],
     sorties: [],
     notes: [],
@@ -50,7 +66,7 @@ function base0(): Base {
 function lire(): Base {
   try {
     const b = JSON.parse(localStorage.getItem(CLE) ?? 'null') as Base | null;
-    if (b?.version === 1) return b;
+    if (b?.version === 2) return b;
   } catch { /* base abîmée : on repart de zéro */ }
   const b = base0();
   localStorage.setItem(CLE, JSON.stringify(b));
@@ -69,14 +85,6 @@ function moiOuErreur(): string {
   if (!moi) throw new Error('Pas connectée');
   return moi;
 }
-
-const LIEUX: Lieu[] = [
-  { placeId: 'demo-1', nom: 'Le Potager de Charlotte', adresse: '12 rue de la Tour d’Auvergne, Paris 9e', ville: 'Paris', quartier: 'Paris 9e', regime: 'Vegan', noteGoogle: { note: 4.7, avis: 1820 } },
-  { placeId: 'demo-2', nom: 'Gentle Gourmet', adresse: '24 boulevard de la Bastille, Paris 12e', ville: 'Paris', quartier: 'Paris 12e', regime: 'Vegan', noteGoogle: { note: 4.5, avis: 1490 } },
-  { placeId: 'demo-3', nom: 'Le Faitout', adresse: '5 rue Ternaux, Paris 11e', ville: 'Paris', quartier: 'Paris 11e', noteGoogle: { note: 4.3, avis: 410 } },
-  { placeId: 'demo-4', nom: 'Hank Vegan Burger', adresse: '55 rue des Archives, Paris 3e', ville: 'Paris', quartier: 'Paris 3e', regime: 'Vegan', noteGoogle: { note: 4.4, avis: 3100 } },
-  { placeId: 'demo-5', nom: 'Soya', adresse: '20 rue de la Pierre Levée, Paris 11e', ville: 'Paris', quartier: 'Paris 11e', regime: 'Végé', noteGoogle: { note: 4.2, avis: 980 } }
-];
 
 export function creerStoreDemo(): Store {
   const statutsDe = (b: Base, restaurantId: string) =>
@@ -116,7 +124,7 @@ export function creerStoreDemo(): Store {
       const moi = moiOuErreur();
       const existant = r.googlePlaceId ? lire().restos.find((x) => x.googlePlaceId === r.googlePlaceId) : undefined;
       if (existant) return existant;
-      const resto: Resto = { ...r, id: id(), ajoutePar: moi, creeLe: maintenant() };
+      const resto: Resto = { cuisine: null, pourquoi: null, ...r, id: id(), ajoutePar: moi, creeLe: maintenant() };
       ecrire((b) => { b.restos.push(resto); });
       return resto;
     },
@@ -216,7 +224,19 @@ export function creerStoreDemo(): Store {
       const t = texte.trim().toLowerCase();
       if (t.length < 2) return [];
       await new Promise((r) => setTimeout(r, 150));
-      return LIEUX.filter((l) => l.nom.toLowerCase().includes(t) || l.adresse.toLowerCase().includes(t));
+      return LIEUX.filter((l) => l.ouverture !== 'definitif' && (l.nom.toLowerCase().includes(t) || l.adresse.toLowerCase().includes(t)));
+    },
+
+    async infos(placeId) {
+      const l = LIEUX.find((x) => x.placeId === placeId);
+      if (!l) return null;
+      const { noteGoogle, prix, ouverture } = l;
+      return { noteGoogle, prix, ouverture };
+    },
+
+    async suggestions(ville) {
+      await new Promise((r) => setTimeout(r, 200));
+      return LIEUX.filter((l) => l.ville === ville && l.regime && l.ouverture !== 'definitif');
     }
   };
 }

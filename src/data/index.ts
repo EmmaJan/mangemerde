@@ -1,5 +1,5 @@
 import { creerStoreDemo } from './demo';
-import { placesDisponible, rechercherGoogle } from './places';
+import { infosGoogle, placesDisponible, rechercherGoogle, suggestionsGoogle } from './places';
 import { creerStoreSupabase } from './supabase';
 import type { Store } from './types';
 
@@ -9,7 +9,9 @@ const cle = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 function creer(): Store {
   if (url && cle) return creerStoreSupabase(url, cle);
   const demo = creerStoreDemo();
-  return placesDisponible() ? { ...demo, rechercher: rechercherGoogle } : demo;
+  return placesDisponible()
+    ? { ...demo, rechercher: rechercherGoogle, infos: infosGoogle, suggestions: suggestionsGoogle }
+    : demo;
 }
 
 export const store: Store = creer();

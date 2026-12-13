@@ -51,9 +51,14 @@ export const BasculeVue = composant('BasculeVue');
 export const RevelerQuandMeme = composant('RevelerQuandMeme');
 export const Icone = composant('Icone');
 export const CarteSortie = composant('CarteSortie');
+export const CarteResto = composant('CarteResto');
+export const OnVaOu = composant('OnVaOu');
+export const Filtres = composant('Filtres');
+export const YAller = composant('YAller');
 
 export const asset = (nom: string): string => window.MangeMerde.assets[nom] ?? '';
 
 export type AvatarValeur = DS.AvatarValeur;
 export type ResultatPlace = DS.ResultatPlace;
 export type NotePersonne = DS.NotePersonne;
+export type CarteRestoProps = DS.CarteRestoProps;

@@ -17,6 +17,8 @@ export interface Resto {
   ville: string | null;
   quartier: string | null;
   regime: Regime;
+  cuisine: string | null;
+  pourquoi: string | null;
   ajoutePar: string;
   creeLe: string;
 }
@@ -47,14 +49,24 @@ export interface Photo {
 }
 
 /** Un lieu trouvé par la recherche (Google Places ou démo). Rien n'est stocké sauf le place_id. */
-export interface Lieu {
+export interface Lieu extends InfosGoogle {
   placeId: string;
   nom: string;
   adresse: string;
   ville: string | null;
   quartier: string | null;
   regime?: Regime;
+}
+
+/** Ce que Google dit d'un lieu au moment de l'affichage. Jamais stocké. */
+export interface InfosGoogle {
   noteGoogle?: { note: number; avis?: number };
+  prix?: string;
+  ouverture?: 'ouvert' | 'ferme' | 'definitif';
+  photo?: string;
+  creditPhoto?: string;
+  lat?: number;
+  lng?: number;
 }
 
 /**
@@ -75,7 +87,7 @@ export interface Store {
   restos(): Promise<Resto[]>;
   sorties(): Promise<Sortie[]>;
 
-  ajouterResto(r: Pick<Resto, 'googlePlaceId' | 'nom' | 'ville' | 'quartier' | 'regime'>): Promise<Resto>;
+  ajouterResto(r: Pick<Resto, 'googlePlaceId' | 'nom' | 'ville' | 'quartier' | 'regime'> & Partial<Pick<Resto, 'cuisine' | 'pourquoi'>>): Promise<Resto>;
   /** Crée la sortie du jour pour ce resto ; renvoie celle qui existe déjà si besoin. */
   creerSortie(restaurantId: string, date: string, depuisListe: boolean): Promise<Sortie>;
 
@@ -100,4 +112,8 @@ export interface Store {
   signaler(sortieId: string): void;
 
   rechercher(texte: string): Promise<Lieu[]>;
+  /** Note Google, prix, ouverture, photo d'un lieu de la liste. */
+  infos(placeId: string): Promise<InfosGoogle | null>;
+  /** Restos végé et vegan d'une ville, pour quand la liste est épuisée. */
+  suggestions(ville: string): Promise<Lieu[]>;
 }

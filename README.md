@@ -5,7 +5,7 @@ PWA en React, TypeScript et Vite, avec Supabase pour les données. Le design sys
 
 ## Où on en est
 
-**Lot 1 : le parcours À table**, du choix du resto à la révélation.
+**Lots 1 et 2** : le parcours À table, du choix du resto à la révélation, puis la liste « À tester » et « On va où ? ».
 
 | Écran | Ce qui marche |
 |---|---|
@@ -16,9 +16,15 @@ PWA en React, TypeScript et Vite, avec Supabase pour les données. Le design sys
 | Noter | 6 critères (localisation facultative), un mot facultatif, ce qui manque, confirmation avant validation. Le brouillon est gardé sur le téléphone puis envoyé. |
 | Attente | « Plus que DD », notes cachées, « Révéler quand même » dès 2 notes sur 3. |
 | Révélation | Bascule en direct chez les 3 (compte à rebours, « Voir tout de suite »), notes côte à côte, distinction, commentaires. Celle qui rouvre la sortie plus tard voit aussi le compte à rebours. |
-| À tester, Restos | Liste à tester et sorties passées, avec « À noter » en tête. |
+| À tester, vue Liste | Note Google, prix et ouverture rechargés depuis Google, idée de qui, filtres par ville et « Ouvert maintenant ». « À noter » en tête. |
+| À tester, vue Cartes | « On va où ? » : votre liste d'abord, puis des suggestions Google végé ou vegan de la ville. La pile est refaite à chaque ouverture. Une suggestion choisie entre dans « À tester ». |
+| Ajouter un resto | Recherche Google (« Déjà là », « Rien trouvé »), puis régime Végé/Vegan obligatoire, cuisine et « Pourquoi le tester ? » facultatifs. |
+| Hors ligne | Pendant une sortie, « Pas de réseau » : la note et les photos partent dès qu'il revient. |
+| Restos | Sorties passées avec leur note de groupe une fois révélée. |
 
-Pas encore fait : vues Liste/Cartes et « On va où ? » (lot 2), fiche et carte (lot 3), onboarding et Face ID (lot 4). Les onglets Carte et Moi sont des versions minimales.
+Pas encore fait : fiche du resto et carte (lot 3), onboarding et Face ID (lot 4). Les onglets Carte et Moi sont des versions minimales, et toucher une ligne de « À tester » n'ouvre encore rien.
+
+En démo, les restos sont inventés (Le Comptoir des Pois, Feuille de Chou…) : la démo ne prête ni note ni horaires à de vrais restos.
 
 ## Essayer tout de suite (mode démo)
 
@@ -51,7 +57,7 @@ Les règles produit sont appliquées par Postgres, pas seulement par l'app :
 
 ## Brancher Google Places
 
-Dans Google Cloud, active « Maps JavaScript API » et « Places API (New) », crée une clé restreinte à ton domaine (et à `localhost` pour le développement), pose une alerte de budget, puis renseigne `VITE_GOOGLE_MAPS_KEY`. Sans clé, la recherche utilise une petite liste de démo. Seul le `place_id` est stocké.
+Dans Google Cloud, active « Maps JavaScript API » et « Places API (New) » (recherche, détails, photos et suggestions passent par là), crée une clé restreinte à ton domaine (et à `localhost` pour le développement), pose une alerte de budget, puis renseigne `VITE_GOOGLE_MAPS_KEY`. Sans clé, la recherche utilise une petite liste de démo. Seul le `place_id` est stocké.
 
 ## Mettre en ligne
 

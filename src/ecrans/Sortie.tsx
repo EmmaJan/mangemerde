@@ -7,6 +7,7 @@ import {
 } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { ajouterPhotos } from '../lib/photos';
+import { useEnLigne } from '../lib/useEnLigne';
 import { useSortie, type DonneesSortie } from '../lib/useSortie';
 import { Barre } from './Onglets';
 
@@ -121,12 +122,18 @@ function Photos({ photos, profils, inclinees }: { photos: Photo[]; profils: Prof
             style={inclinees ? { transform: `rotate(${angles[i % 3]}deg)` } : undefined}>
             <img src={p.url} alt={autrice ? `Plat photographié par ${autrice}` : ''}
               className={`h-26 w-28 rounded-(--radius-md) object-cover ${p.enAttente ? 'opacity-60' : ''}`} />
-            {p.enAttente && <figcaption className="micro absolute inset-x-0 bottom-1 text-center">En attente</figcaption>}
+            {p.enAttente && <figcaption className="micro absolute inset-x-0 bottom-1 text-center">Envoi…</figcaption>}
           </figure>
         );
       })}
     </div>
   );
+}
+
+function HorsLigne() {
+  const enLigne = useEnLigne();
+  if (enLigne) return null;
+  return <Message ton="horsligne" titre="Pas de réseau">Tes photos et ta note partiront dès qu'il revient.</Message>;
 }
 
 function EnCours({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<void> }) {
@@ -168,6 +175,7 @@ function EnCours({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<
           <p className="legende text-(--ink-muted)">Sortie du {jourMois(d.sortie.date)}</p>
           <h1 className="titre-3">{d.resto.nom}</h1>
         </div>
+        <HorsLigne />
         <section className="flex flex-col gap-(--space-2)">
           <h2 className="titre-4">Les plats arrivent</h2>
           <BoutonPhoto sortieId={d.sortie.id} recharger={recharger} variante="grand" />

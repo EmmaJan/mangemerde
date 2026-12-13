@@ -2,7 +2,7 @@
 // appliquées par Postgres : voir supabase/migrations/0001_init.sql.
 import { createClient, type RealtimeChannel } from '@supabase/supabase-js';
 import type { Criteres } from '../domain/regles';
-import { rechercherGoogle, placesDisponible } from './places';
+import { infosGoogle, placesDisponible, rechercherGoogle, suggestionsGoogle } from './places';
 import { creerStoreDemo } from './demo';
 import type { Note, Profil, Resto, Sortie, Store } from './types';
 
@@ -35,6 +35,8 @@ const versResto = (r: Record<string, unknown>): Resto => ({
   ville: (r.ville as string) ?? null,
   quartier: (r.quartier as string) ?? null,
   regime: r.regime as Resto['regime'],
+  cuisine: (r.cuisine as string) ?? null,
+  pourquoi: (r.pourquoi as string) ?? null,
   ajoutePar: r.ajoute_par as string,
   creeLe: r.cree_le as string
 });
@@ -108,7 +110,8 @@ export function creerStoreSupabase(url: string, cle: string): Store {
         if (deja) return versResto(deja);
       }
       const row = plein(await sb.from('restaurants').insert({
-        google_place_id: r.googlePlaceId, nom: r.nom, ville: r.ville, quartier: r.quartier, regime: r.regime
+        google_place_id: r.googlePlaceId, nom: r.nom, ville: r.ville, quartier: r.quartier, regime: r.regime,
+        cuisine: r.cuisine ?? null, pourquoi: r.pourquoi ?? null
       }).select().single()) as Record<string, unknown>;
       return versResto(row);
     },
@@ -194,6 +197,8 @@ export function creerStoreSupabase(url: string, cle: string): Store {
       void canaux.get(sortieId)?.send({ type: 'broadcast', event: 'maj', payload: {} });
     },
 
-    rechercher: (texte) => (placesDisponible() ? rechercherGoogle(texte) : demo.rechercher(texte))
+    rechercher: (texte) => (placesDisponible() ? rechercherGoogle(texte) : demo.rechercher(texte)),
+    infos: (placeId) => (placesDisponible() ? infosGoogle(placeId) : demo.infos(placeId)),
+    suggestions: (ville) => (placesDisponible() ? suggestionsGoogle(ville) : demo.suggestions(ville))
   };
 }

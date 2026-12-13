@@ -8,12 +8,14 @@ import { aujourdhui } from '../domain/regles';
 export type Route =
   | { ecran: 'onglet'; onglet: 'a-tester' | 'restos' | 'carte' | 'moi' }
   | { ecran: 'a-table' }
+  | { ecran: 'ajouter' }
   | { ecran: 'sortie'; id: string }
   | { ecran: 'noter'; id: string };
 
 export function lireRoute(hash = location.hash): Route {
   const p = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (p[0] === 'a-table') return { ecran: 'a-table' };
+  if (p[0] === 'ajouter') return { ecran: 'ajouter' };
   if (p[0] === 'sortie' && p[1]) return p[2] === 'noter' ? { ecran: 'noter', id: p[1] } : { ecran: 'sortie', id: p[1] };
   if (p[0] === 'restos' || p[0] === 'carte' || p[0] === 'moi') return { ecran: 'onglet', onglet: p[0] };
   return { ecran: 'onglet', onglet: 'a-tester' };

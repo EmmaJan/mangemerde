@@ -60,7 +60,8 @@ export function ATable() {
     setErreur(null);
     try {
       const resto = choix.type === 'liste' ? choix.resto : await store.ajouterResto({
-        googlePlaceId: choix.lieu.placeId.startsWith('demo-') ? null : choix.lieu.placeId,
+        // Sans clé Google, la recherche de démo n'a pas de vrais place_id : on ne les garde pas en base.
+        googlePlaceId: store.mode === 'supabase' && choix.lieu.placeId.startsWith('demo-') ? null : choix.lieu.placeId,
         nom: choix.lieu.nom,
         ville: choix.lieu.ville,
         quartier: choix.lieu.quartier,
