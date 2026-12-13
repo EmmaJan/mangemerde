@@ -172,3 +172,7 @@ export const estCoupDeCoeur = (note: number | null) => {
   const d = distinction(note);
   return d === 'coup-de-coeur' || d === 'couronne';
 };
+
+/** Une sortie a lieu aujourd'hui, ou c'est un souvenir : jamais dans le futur. */
+export const dateDeSortiePossible = (date: string, maintenant = new Date()) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= aujourdhui(maintenant);

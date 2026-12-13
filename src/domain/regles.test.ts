@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  aujourdhui, classer, estCoupDeCoeur, peutRetirer, criteresManquants, distinction, etatRevelation, humeur, initiale, jourMois, jourSemaine,
+  aujourdhui, classer, dateDeSortiePossible, estCoupDeCoeur, peutRetirer, criteresManquants, distinction, etatRevelation, humeur, initiale, jourMois, jourSemaine,
   listePrenoms, noteIndividuelle, noteResto, pastilleDate, peutValider, phraseManquants
 } from './regles';
 
@@ -116,5 +116,15 @@ describe('liste et classement', () => {
     expect(estCoupDeCoeur(8.5)).toBe(true);
     expect(estCoupDeCoeur(8)).toBe(false);
     expect(estCoupDeCoeur(null)).toBe(false);
+  });
+});
+
+describe('date de sortie', () => {
+  const t = new Date('2026-12-13T22:00:00Z'); // 23 h à Paris
+  it('aujourd’hui ou avant, jamais après', () => {
+    expect(dateDeSortiePossible('2026-12-13', t)).toBe(true);
+    expect(dateDeSortiePossible('2025-03-21', t)).toBe(true);
+    expect(dateDeSortiePossible('2026-12-14', t)).toBe(false);
+    expect(dateDeSortiePossible('13/12/2026', t)).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { classer, estCoupDeCoeur, pastilleDate } from '../domain/regles';
-import { CarteSortie, EtatVide, Filtres, LigneResto } from '../ds';
+import { Bouton, CarteSortie, EtatVide, Filtres, LigneResto } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { useNotesGroupe } from '../lib/useNotesGroupe';
 import { ANoter } from './Onglets';
@@ -18,6 +18,7 @@ export function Restos() {
       <>
         <h1 className="titre-1">Nos restos</h1>
         <EtatVide titre="Pas encore de verdict" texte="Votre premier resto noté à trois arrivera ici, classé." image="merde-en-attente" />
+        <BoutonSouvenir />
       </>
     );
   }
@@ -73,6 +74,12 @@ export function Restos() {
           </div>
         </>
       )}
+      <BoutonSouvenir />
     </>
   );
+}
+
+/** Pour les restos faits ensemble avant l'app. */
+function BoutonSouvenir() {
+  return <Bouton variante="discret" icone="plus" pleineLargeur onClick={() => aller('souvenir')}>Ajouter un souvenir</Bouton>;
 }

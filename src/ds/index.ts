@@ -35,7 +35,6 @@ export const Bouton = composant('Bouton');
 export const NoteChiffre = composant('NoteChiffre');
 export const Critere = composant('Critere');
 export const Tag = composant('Tag');
-export const Distinction = composant('Distinction');
 export const Champ = composant('Champ');
 export const BarreOnglets = composant('BarreOnglets');
 export const StatutCopine = composant('StatutCopine');
@@ -58,6 +57,9 @@ export const YAller = composant('YAller');
 export const NoteGoogle = composant('NoteGoogle');
 export const RepereCarte = composant('RepereCarte');
 export const ChoixAvatar = composant('ChoixAvatar');
+export const InstallerApp = composant('InstallerApp');
+export const BandeauHero = composant('BandeauHero');
+export const Distinction = composant('Distinction');
 export const liensVelo: Window['MangeMerde']['liensVelo'] = (p) => window.MangeMerde.liensVelo(p);
 
 export const asset = (nom: string): string => window.MangeMerde.assets[nom] ?? '';

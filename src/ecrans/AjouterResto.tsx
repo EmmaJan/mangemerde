@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Lieu, Regime } from '../data';
+import type { Lieu, Regime, Resto } from '../data';
+import { aujourdhui, dateDeSortiePossible } from '../domain/regles';
 import { BasculeVue, Bouton, Champ, Icone, Message, RechercheResto, type ResultatPlace } from '../ds';
 import { aller, useApp } from '../lib/app';
 
-/** Ajouter un resto à « À tester » : on le cherche sur Google, puis on précise le régime. */
-export function AjouterResto() {
-  const [lieu, setLieu] = useState<Lieu | null>(null);
-  return lieu ? <Formulaire lieu={lieu} onRetour={() => setLieu(null)} /> : <Recherche onChoix={setLieu} />;
+/**
+ * Ajouter un resto à « À tester » : on le cherche sur Google, puis on précise le régime.
+ * En mode souvenir : un resto déjà fait avant l'app, avec sa date ; les notes viendront plus tard.
+ */
+export function AjouterResto({ souvenir = false }: { souvenir?: boolean }) {
+  const [choix, setChoix] = useState<{ lieu: Lieu; resto: Resto | null } | null>(null);
+  return choix
+    ? <Formulaire lieu={choix.lieu} resto={choix.resto} souvenir={souvenir} onRetour={() => setChoix(null)} />
+    : <Recherche souvenir={souvenir} onChoix={(lieu, resto) => setChoix({ lieu, resto })} />;
 }
 
 function Retour({ onClick }: { onClick: () => void }) {
@@ -17,7 +23,7 @@ function Retour({ onClick }: { onClick: () => void }) {
   );
 }
 
-function Recherche({ onChoix }: { onChoix: (l: Lieu) => void }) {
+function Recherche({ souvenir, onChoix }: { souvenir: boolean; onChoix: (l: Lieu, r: Resto | null) => void }) {
   const { store, restos, sorties } = useApp();
   const [texte, setTexte] = useState('');
   const [resultats, setResultats] = useState<{ pour: string; lieux: Lieu[] } | null>(null);
@@ -47,11 +53,10 @@ function Recherche({ onChoix }: { onChoix: (l: Lieu) => void }) {
     const l = lieux.find((x) => x.placeId === r.placeId);
     if (!l) return;
     const deja = connu(l);
-    if (deja) {
-      setErreur(testes.has(deja.id) ? `${deja.nom} est déjà testé.` : `${deja.nom} est déjà dans votre liste.`);
-      return;
-    }
-    onChoix(l);
+    if (deja && testes.has(deja.id)) { setErreur(`${deja.nom} est déjà testé.`); return; }
+    // Un resto de la liste peut devenir un souvenir : on l'a fait avant d'avoir l'app.
+    if (deja && !souvenir) { setErreur(`${deja.nom} est déjà dans votre liste.`); return; }
+    onChoix(l, deja ?? null);
   }
 
   const rienTrouve = resultats !== null && resultats.lieux.length === 0;
@@ -60,8 +65,9 @@ function Recherche({ onChoix }: { onChoix: (l: Lieu) => void }) {
     <main className="ecran">
       <div className="flex items-center gap-(--space-3)">
         <Retour onClick={() => (history.length > 1 ? history.back() : aller(''))} />
-        <h1 className="titre-2">Ajouter un resto</h1>
+        <h1 className="titre-2">{souvenir ? 'Ajouter un souvenir' : 'Ajouter un resto'}</h1>
       </div>
+      {souvenir && <p className="corps text-(--ink-muted)">Un resto fait ensemble avant l'app. Chacune le notera quand elle voudra.</p>}
       <RechercheResto valeur={texte} resultats={affiches} onRecherche={setTexte} onChoix={choisir} />
       {erreur && <Message ton={erreur.startsWith('La recherche') ? 'erreur' : 'info'}>{erreur}</Message>}
       {rienTrouve && (
@@ -74,28 +80,30 @@ function Recherche({ onChoix }: { onChoix: (l: Lieu) => void }) {
   );
 }
 
-function Formulaire({ lieu, onRetour }: { lieu: Lieu; onRetour: () => void }) {
+function Formulaire({ lieu, resto, souvenir, onRetour }: { lieu: Lieu; resto: Resto | null; souvenir: boolean; onRetour: () => void }) {
   const { store, recharger } = useApp();
-  const [regime, setRegime] = useState<Regime | ''>(lieu.regime ?? '');
+  const [regime, setRegime] = useState<Regime | ''>(resto?.regime ?? lieu.regime ?? '');
+  const [date, setDate] = useState('');
   const [cuisine, setCuisine] = useState('');
   const [pourquoi, setPourquoi] = useState('');
   const [occupee, setOccupee] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
   async function ajouter() {
-    if (!regime) return;
+    if (!regime || (souvenir && !dateDeSortiePossible(date))) return;
     setOccupee(true);
     setErreur(null);
     try {
-      await store.ajouterResto({
+      const r = resto ?? await store.ajouterResto({
         googlePlaceId: store.mode === 'supabase' && lieu.placeId.startsWith('demo-') ? null : lieu.placeId,
         nom: lieu.nom, ville: lieu.ville, quartier: lieu.quartier, regime,
-        cuisine: cuisine.trim() || null, pourquoi: pourquoi.trim() || null
+        cuisine: cuisine.trim() || null, pourquoi: souvenir ? null : pourquoi.trim() || null
       });
+      if (souvenir) await store.creerSortie(r.id, date, false);
       await recharger();
-      aller('', true);
+      aller(souvenir ? 'restos' : '', true);
     } catch {
-      setErreur("Le resto n'a pas pu être ajouté. Vérifie le réseau et réessaie.");
+      setErreur(`${souvenir ? "Le souvenir n'a" : "Le resto n'a"} pas pu être ajouté. Vérifie le réseau et réessaie.`);
       setOccupee(false);
     }
   }
@@ -111,7 +119,11 @@ function Formulaire({ lieu, onRetour }: { lieu: Lieu; onRetour: () => void }) {
       </div>
 
       <form className="flex flex-col gap-(--space-4)" onSubmit={(e) => { e.preventDefault(); void ajouter(); }}>
-        <div className="flex flex-col gap-(--space-2)">
+        {souvenir && (
+          <Champ libelle="C'était quand ?" type="date" max={aujourdhui()} required value={date}
+            onChange={(e) => setDate(e.target.value)} />
+        )}
+        {!resto && <div className="flex flex-col gap-(--space-2)">
           <div className="flex flex-col">
             <p className="corps-fort">Régime</p>
             <p className="legende text-(--ink-muted)">
@@ -120,15 +132,18 @@ function Formulaire({ lieu, onRetour }: { lieu: Lieu; onRetour: () => void }) {
           </div>
           <BasculeVue valeur={regime} label="Régime" options={[['Végé', 'Végé'], ['Vegan', 'Vegan']]}
             onChange={(v) => setRegime(v as Regime)} />
-        </div>
-        <Champ libelle="Cuisine" aide="Facultatif" placeholder="Libanaise, coréenne…" value={cuisine}
-          onChange={(e) => setCuisine(e.target.value)} />
-        <Champ libelle="Pourquoi le tester ?" aide="Facultatif" multiligne placeholder="Vu sur le compte de…"
-          value={pourquoi} onChange={(e) => setPourquoi(e.target.value)} />
+        </div>}
+        {!resto && <Champ libelle="Cuisine" aide="Facultatif" placeholder="Libanaise, coréenne…" value={cuisine}
+          onChange={(e) => setCuisine(e.target.value)} />}
+        {!souvenir && <Champ libelle="Pourquoi le tester ?" aide="Facultatif" multiligne placeholder="Vu sur le compte de…"
+          value={pourquoi} onChange={(e) => setPourquoi(e.target.value)} />}
         {erreur && <Message ton="erreur">{erreur}</Message>}
         <div className="flex flex-col gap-(--space-2)">
-          <Bouton type="submit" pleineLargeur disabled={!regime || occupee}>Ajouter à la liste</Bouton>
+          <Bouton type="submit" pleineLargeur disabled={!regime || (souvenir && !dateDeSortiePossible(date)) || occupee}>
+            {souvenir ? 'Ajouter le souvenir' : 'Ajouter à la liste'}
+          </Bouton>
           {!regime && <p className="legende text-center text-(--ink-muted)">Choisis Végé ou Vegan.</p>}
+          {regime && souvenir && !date && <p className="legende text-center text-(--ink-muted)">Indique la date.</p>}
         </div>
       </form>
     </main>

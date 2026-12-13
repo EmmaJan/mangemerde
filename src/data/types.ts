@@ -8,6 +8,8 @@ export interface Profil {
   prenom: string;
   avatar: AvatarValeur;
   appVelo: 'google' | 'apple' | null;
+  /** A vu l'accueil (avatar, 3 écrans). */
+  accueillie: boolean;
 }
 
 export interface Resto {
@@ -83,9 +85,13 @@ export interface Store {
   envoyerCode(email: string): Promise<void>;
   verifierCode(email: string, code: string): Promise<void>;
   deconnexion(): Promise<void>;
+  /** Face ID / passkey : disponible seulement avec Supabase et un navigateur compatible. */
+  passkeyPossible(): boolean;
+  creerPasskey(): Promise<void>;
+  connexionPasskey(): Promise<string>;
 
   profils(): Promise<Profil[]>;
-  modifierProfil(maj: Partial<Pick<Profil, 'avatar' | 'appVelo'>>): Promise<void>;
+  modifierProfil(maj: Partial<Pick<Profil, 'avatar' | 'appVelo' | 'accueillie'>>): Promise<void>;
   restos(): Promise<Resto[]>;
   sorties(): Promise<Sortie[]>;
 

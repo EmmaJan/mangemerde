@@ -2,13 +2,13 @@
 // différente (le choix est gardé par onglet), et les onglets se préviennent
 // entre eux : on peut jouer une sortie à 3 sur un seul ordinateur.
 import { get, set } from 'idb-keyval';
-import { etatRevelation, criteresRemplis, peutRetirer, peutValider, type Criteres } from '../domain/regles';
+import { dateDeSortiePossible, etatRevelation, criteresRemplis, peutRetirer, peutValider, type Criteres } from '../domain/regles';
 import type { Lieu, Note, Photo, Profil, Resto, Sortie, Store } from './types';
 
 interface NoteStockee extends Note { restaurantId: string }
 interface PhotoStockee { id: string; sortieId: string; userId: string; cle: string }
 interface Base {
-  version: 3;
+  version: 4;
   profils: Profil[];
   restos: Resto[];
   sorties: Sortie[];
@@ -45,11 +45,11 @@ function base0(): Base {
     return { id: id(), googlePlaceId: l.placeId, nom: l.nom, ville: l.ville, quartier: l.quartier, regime: l.regime!, cuisine: null, pourquoi, ajoutePar, creeLe: t };
   };
   return {
-    version: 3,
+    version: 4,
     profils: [
-      { id: 'emma', prenom: 'Emma', avatar: { accessoire: 'lunettes', couleur: 'rose' }, appVelo: null },
-      { id: 'mel', prenom: 'Mélanie', avatar: { accessoire: 'toque', couleur: 'sauge' }, appVelo: null },
-      { id: 'dd', prenom: 'DD', avatar: { accessoire: 'beret', couleur: 'orange' }, appVelo: null }
+      { id: 'emma', prenom: 'Emma', avatar: { accessoire: 'lunettes', couleur: 'rose' }, appVelo: null, accueillie: false },
+      { id: 'mel', prenom: 'Mélanie', avatar: { accessoire: 'toque', couleur: 'sauge' }, appVelo: null, accueillie: false },
+      { id: 'dd', prenom: 'DD', avatar: { accessoire: 'beret', couleur: 'orange' }, appVelo: null, accueillie: false }
     ],
     restos: [
       r('demo-pois', 'mel'),
@@ -67,7 +67,7 @@ function base0(): Base {
 function lire(): Base {
   try {
     const b = JSON.parse(localStorage.getItem(CLE) ?? 'null') as Base | null;
-    if (b?.version === 3) return b;
+    if (b?.version === 4) return b;
   } catch { /* base abîmée : on repart de zéro */ }
   const b = base0();
   localStorage.setItem(CLE, JSON.stringify(b));
@@ -116,6 +116,9 @@ export function creerStoreDemo(): Store {
       sessionStorage.setItem(CLE_MOI, email);
     },
     async deconnexion() { sessionStorage.removeItem(CLE_MOI); },
+    passkeyPossible: () => false,
+    async creerPasskey() { throw new Error('Pas en démo'); },
+    async connexionPasskey(): Promise<string> { throw new Error('Pas en démo'); },
 
     async profils() { return lire().profils; },
     async modifierProfil(maj) {
@@ -149,6 +152,7 @@ export function creerStoreDemo(): Store {
 
     async creerSortie(restaurantId, date, depuisListe) {
       const moi = moiOuErreur();
+      if (!dateDeSortiePossible(date)) throw new Error('Date dans le futur');
       const existante = lire().sorties.find((s) => s.restaurantId === restaurantId);
       if (existante) return existante;
       const s: Sortie = { id: id(), restaurantId, date, creePar: moi, depuisListe, reveleeLe: null };

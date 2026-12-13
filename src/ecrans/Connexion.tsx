@@ -1,30 +1,62 @@
 import { useEffect, useState } from 'react';
 import { store, type Profil } from '../data';
-import { asset, Avatar, Bouton, Champ, CodeConnexion, Message } from '../ds';
+import { asset, Avatar, Bouton, Champ, CodeConnexion, InstallerApp, Message } from '../ds';
 
-/** Connexion par code à 6 chiffres reçu par e-mail. En démo : on choisit qui on est. */
+const CLE_EMAIL = 'mangemerde-email';
+const CLE_PASSKEY = 'mangemerde-passkey';
+const CLE_SAFARI = 'mangemerde-continuer-safari';
+
+const lire = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const ecrire = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* navigation privée */ } };
+
+/** Sur iPhone, dans Safari et pas depuis l'écran d'accueil. */
+export function doitInstaller(): boolean {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const installee = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+  return ios && !installee && lire(CLE_SAFARI) !== '1';
+}
+
+/**
+ * Arrivée dans l'app : l'installer sur l'écran d'accueil (iPhone), puis se connecter
+ * avec un code reçu par e-mail, puis proposer Face ID. En démo : on choisit qui on est.
+ */
 export function Connexion({ onConnectee }: { onConnectee: (id: string) => void }) {
+  const [installer, setInstaller] = useState(doitInstaller);
+  if (installer) return <Installer onContinuer={() => { ecrire(CLE_SAFARI, '1'); setInstaller(false); }} />;
   return store.mode === 'demo' ? <ChoixDemo onConnectee={onConnectee} /> : <ParCode onConnectee={onConnectee} />;
 }
 
 function Logo() {
-  return <img src={asset('principal-rouge')} alt="MangeMerde" width={180} className="self-center mt-(--space-6)" />;
+  return <img src={asset('compact-rouge')} alt="MangeMerde" width={120} className="mt-(--space-6) self-center" />;
+}
+
+function Installer({ onContinuer }: { onContinuer: () => void }) {
+  return (
+    <main className="ecran">
+      <Logo />
+      <InstallerApp />
+      <div className="flex-1" />
+      <Bouton variante="discret" pleineLargeur onClick={onContinuer}>Continuer dans Safari</Bouton>
+    </main>
+  );
 }
 
 function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
-  const [email, setEmail] = useState(() => localStorage.getItem('mangemerde-email') ?? '');
-  const [envoye, setEnvoye] = useState(false);
+  const [email, setEmail] = useState(() => lire(CLE_EMAIL) ?? '');
+  const [etape, setEtape] = useState<'email' | 'code' | 'faceid'>('email');
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupee, setOccupee] = useState(false);
   const [essai, setEssai] = useState(0);
+  const [connectee, setConnectee] = useState<string | null>(null);
+  const passkeyIci = store.passkeyPossible() && lire(CLE_PASSKEY) === '1';
 
   async function envoyer() {
     setOccupee(true);
     setErreur(null);
     try {
       await store.envoyerCode(email.trim());
-      localStorage.setItem('mangemerde-email', email.trim());
-      setEnvoye(true);
+      ecrire(CLE_EMAIL, email.trim());
+      setEtape('code');
     } catch {
       setErreur("Cette adresse n'est pas dans le groupe.");
     } finally {
@@ -37,23 +69,63 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
     try {
       await store.verifierCode(email.trim(), code);
       const id = await store.session();
-      if (id) onConnectee(id);
+      if (!id) return;
+      // Première connexion sur ce téléphone : on propose Face ID pour les suivantes.
+      if (store.passkeyPossible() && lire(CLE_PASSKEY) === null) { setConnectee(id); setEtape('faceid'); }
+      else onConnectee(id);
     } catch {
       setErreur('Ce code ne marche pas.');
       setEssai((n) => n + 1);
     }
   }
 
-  if (!envoye) {
+  async function avecFaceId() {
+    setErreur(null);
+    try {
+      onConnectee(await store.connexionPasskey());
+    } catch {
+      setErreur("Face ID n'a pas marché. Reçois un code par e-mail.");
+    }
+  }
+
+  async function activerFaceId() {
+    setOccupee(true);
+    try {
+      await store.creerPasskey();
+      ecrire(CLE_PASSKEY, '1');
+    } catch {
+      // Refusé ou impossible : on garde le code par e-mail, et on ne repropose pas.
+      ecrire(CLE_PASSKEY, '0');
+    }
+    onConnectee(connectee!);
+  }
+
+  if (etape === 'faceid') {
     return (
       <main className="ecran">
         <Logo />
-        <h1 className="titre-2">Connexion</h1>
-        <form className="flex flex-col gap-(--space-4)" onSubmit={(e) => { e.preventDefault(); void envoyer(); }}>
-          <Champ libelle="Ton e-mail" type="email" autoComplete="email" inputMode="email" required
-            value={email} onChange={(e) => setEmail(e.target.value)} erreur={erreur ?? undefined} />
-          <Bouton type="submit" pleineLargeur disabled={occupee || !email.includes('@')}>Recevoir un code</Bouton>
-        </form>
+        <div className="flex flex-col gap-(--space-1)">
+          <h1 className="titre-2">Plus de code</h1>
+          <p className="corps">La prochaine fois, ton visage suffit.</p>
+        </div>
+        <div className="flex flex-col gap-(--space-2)">
+          <Bouton pleineLargeur disabled={occupee} onClick={() => void activerFaceId()}>Utiliser Face ID</Bouton>
+          <Bouton variante="discret" pleineLargeur onClick={() => { ecrire(CLE_PASSKEY, '0'); onConnectee(connectee!); }}>Plus tard</Bouton>
+        </div>
+      </main>
+    );
+  }
+
+  if (etape === 'code') {
+    return (
+      <main className="ecran">
+        <Logo />
+        <div className="flex flex-col gap-(--space-1)">
+          <h1 className="titre-2">Ton code</h1>
+          <p className="corps une-ligne">Envoyé à {email}</p>
+        </div>
+        <CodeConnexion key={essai} erreur={erreur ?? undefined} onComplet={(c) => void verifier(c)} />
+        <Bouton variante="discret" onClick={() => void envoyer()} disabled={occupee}>Renvoyer le code</Bouton>
       </main>
     );
   }
@@ -61,12 +133,19 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
   return (
     <main className="ecran">
       <Logo />
-      <div className="flex flex-col gap-(--space-1)">
-        <h1 className="titre-2">Ton code</h1>
-        <p className="corps une-ligne">Envoyé à {email}</p>
-      </div>
-      <CodeConnexion key={essai} erreur={erreur ?? undefined} onComplet={(c) => void verifier(c)} />
-      <Bouton variante="discret" onClick={() => void envoyer()} disabled={occupee}>Renvoyer le code</Bouton>
+      <h1 className="titre-2">Connexion</h1>
+      {passkeyIci && (
+        <>
+          <Bouton pleineLargeur onClick={() => void avecFaceId()}>Utiliser Face ID</Bouton>
+          <p className="legende text-center text-(--ink-muted)">Ou reçois un code par e-mail :</p>
+        </>
+      )}
+      <form className="flex flex-col gap-(--space-4)" onSubmit={(e) => { e.preventDefault(); void envoyer(); }}>
+        <Champ libelle="Ton e-mail" type="email" autoComplete="email" inputMode="email" required
+          value={email} onChange={(e) => setEmail(e.target.value)} erreur={erreur ?? undefined} />
+        <Bouton type="submit" variante={passkeyIci ? 'secondaire' : 'principal'} pleineLargeur
+          disabled={occupee || !email.includes('@')}>Recevoir un code</Bouton>
+      </form>
     </main>
   );
 }

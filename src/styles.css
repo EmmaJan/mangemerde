@@ -13,6 +13,8 @@
     overscroll-behavior-y: none;
   }
   h1, h2, h3, p { margin: 0; }
+  /* La remise à zéro de Tailwind enlève les numéros des listes : le design system en a besoin (étapes d'installation). */
+  ol { list-style: decimal; }
 }
 
 /* Un écran : toute la hauteur, marges latérales, place réservée sous le contenu

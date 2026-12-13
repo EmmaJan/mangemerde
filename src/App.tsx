@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { store } from './data';
+import { Accueil, Souvenirs } from './ecrans/Accueil';
 import { AjouterResto } from './ecrans/AjouterResto';
 import { ATable } from './ecrans/ATable';
 import { Connexion } from './ecrans/Connexion';
@@ -7,7 +8,7 @@ import { Fiche } from './ecrans/Fiche';
 import { Noter } from './ecrans/Noter';
 import { Onglets } from './ecrans/Onglets';
 import { SortieEcran } from './ecrans/Sortie';
-import { AppProvider, useRoute } from './lib/app';
+import { AppProvider, useApp, useRoute } from './lib/app';
 import { relancerEnvois } from './lib/photos';
 
 export function App() {
@@ -33,9 +34,14 @@ export function App() {
 
 function Routes() {
   const r = useRoute();
+  const { moi } = useApp();
+  // Première ouverture : « Salut », avatar, 3 écrans courts.
+  if (!moi.accueillie) return <Accueil />;
   switch (r.ecran) {
+    case 'souvenirs': return <Souvenirs />;
+    case 'souvenir': return <AjouterResto key="souvenir" souvenir />;
     case 'a-table': return <ATable />;
-    case 'ajouter': return <AjouterResto />;
+    case 'ajouter': return <AjouterResto key="ajouter" />;
     case 'resto': return <Fiche key={r.id} id={r.id} />;
     case 'sortie': return <SortieEcran key={r.id} id={r.id} />;
     case 'noter': return <Noter key={r.id} id={r.id} />;

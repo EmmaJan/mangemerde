@@ -52,6 +52,11 @@ select count(*) as restos_restants from restaurants;                -- 1
 update profiles set couleur = 'sable' where id = auth.uid();        -- 1 ligne
 update profiles set couleur = 'sauge' where id = auth.uid();        -- ERREUR attendue (prise)
 update profiles set prenom = 'X' where id <> auth.uid();            -- 0 ligne
+-- pas de sortie dans le futur
+insert into restaurants (nom, regime) values ('Futur', 'Vegan');
+insert into visits (restaurant_id, date) select id, current_date + 2 from restaurants where nom = 'Futur';  -- ERREUR attendue
+insert into visits (restaurant_id, date) select id, date '2025-03-21' from restaurants where nom = 'Futur'; -- souvenir : ok
+update profiles set accueillie = true where id = auth.uid();         -- 1 ligne
 -- intrus
 set request.jwt.claim.sub = :X;
 select count(*) as intrus_restos from restaurants;                  -- 0

@@ -63,7 +63,8 @@ function plein<T>(res: { data: T | null; error: { message: string } | null }): T
 }
 
 export function creerStoreSupabase(url: string, cle: string): Store {
-  const sb = createClient(url, cle, { auth: { persistSession: true, autoRefreshToken: true } });
+  // Passkeys : en bêta chez Supabase depuis mai 2026, l'API peut encore changer.
+  const sb = createClient(url, cle, { auth: { persistSession: true, autoRefreshToken: true, experimental: { passkey: true } } });
   const demo = creerStoreDemo();
   const canaux = new Map<string, RealtimeChannel>();
 
@@ -88,13 +89,21 @@ export function creerStoreSupabase(url: string, cle: string): Store {
       ok(await sb.auth.verifyOtp({ email, token: code, type: 'email' }));
     },
     async deconnexion() { await sb.auth.signOut(); },
+    passkeyPossible: () => typeof window !== 'undefined' && 'PublicKeyCredential' in window,
+    async creerPasskey() { ok(await sb.auth.registerPasskey()); },
+    async connexionPasskey() {
+      const { data, error } = await sb.auth.signInWithPasskey();
+      if (error || !data?.user) throw new Error(error?.message ?? 'Connexion impossible');
+      return data.user.id;
+    },
 
     async profils() {
-      const rows = plein(await sb.from('profiles').select('id, prenom, avatar, couleur, app_velo').order('cree_le'));
+      const rows = plein(await sb.from('profiles').select('id, prenom, avatar, couleur, app_velo, accueillie').order('cree_le'));
       return rows.map((r): Profil => ({
         id: r.id, prenom: r.prenom,
         avatar: { accessoire: r.avatar, couleur: r.couleur },
-        appVelo: r.app_velo
+        appVelo: r.app_velo,
+        accueillie: r.accueillie
       }));
     },
     async modifierProfil(maj) {
@@ -102,6 +111,7 @@ export function creerStoreSupabase(url: string, cle: string): Store {
       const ligne: Record<string, unknown> = {};
       if (maj.avatar) { ligne.avatar = maj.avatar.accessoire; ligne.couleur = maj.avatar.couleur; }
       if (maj.appVelo !== undefined) ligne.app_velo = maj.appVelo;
+      if (maj.accueillie !== undefined) ligne.accueillie = maj.accueillie;
       ok(await sb.from('profiles').update(ligne).eq('id', id));
     },
 
