@@ -3,7 +3,6 @@
 import { createClient, type RealtimeChannel } from '@supabase/supabase-js';
 import type { Criteres } from '../domain/regles';
 import { infosGoogle, placesDisponible, rechercherGoogle, suggestionsGoogle } from './places';
-import { creerStoreDemo } from './demo';
 import { ErreurCode, type Note, type Profil, type Resto, type Sortie, type Store } from './types';
 
 interface LigneNote {
@@ -65,7 +64,6 @@ function plein<T>(res: { data: T | null; error: { message: string } | null }): T
 export function creerStoreSupabase(url: string, cle: string): Store {
   // Passkeys : en bêta chez Supabase depuis mai 2026, l'API peut encore changer.
   const sb = createClient(url, cle, { auth: { persistSession: true, autoRefreshToken: true, experimental: { passkey: true } } });
-  const demo = creerStoreDemo();
   const canaux = new Map<string, RealtimeChannel>();
 
   const moi = async () => {
@@ -239,8 +237,9 @@ export function creerStoreSupabase(url: string, cle: string): Store {
       void canaux.get(sortieId)?.send({ type: 'broadcast', event: 'maj', payload: {} });
     },
 
-    rechercher: (texte) => (placesDisponible() ? rechercherGoogle(texte.slice(0, 100)) : demo.rechercher(texte.slice(0, 100))),
-    infos: (placeId) => (placesDisponible() ? infosGoogle(placeId) : demo.infos(placeId)),
-    suggestions: (ville) => (placesDisponible() ? suggestionsGoogle(ville) : demo.suggestions(ville))
+    // Jamais de lieux fictifs en ligne : sans clé Google, la recherche le dit.
+    rechercher: (texte) => rechercherGoogle(texte.slice(0, 100)),
+    infos: (placeId) => (placesDisponible() ? infosGoogle(placeId) : Promise.resolve(null)),
+    suggestions: (ville) => (placesDisponible() ? suggestionsGoogle(ville) : Promise.resolve([]))
   };
 }

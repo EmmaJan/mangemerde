@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { messageRecherche } from '../lib/erreurs';
 import type { Lieu, Regime, Resto } from '../data';
 import { aujourdhui, initiale, jourSemaine, listePrenoms, pastilleDate } from '../domain/regles';
 import { Avatar, BasculeVue, Bouton, Icone, Message, RechercheResto, Tag, type ResultatPlace } from '../ds';
@@ -28,7 +29,7 @@ export function ATable() {
     const t = setTimeout(() => {
       store.rechercher(texte)
         .then((r) => { if (n === requete.current) setResultats(r); })
-        .catch(() => { if (n === requete.current) setErreur('La recherche ne répond pas. Vérifie le réseau.'); });
+        .catch((e) => { if (n === requete.current) setErreur(messageRecherche(e)); });
     }, 300);
     return () => clearTimeout(t);
   }, [texte, store]);

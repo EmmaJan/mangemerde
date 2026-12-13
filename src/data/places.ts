@@ -1,7 +1,7 @@
 // Google Places (Maps JavaScript API, bibliothèque places).
 // Seul le place_id est gardé en base. Note Google, prix, ouverture et photo
 // sont rechargés à l'affichage et gardés en mémoire le temps de la session.
-import type { InfosGoogle, Lieu, Regime } from './types';
+import { ErreurGoogle, type InfosGoogle, type Lieu, type Regime } from './types';
 
 const CLE = import.meta.env.VITE_GOOGLE_MAPS_KEY as string | undefined;
 
@@ -33,6 +33,9 @@ type PlacesLib = {
   };
 };
 
+// Google appelle gm_authFailure quand la clé est refusée (domaine non autorisé, API non activée…).
+let cleRefusee = false;
+
 let api: Promise<{ importLibrary(n: string): Promise<unknown> }> | null = null;
 
 /** Charge l'API Google Maps une fois, puis une de ses bibliothèques (places, maps, marker). */
@@ -40,6 +43,7 @@ export function chargerGoogle<T>(bibliotheque: string): Promise<T> {
   api ??= new Promise((resolve, reject) => {
     const w = window as unknown as { google?: { maps: { importLibrary(n: string): Promise<unknown> } }; __mmGoogle?: () => void };
     w.__mmGoogle = () => resolve(w.google!.maps);
+    (window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () => { cleRefusee = true; };
     const s = document.createElement('script');
     s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(CLE ?? '')}&v=quarterly&language=fr&region=FR&loading=async&callback=__mmGoogle`;
     s.async = true;
@@ -101,18 +105,31 @@ async function versLieu(p: PlaceGoogle, details: boolean): Promise<Lieu> {
   };
 }
 
+/** Range une erreur de Google : refus de la clé ou problème de réseau. */
+export function raisonGoogle(e: unknown): ErreurGoogle {
+  if (e instanceof ErreurGoogle) return e;
+  const texte = String((e as { message?: string })?.message ?? e);
+  return new ErreurGoogle(cleRefusee || /denied|api ?key|not authori[sz]ed|permission|referer|billing/i.test(texte) ? 'refus' : 'reseau');
+}
+
 export async function rechercherGoogle(texte: string): Promise<Lieu[]> {
   if (texte.trim().length < 2) return [];
-  const { Place } = await chargerPlaces();
-  const { places } = await Place.searchByText({
-    textQuery: texte,
-    fields: CHAMPS_RECHERCHE,
-    includedType: 'restaurant',
-    locationBias: { center: { lat: 48.8566, lng: 2.3522 }, radius: 20000 },
-    language: 'fr',
-    maxResultCount: 8
-  });
-  return Promise.all(places.map((p) => versLieu(p, false)));
+  if (!CLE) throw new ErreurGoogle('cle');
+  try {
+    const { Place } = await chargerPlaces();
+    const { places } = await Place.searchByText({
+      textQuery: texte,
+      fields: CHAMPS_RECHERCHE,
+      includedType: 'restaurant',
+      locationBias: { center: { lat: 48.8566, lng: 2.3522 }, radius: 20000 },
+      language: 'fr',
+      maxResultCount: 8
+    });
+    if (cleRefusee) throw new ErreurGoogle('refus');
+    return await Promise.all(places.map((p) => versLieu(p, false)));
+  } catch (e) {
+    throw raisonGoogle(e);
+  }
 }
 
 const cache = new Map<string, Promise<InfosGoogle | null>>();

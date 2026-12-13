@@ -27,6 +27,11 @@ export class ErreurCode extends Error {
   constructor(readonly raison: 'code' | 'deja' | 'trop' | 'reseau') { super(raison); }
 }
 
+/** Pourquoi la recherche Google n'a pas marché : clé absente du build, clé refusée par Google, ou réseau. */
+export class ErreurGoogle extends Error {
+  constructor(readonly raison: 'cle' | 'refus' | 'reseau') { super(raison); }
+}
+
 export interface Resto {
   id: string;
   googlePlaceId: string | null;

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { messageRecherche } from '../lib/erreurs';
 import type { Lieu, Regime, Resto } from '../data';
 import { aujourdhui, dateDeSortiePossible } from '../domain/regles';
 import { BasculeVue, Bouton, Champ, Icone, Message, RechercheResto, type ResultatPlace } from '../ds';
@@ -37,7 +38,7 @@ function Recherche({ souvenir, onChoix }: { souvenir: boolean; onChoix: (l: Lieu
     const t = setTimeout(() => {
       store.rechercher(texte)
         .then((lieux) => { if (n === requete.current) setResultats({ pour: texte.trim(), lieux }); })
-        .catch(() => { if (n === requete.current) setErreur('La recherche ne répond pas. Vérifie le réseau.'); });
+        .catch((e) => { if (n === requete.current) setErreur(messageRecherche(e)); });
     }, 300);
     return () => clearTimeout(t);
   }, [texte, store]);
