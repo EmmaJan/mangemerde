@@ -99,3 +99,43 @@
 @media (prefers-reduced-motion: reduce) {
   .feuille { animation: none; }
 }
+
+/* La crotte qui fait coucou (page de connexion). */
+.crotte-coucou-bras {
+  transform-box: view-box;
+  transform-origin: 222px 170px;
+  animation: coucou 0.5s ease-in-out 0.6s 6 alternate both;
+}
+@keyframes coucou {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(14deg); }
+}
+.crotte-coucou-corps {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: mm-plop 600ms var(--courbe-douce) both;
+}
+.crotte-coucou-etincelles { animation: coucou-scintille 1.8s ease-in-out infinite alternate; }
+@keyframes coucou-scintille { from { opacity: 0.45; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .crotte-coucou-bras, .crotte-coucou-corps, .crotte-coucou-etincelles { animation: none; }
+}
+
+/* Bulle « Coucou ! » */
+.bulle-coucou {
+  position: relative;
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2) var(--space-4);
+}
+.bulle-coucou::after {
+  content: '';
+  position: absolute;
+  left: var(--space-5);
+  bottom: -8px;
+  border: 8px solid transparent;
+  border-top-color: var(--brand-soft);
+  border-bottom: 0;
+}

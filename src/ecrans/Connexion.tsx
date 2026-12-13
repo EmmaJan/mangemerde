@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { store, type Profil } from '../data';
 import { asset, Avatar, Bouton, Champ, CodeConnexion, InstallerApp, Message } from '../ds';
 import { biometrieIci, textesBiometrie } from '../lib/biometrie';
+import { CrotteCoucou } from './CrotteCoucou';
 
 const CLE_EMAIL = 'mangemerde-email';
 const CLE_PASSKEY = 'mangemerde-passkey';
@@ -27,18 +28,35 @@ export function Connexion({ onConnectee }: { onConnectee: (id: string) => void }
   return store.mode === 'demo' ? <ChoixDemo onConnectee={onConnectee} /> : <ParCode onConnectee={onConnectee} />;
 }
 
-function Logo() {
-  return <img src={asset('compact-rouge')} alt="MangeMerde" width={120} className="mt-(--space-6) self-center" />;
+/**
+ * La page d'arrivée, aux couleurs de l'app : le logo sur le rouge brique,
+ * puis une feuille crème où la mascotte fait coucou au-dessus du formulaire.
+ */
+function Cadre({ coucou = true, children }: { coucou?: boolean; children: React.ReactNode }) {
+  return (
+    <main className="flex min-h-dvh flex-col bg-(--brand)">
+      <div className="flex min-h-36 flex-1 items-center justify-center px-(--space-5) pt-[calc(var(--space-6)+env(safe-area-inset-top))] pb-(--space-6)">
+        <img src={asset('principal-beige')} alt="MangeMerde" className="w-full max-w-80" />
+      </div>
+      <section className="flex flex-col gap-(--space-4) rounded-t-(--radius-2xl) bg-(--surface) px-(--space-4) pt-(--space-5) pb-[calc(var(--space-6)+env(safe-area-inset-bottom))]">
+        {coucou && (
+          <div className="flex items-end justify-center gap-(--space-1)">
+            <p className="bulle-coucou titre-3 mb-(--space-6) whitespace-nowrap" aria-hidden="true">Coucou !</p>
+            <CrotteCoucou largeur={200} />
+          </div>
+        )}
+        {children}
+      </section>
+    </main>
+  );
 }
 
 function Installer({ onContinuer }: { onContinuer: () => void }) {
   return (
-    <main className="ecran">
-      <Logo />
+    <Cadre coucou={false}>
       <InstallerApp />
-      <div className="flex-1" />
       <Bouton variante="discret" pleineLargeur onClick={onContinuer}>Continuer dans Safari</Bouton>
-    </main>
+    </Cadre>
   );
 }
 
@@ -104,8 +122,7 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
 
   if (etape === 'faceid') {
     return (
-      <main className="ecran">
-        <Logo />
+      <Cadre>
         <div className="flex flex-col gap-(--space-1)">
           <h1 className="titre-2">Plus de code</h1>
           <p className="corps">{bio.phrase}</p>
@@ -114,28 +131,26 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
           <Bouton pleineLargeur disabled={occupee} onClick={() => void activerFaceId()}>{bio.bouton}</Bouton>
           <Bouton variante="discret" pleineLargeur onClick={() => { ecrire(CLE_PASSKEY, '0'); onConnectee(connectee!); }}>Plus tard</Bouton>
         </div>
-      </main>
+      </Cadre>
     );
   }
 
   if (etape === 'code') {
     return (
-      <main className="ecran">
-        <Logo />
+      <Cadre coucou={false}>
         <div className="flex flex-col gap-(--space-1)">
           <h1 className="titre-2">Ton code</h1>
           <p className="corps une-ligne">Envoyé à {email}</p>
         </div>
         <CodeConnexion key={essai} erreur={erreur ?? undefined} onComplet={(c) => void verifier(c)} />
         <Bouton variante="discret" onClick={() => void envoyer()} disabled={occupee}>Renvoyer le code</Bouton>
-      </main>
+      </Cadre>
     );
   }
 
   return (
-    <main className="ecran">
-      <Logo />
-      <h1 className="titre-2">Connexion</h1>
+    <Cadre>
+      <h1 className="sr-only">Connexion</h1>
       {passkeyIci && (
         <>
           <Bouton pleineLargeur onClick={() => void avecFaceId()}>{bio.bouton === 'Activer' ? 'Se connecter sans code' : bio.bouton}</Bouton>
@@ -148,7 +163,7 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
         <Bouton type="submit" variante={passkeyIci ? 'secondaire' : 'principal'} pleineLargeur
           disabled={occupee || !email.includes('@')}>Recevoir un code</Bouton>
       </form>
-    </main>
+    </Cadre>
   );
 }
 
@@ -162,8 +177,7 @@ function ChoixDemo({ onConnectee }: { onConnectee: (id: string) => void }) {
   }
 
   return (
-    <main className="ecran">
-      <Logo />
+    <Cadre>
       <h1 className="titre-2">Tu es qui ?</h1>
       <div className="flex flex-col gap-(--space-2)">
         {profils.map((p) => (
@@ -177,6 +191,6 @@ function ChoixDemo({ onConnectee }: { onConnectee: (id: string) => void }) {
       <Message ton="info" titre="Mode démo">
         Les données restent dans ce navigateur. Ouvre un onglet par amie pour jouer une sortie à trois.
       </Message>
-    </main>
+    </Cadre>
   );
 }
