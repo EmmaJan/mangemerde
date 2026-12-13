@@ -39,13 +39,15 @@ PWA en React, TypeScript et Vite, avec Supabase pour les données. Le design sys
 
 En démo, les restos sont inventés (Le Comptoir des Pois, Feuille de Chou…) : la démo ne prête ni note ni horaires à de vrais restos.
 
-## Essayer tout de suite (mode démo)
+## Version en ligne et mode démo
 
-Sans fichier `.env`, l'app démarre en mode démo : les données restent dans le navigateur.
+L'app utilise toujours la vraie base Supabase, en ligne comme sur ton ordinateur (`npm run dev`).
+
+Pour essayer sans toucher la vraie base, lance le mode démo : les données restent dans le navigateur. Il ne marche qu'en local, jamais sur la version en ligne.
 
 ```sh
 npm install
-npm run dev
+npm run demo
 ```
 
 Ouvre trois onglets sur l'adresse affichée et choisis une amie par onglet. Les onglets se préviennent entre eux : on peut jouer une sortie complète, révélation en direct comprise. « Moi » permet de changer d'amie ou de remettre la démo à zéro.
@@ -96,7 +98,8 @@ Mettre à jour le design system : exporte le dossier `project/` de l'artefact, p
 ## Commandes
 
 ```sh
-npm run dev        # serveur de développement
+npm run dev        # serveur de développement, sur la vraie base
+npm run demo       # serveur de développement en mode démo
 npm test           # tests des règles
 npm run typecheck  # TypeScript
 npm run build      # version de production (PWA)
