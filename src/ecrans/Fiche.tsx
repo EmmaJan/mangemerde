@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import type { InfosGoogle, Resto, Sortie } from '../data';
+import type { DetailsGoogle, InfosGoogle, Resto, Sortie } from '../data';
 import { jourMois, peutRetirer } from '../domain/regles';
 import { Avatar, Bouton, Icone, Message, NoteGoogle, Revelation, Tag, YAller, type NotePersonne } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { infosDe, useInfos } from '../lib/useInfos';
 import { useSortie } from '../lib/useSortie';
 import { Barre } from './Onglets';
+import { AvisGoogle, PhotosGoogle, PratiqueGoogle, useDetails } from './FicheGoogle';
 import { BoutonPhoto, Photos, remplis } from './Sortie';
 
 const OUVERTURE = { ouvert: 'Ouvert maintenant', ferme: "Fermé pour l'instant", definitif: 'Fermé définitivement' } as const;
@@ -16,6 +17,8 @@ export function Fiche({ id }: { id: string }) {
   const resto = restos.find((r) => r.id === id);
   const sortie = sorties.find((s) => s.restaurantId === id);
   const { infos } = useInfos(resto ? [resto] : []);
+  // Photos, avis et horaires : seulement pour un resto à tester, et seulement ici.
+  const details = useDetails(resto && !sortie ? resto.googlePlaceId : null);
 
   if (!resto) {
     return (
@@ -28,14 +31,23 @@ export function Fiche({ id }: { id: string }) {
   const i = infosDe(infos, resto);
   return sortie
     ? <FicheTestee resto={resto} sortie={sortie} infos={i} />
-    : <Cadre resto={resto} infos={i} sousTitre={null}><ATester resto={resto} infos={i} /></Cadre>;
+    : (
+      <Cadre resto={resto} infos={i} details={details} sousTitre={null}>
+        <ATester resto={resto} infos={i} />
+        {details && <PhotosGoogle photos={details.photos} />}
+        {details && <AvisGoogle details={details} />}
+        {details && <PratiqueGoogle details={details} adresse={details.adresse ?? i.adresse} />}
+      </Cadre>
+    );
 }
 
-function Cadre({ resto, infos, photo, sousTitre, children }: {
-  resto: Resto; infos: InfosGoogle; photo?: string; sousTitre: string | null; children: React.ReactNode;
+function Cadre({ resto, infos, details, photo, sousTitre, children }: {
+  resto: Resto; infos: InfosGoogle; details?: DetailsGoogle | null; photo?: string; sousTitre: string | null; children: React.ReactNode;
 }) {
   const { moi, store, recharger, profils } = useApp();
-  const image = photo ?? infos.photo;
+  const premiere = details?.photos[0];
+  const image = photo ?? premiere?.url ?? infos.photo;
+  const credit = photo ? undefined : premiere ? premiere.credit : infos.creditPhoto;
   const idee = profils.find((p) => p.id === resto.ajoutePar)?.prenom;
   const detail = [resto.quartier, sousTitre ?? (idee && `idée de ${idee}`)].filter(Boolean).join(' · ');
   const retour = () => (history.length > 1 ? history.back() : aller(''));
@@ -50,9 +62,9 @@ function Cadre({ resto, infos, photo, sousTitre, children }: {
               className="bouton-rond bg-(--surface-raised)! absolute left-(--space-4) top-[calc(var(--space-4)+env(safe-area-inset-top))]">
               <Icone nom="arrow-left" taille={22} />
             </button>
-            {!photo && infos.creditPhoto && (
-              <figcaption className="micro absolute bottom-2 right-(--space-4) rounded-(--radius-pill) bg-(--surface-raised) px-2 py-0.5">
-                Photo : {infos.creditPhoto}
+            {credit && (
+              <figcaption className="micro absolute bottom-2 right-(--space-4) max-w-[70%] truncate rounded-(--radius-pill) bg-(--surface-raised) px-2 py-0.5">
+                Photo : {credit}
               </figcaption>
             )}
           </figure>
@@ -68,8 +80,12 @@ function Cadre({ resto, infos, photo, sousTitre, children }: {
             <Tag ton={resto.regime === 'Vegan' ? 'vegan' : 'vege'}>{resto.regime}</Tag>
             {infos.prix && <Tag>{infos.prix}</Tag>}
             {resto.cuisine && <Tag>{resto.cuisine}</Tag>}
+            {details?.atouts.map((a) => <Tag key={a}>{a}</Tag>)}
             <span className="legende text-(--ink-muted)">{detail}</span>
           </div>
+          {details && infos.ouverture && infos.ouverture !== 'definitif' && (
+            <p className="legende">{OUVERTURE[infos.ouverture]}</p>
+          )}
         </div>
 
         {infos.ouverture !== 'definitif' && (
@@ -80,7 +96,7 @@ function Cadre({ resto, infos, photo, sousTitre, children }: {
 
         {children}
 
-        {(infos.noteGoogle || infos.ouverture || infos.adresse) && (
+        {!details && (infos.noteGoogle || infos.ouverture || infos.adresse) && (
           <section className="flex flex-col gap-(--space-2)">
             <h2 className="titre-4">Infos</h2>
             {infos.noteGoogle && <div className="flex"><NoteGoogle note={infos.noteGoogle.note} avis={infos.noteGoogle.avis} /></div>}

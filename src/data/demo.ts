@@ -1,3 +1,4 @@
+import { ligneHoraire } from './places';
 // Mode démo : tout vit dans le navigateur. Chaque onglet peut être une amie
 // différente (le choix est gardé par onglet), et les onglets se préviennent
 // entre eux : on peut jouer une sortie à 3 sur un seul ordinateur.
@@ -260,6 +261,28 @@ export function creerStoreDemo(): Store {
       if (!l) return null;
       const { adresse, noteGoogle, prix, ouverture } = l;
       return { adresse, noteGoogle, prix, ouverture };
+    },
+
+    async details(placeId) {
+      const l = LIEUX.find((x) => x.placeId === placeId);
+      if (!l) return null;
+      await new Promise((r) => setTimeout(r, 150));
+      return {
+        adresse: l.adresse, noteGoogle: l.noteGoogle, prix: l.prix, ouverture: l.ouverture,
+        photos: [],
+        fourchette: '20–30 €',
+        horaires: ['lundi: Fermé', 'mardi: 12:00–14:30, 19:00–22:30', 'mercredi: 12:00–14:30, 19:00–22:30', 'jeudi: 12:00–14:30, 19:00–22:30',
+          'vendredi: 12:00–14:30, 19:00–23:00', 'samedi: 12:00–15:00, 19:00–23:00', 'dimanche: 12:00–15:00'].map(ligneHoraire),
+        resume: { texte: 'Lieu de démo : ce texte remplace le résumé des avis Google.', mention: 'Résumé de démo' },
+        avis: [
+          { autrice: 'Avis de démo', note: 5, texte: 'Texte fictif, pour voir la place que prend un avis sur la fiche.', quand: 'il y a 2 semaines' },
+          { autrice: 'Autre avis de démo', note: 3, texte: 'Un deuxième avis fictif, plus court.', quand: 'il y a 3 mois' }
+        ],
+        site: 'https://example.com',
+        telephone: '01 23 45 67 89',
+        lienMaps: 'https://www.google.com/maps',
+        atouts: ['Réservation possible', 'Terrasse']
+      };
     },
 
     async suggestions(ville) {
