@@ -5,7 +5,7 @@ PWA en React, TypeScript et Vite, avec Supabase pour les données. Le design sys
 
 ## Où on en est
 
-**Lots 1 et 2** : le parcours À table, du choix du resto à la révélation, puis la liste « À tester » et « On va où ? ».
+**Lots 1 à 3** : le parcours À table, la liste « À tester » avec « On va où ? », puis la fiche, le classement, la carte et le profil.
 
 | Écran | Ce qui marche |
 |---|---|
@@ -20,9 +20,13 @@ PWA en React, TypeScript et Vite, avec Supabase pour les données. Le design sys
 | À tester, vue Cartes | « On va où ? » : votre liste d'abord, puis des suggestions Google végé ou vegan de la ville. La pile est refaite à chaque ouverture. Une suggestion choisie entre dans « À tester ». |
 | Ajouter un resto | Recherche Google (« Déjà là », « Rien trouvé »), puis régime Végé/Vegan obligatoire, cuisine et « Pourquoi le tester ? » facultatifs. |
 | Hors ligne | Pendant une sortie, « Pas de réseau » : la note et les photos partent dès qu'il revient. |
-| Restos | Sorties passées avec leur note de groupe une fois révélée. |
+| Nos restos | Classement du meilleur au pire, filtres ville, Végé, Vegan et Coup de cœur. Les sorties en attente des autres à part. |
+| Fiche | Y aller à vélo (Google Maps ou Plans, retenu dans le profil), vos notes, vos plats, vos mots ; pour un resto à tester, l'idée et le « pourquoi ». Infos Google. |
+| Fermé définitivement | Google le dit fermé : « Retirer » ou « Garder ». Un resto déjà testé ne se retire jamais. |
+| Carte | Repères des restos testés (avec la note) et à tester, filtres, fiche courte et itinéraire vélo. Il faut la clé Google Maps : en démo, la carte ne s'affiche pas. |
+| Moi | Avatar (une couleur par amie) et app pour le vélo. |
 
-Pas encore fait : fiche du resto et carte (lot 3), onboarding et Face ID (lot 4). Les onglets Carte et Moi sont des versions minimales, et toucher une ligne de « À tester » n'ouvre encore rien.
+Pas encore fait : onboarding et Face ID (lot 4).
 
 En démo, les restos sont inventés (Le Comptoir des Pois, Feuille de Chou…) : la démo ne prête ni note ni horaires à de vrais restos.
 

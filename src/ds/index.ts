@@ -55,6 +55,10 @@ export const CarteResto = composant('CarteResto');
 export const OnVaOu = composant('OnVaOu');
 export const Filtres = composant('Filtres');
 export const YAller = composant('YAller');
+export const NoteGoogle = composant('NoteGoogle');
+export const RepereCarte = composant('RepereCarte');
+export const ChoixAvatar = composant('ChoixAvatar');
+export const liensVelo: Window['MangeMerde']['liensVelo'] = (p) => window.MangeMerde.liensVelo(p);
 
 export const asset = (nom: string): string => window.MangeMerde.assets[nom] ?? '';
 

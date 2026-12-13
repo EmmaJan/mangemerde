@@ -1,0 +1,78 @@
+import { useState } from 'react';
+import { classer, estCoupDeCoeur, pastilleDate } from '../domain/regles';
+import { CarteSortie, EtatVide, Filtres, LigneResto } from '../ds';
+import { aller, useApp } from '../lib/app';
+import { useNotesGroupe } from '../lib/useNotesGroupe';
+import { ANoter } from './Onglets';
+
+const COUP_DE_COEUR = 'Coup de cœur';
+
+/** « Nos restos » : les restos testés, du meilleur au pire. */
+export function Restos() {
+  const { sorties, restos, aNoter } = useApp();
+  const notes = useNotesGroupe();
+  const [actifs, setActifs] = useState<string[]>([]);
+
+  if (sorties.length === 0) {
+    return (
+      <>
+        <h1 className="titre-1">Nos restos</h1>
+        <EtatVide titre="Pas encore de verdict" texte="Votre premier resto noté à trois arrivera ici, classé." image="merde-en-attente" />
+      </>
+    );
+  }
+  if (!notes) return <h1 className="titre-1">Nos restos</h1>;
+
+  const aNoterIds = new Set(aNoter.map((s) => s.restaurantId));
+  const testes = sorties.flatMap((s) => {
+    const r = restos.find((x) => x.id === s.restaurantId);
+    const n = notes[s.restaurantId];
+    return r && n?.note != null ? [{ resto: r, sortie: s, note: n.note, date: s.date }] : [];
+  });
+  // Ma note est validée, celles des autres pas encore : rien à classer, mais la sortie existe.
+  const enAttente = sorties.filter((s) => !notes[s.restaurantId]?.revelee && !aNoterIds.has(s.restaurantId));
+
+  const villes = [...new Set(testes.map((t) => t.resto.ville).filter((v): v is string => Boolean(v)))];
+  const options = [...(villes.length > 1 ? villes : []), 'Végé', 'Vegan', COUP_DE_COEUR];
+  const villesActives = actifs.filter((a) => villes.includes(a));
+  const regimesActifs = actifs.filter((a) => a === 'Végé' || a === 'Vegan');
+  const affiches = classer(testes).filter((t) =>
+    (villesActives.length === 0 || villesActives.includes(t.resto.ville ?? '')) &&
+    (regimesActifs.length === 0 || regimesActifs.includes(t.resto.regime)) &&
+    (!actifs.includes(COUP_DE_COEUR) || estCoupDeCoeur(t.note)));
+
+  return (
+    <>
+      <h1 className="titre-1">Nos restos</h1>
+      <ANoter />
+      {enAttente.length > 0 && (
+        <section className="flex flex-col gap-(--space-2)">
+          <h2 className="titre-4">En attente des autres</h2>
+          {enAttente.map((s) => {
+            const { jour, mois } = pastilleDate(s.date);
+            return (
+              <button key={s.id} type="button" className="text-left" onClick={() => aller(`sortie/${s.id}`)}>
+                <CarteSortie jour={jour} mois={mois} nom={restos.find((r) => r.id === s.restaurantId)?.nom ?? ''} />
+              </button>
+            );
+          })}
+        </section>
+      )}
+      {testes.length > 0 && (
+        <>
+          <Filtres options={options} actifs={actifs} onChange={setActifs} />
+          <p className="legende text-(--ink-muted)">
+            {affiches.length} resto{affiches.length > 1 ? 's' : ''} testé{affiches.length > 1 ? 's' : ''}
+            {affiches.length > 1 ? ', du meilleur au pire' : ''}
+          </p>
+          <div className="flex flex-col gap-(--space-2)">
+            {affiches.map((t) => (
+              <LigneResto key={t.resto.id} nom={t.resto.nom} quartier={t.resto.quartier ?? undefined} regime={t.resto.regime}
+                note={t.note} onClick={() => aller(`resto/${t.resto.id}`)} />
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}

@@ -2,13 +2,13 @@
 // différente (le choix est gardé par onglet), et les onglets se préviennent
 // entre eux : on peut jouer une sortie à 3 sur un seul ordinateur.
 import { get, set } from 'idb-keyval';
-import { etatRevelation, criteresRemplis, peutValider, type Criteres } from '../domain/regles';
+import { etatRevelation, criteresRemplis, peutRetirer, peutValider, type Criteres } from '../domain/regles';
 import type { Lieu, Note, Photo, Profil, Resto, Sortie, Store } from './types';
 
 interface NoteStockee extends Note { restaurantId: string }
 interface PhotoStockee { id: string; sortieId: string; userId: string; cle: string }
 interface Base {
-  version: 2;
+  version: 3;
   profils: Profil[];
   restos: Resto[];
   sorties: Sortie[];
@@ -45,7 +45,7 @@ function base0(): Base {
     return { id: id(), googlePlaceId: l.placeId, nom: l.nom, ville: l.ville, quartier: l.quartier, regime: l.regime!, cuisine: null, pourquoi, ajoutePar, creeLe: t };
   };
   return {
-    version: 2,
+    version: 3,
     profils: [
       { id: 'emma', prenom: 'Emma', avatar: { accessoire: 'lunettes', couleur: 'rose' }, appVelo: null },
       { id: 'mel', prenom: 'Mélanie', avatar: { accessoire: 'toque', couleur: 'sauge' }, appVelo: null },
@@ -55,7 +55,8 @@ function base0(): Base {
       r('demo-pois', 'mel'),
       r('demo-haricot', 'emma'),
       r('demo-lentille', 'dd'),
-      r('demo-radis', 'dd')
+      r('demo-radis', 'dd', 'Leur brunch du dimanche a l’air fou.'),
+      r('demo-ancien', 'mel')
     ],
     sorties: [],
     notes: [],
@@ -66,7 +67,7 @@ function base0(): Base {
 function lire(): Base {
   try {
     const b = JSON.parse(localStorage.getItem(CLE) ?? 'null') as Base | null;
-    if (b?.version === 2) return b;
+    if (b?.version === 3) return b;
   } catch { /* base abîmée : on repart de zéro */ }
   const b = base0();
   localStorage.setItem(CLE, JSON.stringify(b));
@@ -117,6 +118,15 @@ export function creerStoreDemo(): Store {
     async deconnexion() { sessionStorage.removeItem(CLE_MOI); },
 
     async profils() { return lire().profils; },
+    async modifierProfil(maj) {
+      const moi = moiOuErreur();
+      ecrire((b) => {
+        if (maj.avatar && b.profils.some((p) => p.id !== moi && p.avatar.couleur === maj.avatar!.couleur)) {
+          throw new Error('Couleur déjà prise');
+        }
+        Object.assign(b.profils.find((p) => p.id === moi)!, maj);
+      });
+    },
     async restos() { return lire().restos; },
     async sorties() { return lire().sorties; },
 
@@ -127,6 +137,14 @@ export function creerStoreDemo(): Store {
       const resto: Resto = { cuisine: null, pourquoi: null, ...r, id: id(), ajoutePar: moi, creeLe: maintenant() };
       ecrire((b) => { b.restos.push(resto); });
       return resto;
+    },
+
+    async retirerResto(restaurantId) {
+      moiOuErreur();
+      ecrire((b) => {
+        if (!peutRetirer(restaurantId, b.sorties)) throw new Error('Resto déjà testé');
+        b.restos = b.restos.filter((r) => r.id !== restaurantId);
+      });
     },
 
     async creerSortie(restaurantId, date, depuisListe) {
@@ -230,8 +248,8 @@ export function creerStoreDemo(): Store {
     async infos(placeId) {
       const l = LIEUX.find((x) => x.placeId === placeId);
       if (!l) return null;
-      const { noteGoogle, prix, ouverture } = l;
-      return { noteGoogle, prix, ouverture };
+      const { adresse, noteGoogle, prix, ouverture } = l;
+      return { adresse, noteGoogle, prix, ouverture };
     },
 
     async suggestions(ville) {

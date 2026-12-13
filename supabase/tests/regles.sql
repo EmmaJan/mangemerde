@@ -42,6 +42,16 @@ update ratings set commentaire = 'Autre' where user_id = auth.uid(); -- ERREUR a
 -- visites : pas de modif directe de revelee_le
 update visits set revelee_le = null;                                -- 0 ligne (pas de policy)
 select revelee_le is not null as toujours_revelee from visits;
+-- retirer : un resto testé ne se retire pas, un resto jamais testé oui
+set request.jwt.claim.sub = :E;
+delete from restaurants where nom = 'Jah Jah';                      -- 0 ligne (testé)
+insert into restaurants (nom, regime) values ('Fermé', 'Vegan');
+delete from restaurants where nom = 'Fermé';                        -- 1 ligne
+select count(*) as restos_restants from restaurants;                -- 1
+-- profil : je change le mien, pas celui des autres ; une couleur ne se partage pas
+update profiles set couleur = 'sable' where id = auth.uid();        -- 1 ligne
+update profiles set couleur = 'sauge' where id = auth.uid();        -- ERREUR attendue (prise)
+update profiles set prenom = 'X' where id <> auth.uid();            -- 0 ligne
 -- intrus
 set request.jwt.claim.sub = :X;
 select count(*) as intrus_restos from restaurants;                  -- 0

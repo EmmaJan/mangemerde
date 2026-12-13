@@ -97,6 +97,18 @@ export function creerStoreSupabase(url: string, cle: string): Store {
         appVelo: r.app_velo
       }));
     },
+    async modifierProfil(maj) {
+      const id = await moi();
+      const ligne: Record<string, unknown> = {};
+      if (maj.avatar) { ligne.avatar = maj.avatar.accessoire; ligne.couleur = maj.avatar.couleur; }
+      if (maj.appVelo !== undefined) ligne.app_velo = maj.appVelo;
+      ok(await sb.from('profiles').update(ligne).eq('id', id));
+    },
+
+    async retirerResto(restaurantId) {
+      ok(await sb.from('restaurants').delete().eq('id', restaurantId));
+    },
+
     async restos() {
       return plein(await sb.from('restaurants').select('*').order('cree_le')).map(versResto);
     },

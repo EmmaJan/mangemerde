@@ -6,6 +6,6 @@ cd "$(dirname "$0")"
 P=${PSQL:-psql}
 $P -q -c 'drop database if exists mangemerde_test' -c 'create database mangemerde_test'
 $P -d mangemerde_test -q -v ON_ERROR_STOP=1 -f bouchon-supabase.sql
-$P -d mangemerde_test -q -v ON_ERROR_STOP=1 -f ../migrations/0001_init.sql
+for f in ../migrations/*.sql; do $P -d mangemerde_test -q -v ON_ERROR_STOP=1 -f "$f"; done
 # Les lignes marquées « ERREUR attendue » doivent échouer ; les commentaires donnent les comptes attendus.
 $P -d mangemerde_test -f regles.sql

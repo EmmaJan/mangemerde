@@ -73,7 +73,9 @@ function Statuts({ d }: { d: DonneesSortie }) {
   );
 }
 
-function BoutonPhoto({ sortieId, recharger, variante }: { sortieId: string; recharger: () => Promise<void>; variante: 'grand' | 'discret' }) {
+export function BoutonPhoto({ sortieId, recharger, variante, libelle = 'Ajouter une photo' }: {
+  sortieId: string; recharger: () => Promise<void>; variante: 'grand' | 'discret'; libelle?: string;
+}) {
   const { store } = useApp();
   const [envoi, setEnvoi] = useState(false);
 
@@ -105,12 +107,12 @@ function BoutonPhoto({ sortieId, recharger, variante }: { sortieId: string; rech
     <label className="corps-fort flex h-(--cible-min) cursor-pointer items-center justify-center gap-(--space-2) text-(--brand) has-focus-visible:outline-3 has-focus-visible:outline-(--focus-ring)">
       {input}
       <Icone nom="camera" taille={22} />
-      {envoi ? 'Envoi…' : 'Ajouter une photo'}
+      {envoi ? 'Envoi…' : libelle}
     </label>
   );
 }
 
-function Photos({ photos, profils, inclinees }: { photos: Photo[]; profils: Profil[]; inclinees?: boolean }) {
+export function Photos({ photos, profils, inclinees }: { photos: Photo[]; profils: Profil[]; inclinees?: boolean }) {
   if (photos.length === 0) return null;
   const angles = [-3, 2, -2];
   return (
@@ -287,6 +289,7 @@ function RevelationEcran({ d, recharger }: { d: DonneesSortie; recharger: () => 
           ) : (
             peutCommenter && <Bouton variante="secondaire" pleineLargeur onClick={() => setCommentaire('')}>Ajouter un commentaire</Bouton>
           )}
+          <Bouton variante="secondaire" pleineLargeur onClick={() => aller(`resto/${d.resto.id}`)}>Voir la fiche du resto</Bouton>
           <BoutonPhoto sortieId={d.sortie.id} recharger={recharger} variante="discret" />
         </div>
       </main>
@@ -296,7 +299,7 @@ function RevelationEcran({ d, recharger }: { d: DonneesSortie; recharger: () => 
 }
 
 /** Revelation attend des nombres : les critères vides (localisation) sont retirés. */
-function remplis(c: DonneesSortie['notes'][number]['criteres']): NonNullable<NotePersonne['criteres']> {
+export function remplis(c: DonneesSortie['notes'][number]['criteres']): NonNullable<NotePersonne['criteres']> {
   const o = Object.fromEntries(Object.entries(c).filter(([, v]) => typeof v === 'number'));
   return o as NonNullable<NotePersonne['criteres']>;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Lieu, Resto } from '../data';
-import { BasculeVue, Bouton, EtatVide, Filtres, LigneResto, OnVaOu, type CarteRestoProps } from '../ds';
+import { BasculeVue, Bouton, EtatVide, Filtres, LigneResto, Message, OnVaOu, type CarteRestoProps } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { infosDe, useInfos } from '../lib/useInfos';
 import { ANoter } from './Onglets';
@@ -40,10 +40,37 @@ export function ATester() {
   );
 }
 
+const CLE_GARDES = 'mangemerde-fermes-gardes';
+
+function lireGardes(): string[] {
+  try { return JSON.parse(localStorage.getItem(CLE_GARDES) ?? '[]'); } catch { return []; }
+}
+
 function Liste({ liste }: { liste: Resto[] }) {
-  const { profils } = useApp();
+  const { profils, store, recharger } = useApp();
   const { infos } = useInfos(liste);
   const [actifs, setActifs] = useState<string[]>([]);
+  const [gardes, setGardes] = useState<string[]>(lireGardes);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  // Google dit un resto fermé définitivement : on propose de le retirer, une fois.
+  const ferme = liste.find((r) => infosDe(infos, r).ouverture === 'definitif' && !gardes.includes(r.id));
+
+  function garder(id: string) {
+    const n = [...gardes, id];
+    setGardes(n);
+    try { localStorage.setItem(CLE_GARDES, JSON.stringify(n)); } catch { /* reproposé la prochaine fois */ }
+  }
+
+  async function retirer(id: string) {
+    setErreur(null);
+    try {
+      await store.retirerResto(id);
+      await recharger();
+    } catch {
+      setErreur("Le resto n'a pas pu être retiré. Vérifie le réseau et réessaie.");
+    }
+  }
 
   const villes = [...new Set(liste.map((r) => r.ville).filter((v): v is string => Boolean(v)))];
   const horairesConnus = liste.some((r) => infosDe(infos, r).ouverture);
@@ -56,6 +83,16 @@ function Liste({ liste }: { liste: Resto[] }) {
   return (
     <>
       <ANoter />
+      {ferme && (
+        <div className="flex flex-col gap-(--space-2)">
+          <Message ton="info" titre={`${ferme.nom} a fermé`}>Google le dit fermé définitivement. Le retirer de « À tester » ?</Message>
+          <div className="flex gap-(--space-2)">
+            <Bouton variante="secondaire" onClick={() => void retirer(ferme.id)}>Retirer</Bouton>
+            <Bouton variante="discret" onClick={() => garder(ferme.id)}>Garder</Bouton>
+          </div>
+        </div>
+      )}
+      {erreur && <Message ton="erreur">{erreur}</Message>}
       {options.length > 0 && <Filtres options={options} actifs={actifs} onChange={setActifs} />}
       <Bouton variante="secondaire" icone="plus" pleineLargeur onClick={() => aller('ajouter')}>Ajouter un resto</Bouton>
       <div className="flex flex-col gap-(--space-2)">
@@ -65,7 +102,7 @@ function Liste({ liste }: { liste: Resto[] }) {
           return (
             <LigneResto key={r.id} nom={r.nom} quartier={r.quartier ?? undefined} regime={r.regime}
               prix={i.prix} ouverture={i.ouverture} noteGoogle={i.noteGoogle} photo={i.photo}
-              ideeDe={p ? { nom: p.prenom, avatar: p.avatar } : undefined} />
+              ideeDe={p ? { nom: p.prenom, avatar: p.avatar } : undefined} onClick={() => aller(`resto/${r.id}`)} />
           );
         })}
         {affiches.length === 0 && <p className="corps text-(--ink-muted)">Aucun resto ne correspond à ces filtres.</p>}

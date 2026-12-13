@@ -60,6 +60,7 @@ export interface Lieu extends InfosGoogle {
 
 /** Ce que Google dit d'un lieu au moment de l'affichage. Jamais stocké. */
 export interface InfosGoogle {
+  adresse?: string;
   noteGoogle?: { note: number; avis?: number };
   prix?: string;
   ouverture?: 'ouvert' | 'ferme' | 'definitif';
@@ -84,10 +85,13 @@ export interface Store {
   deconnexion(): Promise<void>;
 
   profils(): Promise<Profil[]>;
+  modifierProfil(maj: Partial<Pick<Profil, 'avatar' | 'appVelo'>>): Promise<void>;
   restos(): Promise<Resto[]>;
   sorties(): Promise<Sortie[]>;
 
   ajouterResto(r: Pick<Resto, 'googlePlaceId' | 'nom' | 'ville' | 'quartier' | 'regime'> & Partial<Pick<Resto, 'cuisine' | 'pourquoi'>>): Promise<Resto>;
+  /** Retire un resto jamais testé de « À tester ». */
+  retirerResto(restaurantId: string): Promise<void>;
   /** Crée la sortie du jour pour ce resto ; renvoie celle qui existe déjà si besoin. */
   creerSortie(restaurantId: string, date: string, depuisListe: boolean): Promise<Sortie>;
 

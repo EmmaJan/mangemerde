@@ -157,3 +157,18 @@ export function listePrenoms(prenoms: string[]): string {
 
 /** Initiale d'un nom de resto, sans l'article. */
 export const initiale = (nom: string) => nom.replace(/^(Les |Le |La |L['’])/i, '').charAt(0).toUpperCase();
+
+/** Un resto ne peut être retiré de la liste que s'il n'a jamais été testé. */
+export const peutRetirer = (restaurantId: string, sorties: { restaurantId: string }[]) =>
+  !sorties.some((s) => s.restaurantId === restaurantId);
+
+/** Classement des restos testés : du meilleur au pire, puis du plus récent au plus ancien. */
+export function classer<T extends { note: number; date: string }>(restos: T[]): T[] {
+  return [...restos].sort((a, b) => b.note - a.note || b.date.localeCompare(a.date));
+}
+
+/** Coup de cœur au sens des filtres : coup de cœur ou couronne. */
+export const estCoupDeCoeur = (note: number | null) => {
+  const d = distinction(note);
+  return d === 'coup-de-coeur' || d === 'couronne';
+};

@@ -33,21 +33,23 @@ type PlacesLib = {
   };
 };
 
-let lib: Promise<PlacesLib> | null = null;
+let api: Promise<{ importLibrary(n: string): Promise<unknown> }> | null = null;
 
-function chargerPlaces(): Promise<PlacesLib> {
-  if (lib) return lib;
-  lib = new Promise((resolve, reject) => {
-    const w = window as unknown as { google?: { maps: { importLibrary(n: string): Promise<unknown> } }; __mmPlaces?: () => void };
-    w.__mmPlaces = () => w.google!.maps.importLibrary('places').then((l) => resolve(l as PlacesLib), reject);
+/** Charge l'API Google Maps une fois, puis une de ses bibliothèques (places, maps, marker). */
+export function chargerGoogle<T>(bibliotheque: string): Promise<T> {
+  api ??= new Promise((resolve, reject) => {
+    const w = window as unknown as { google?: { maps: { importLibrary(n: string): Promise<unknown> } }; __mmGoogle?: () => void };
+    w.__mmGoogle = () => resolve(w.google!.maps);
     const s = document.createElement('script');
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(CLE ?? '')}&v=weekly&language=fr&region=FR&loading=async&callback=__mmPlaces`;
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(CLE ?? '')}&v=weekly&language=fr&region=FR&loading=async&callback=__mmGoogle`;
     s.async = true;
-    s.onerror = () => { lib = null; reject(new Error('Google Maps ne répond pas')); };
+    s.onerror = () => { api = null; reject(new Error('Google Maps ne répond pas')); };
     document.head.appendChild(s);
   });
-  return lib;
+  return api.then((m) => m.importLibrary(bibliotheque) as Promise<T>);
 }
+
+const chargerPlaces = () => chargerGoogle<PlacesLib>('places');
 
 const CHAMPS_RECHERCHE = ['id', 'displayName', 'formattedAddress', 'rating', 'userRatingCount', 'types', 'addressComponents'];
 const CHAMPS_DETAILS = [...CHAMPS_RECHERCHE, 'priceLevel', 'businessStatus', 'photos', 'location', 'regularOpeningHours', 'utcOffsetMinutes'];
@@ -89,6 +91,7 @@ async function versLieu(p: PlaceGoogle, details: boolean): Promise<Lieu> {
   try { ouvert = await p.isOpen?.(); } catch { /* horaires inconnus */ }
   return {
     ...lieu,
+    adresse: lieu.adresse,
     prix: prixGoogle(p.priceLevel),
     ouverture: p.businessStatus === 'CLOSED_PERMANENTLY' ? 'definitif' : ouvert === undefined ? undefined : ouvert ? 'ouvert' : 'ferme',
     photo: photo?.getURI({ maxWidth: 800 }),

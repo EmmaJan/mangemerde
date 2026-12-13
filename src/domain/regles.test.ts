@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  aujourdhui, criteresManquants, distinction, etatRevelation, humeur, initiale, jourMois, jourSemaine,
+  aujourdhui, classer, estCoupDeCoeur, peutRetirer, criteresManquants, distinction, etatRevelation, humeur, initiale, jourMois, jourSemaine,
   listePrenoms, noteIndividuelle, noteResto, pastilleDate, peutValider, phraseManquants
 } from './regles';
 
@@ -93,5 +93,28 @@ describe('dates et textes', () => {
     expect(listePrenoms(['Emma', 'Mélanie', 'DD'])).toBe('Emma, Mélanie et DD');
     expect(initiale('Le Potager de Charlotte')).toBe('P');
     expect(initiale("L'Abattoir")).toBe('A');
+  });
+});
+
+describe('liste et classement', () => {
+  it('on ne retire qu’un resto jamais testé', () => {
+    expect(peutRetirer('a', [{ restaurantId: 'b' }])).toBe(true);
+    expect(peutRetirer('a', [{ restaurantId: 'a' }])).toBe(false);
+  });
+
+  it('du meilleur au pire, puis le plus récent', () => {
+    const r = classer([
+      { nom: 'b', note: 7, date: '2026-11-01' },
+      { nom: 'a', note: 9, date: '2026-10-01' },
+      { nom: 'c', note: 7, date: '2026-12-01' }
+    ]);
+    expect(r.map((x) => x.nom)).toEqual(['a', 'c', 'b']);
+  });
+
+  it('coup de cœur comprend la couronne', () => {
+    expect(estCoupDeCoeur(10)).toBe(true);
+    expect(estCoupDeCoeur(8.5)).toBe(true);
+    expect(estCoupDeCoeur(8)).toBe(false);
+    expect(estCoupDeCoeur(null)).toBe(false);
   });
 });
