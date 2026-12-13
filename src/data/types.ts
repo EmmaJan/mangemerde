@@ -1,0 +1,103 @@
+import type { AvatarValeur } from '../ds';
+import type { Criteres, StatutNote } from '../domain/regles';
+
+export type Regime = 'Végé' | 'Vegan';
+
+export interface Profil {
+  id: string;
+  prenom: string;
+  avatar: AvatarValeur;
+  appVelo: 'google' | 'apple' | null;
+}
+
+export interface Resto {
+  id: string;
+  googlePlaceId: string | null;
+  nom: string;
+  ville: string | null;
+  quartier: string | null;
+  regime: Regime;
+  ajoutePar: string;
+  creeLe: string;
+}
+
+export interface Sortie {
+  id: string;
+  restaurantId: string;
+  /** AAAA-MM-JJ */
+  date: string;
+  creePar: string;
+  depuisListe: boolean;
+  reveleeLe: string | null;
+}
+
+export interface Note {
+  userId: string;
+  criteres: Criteres;
+  commentaire: string | null;
+  valideeLe: string | null;
+}
+
+export interface Photo {
+  id: string;
+  userId: string;
+  url: string;
+  /** Encore sur le téléphone, en attente d'envoi. */
+  enAttente?: boolean;
+}
+
+/** Un lieu trouvé par la recherche (Google Places ou démo). Rien n'est stocké sauf le place_id. */
+export interface Lieu {
+  placeId: string;
+  nom: string;
+  adresse: string;
+  ville: string | null;
+  quartier: string | null;
+  regime?: Regime;
+  noteGoogle?: { note: number; avis?: number };
+}
+
+/**
+ * Tout ce dont l'app a besoin pour lire et écrire. Deux implémentations :
+ * - demo : dans le navigateur, pour essayer sans Supabase (un onglet par amie) ;
+ * - supabase : la vraie base, avec les règles d'accès côté serveur.
+ */
+export interface Store {
+  readonly mode: 'demo' | 'supabase';
+
+  // Connexion
+  session(): Promise<string | null>;
+  envoyerCode(email: string): Promise<void>;
+  verifierCode(email: string, code: string): Promise<void>;
+  deconnexion(): Promise<void>;
+
+  profils(): Promise<Profil[]>;
+  restos(): Promise<Resto[]>;
+  sorties(): Promise<Sortie[]>;
+
+  ajouterResto(r: Pick<Resto, 'googlePlaceId' | 'nom' | 'ville' | 'quartier' | 'regime'>): Promise<Resto>;
+  /** Crée la sortie du jour pour ce resto ; renvoie celle qui existe déjà si besoin. */
+  creerSortie(restaurantId: string, date: string, depuisListe: boolean): Promise<Sortie>;
+
+  monBrouillon(restaurantId: string): Promise<Note | null>;
+  enregistrerBrouillon(restaurantId: string, criteres: Criteres, commentaire: string | null): Promise<void>;
+  validerNote(restaurantId: string): Promise<void>;
+  /** Ajoute un commentaire à une note validée qui n'en a pas. */
+  ajouterCommentaire(restaurantId: string, commentaire: string): Promise<void>;
+
+  /** Où en est chacune, sans les valeurs. */
+  statuts(restaurantId: string): Promise<StatutNote[]>;
+  /** Les notes que j'ai le droit de voir : la mienne, et celles des autres une fois révélées pour moi. */
+  notesVisibles(restaurantId: string): Promise<Note[]>;
+  revelerQuandMeme(sortieId: string): Promise<void>;
+
+  photos(sortieId: string): Promise<Photo[]>;
+  envoyerPhoto(sortieId: string, fichier: Blob): Promise<void>;
+
+  /** Prévient quand quelque chose change sur la sortie (notes, révélation, photos). */
+  ecouter(sortieId: string, rappel: () => void): () => void;
+  /** Prévient les autres qu'une note a avancé. */
+  signaler(sortieId: string): void;
+
+  rechercher(texte: string): Promise<Lieu[]>;
+}

@@ -1,0 +1,196 @@
+-- MangeMerde : schéma, règles d'accès et fonctions.
+-- À coller dans l'éditeur SQL de Supabase (ou `supabase db push`).
+-- Les règles produit sont appliquées ici, côté serveur : une note des autres
+-- n'est jamais envoyée au téléphone avant la révélation.
+
+create extension if not exists pgcrypto;
+
+-- ─── Tables ──────────────────────────────────────────────────────────────────
+
+create table public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  prenom text not null,
+  avatar text not null default 'classique'
+    check (avatar in ('classique', 'beret', 'lunettes', 'toque', 'noeud', 'moustache')),
+  couleur text not null unique
+    check (couleur in ('rose', 'orange', 'sauge', 'sable', 'foret')),
+  app_velo text check (app_velo in ('google', 'apple')),
+  cree_le timestamptz not null default now()
+);
+
+create table public.restaurants (
+  id uuid primary key default gen_random_uuid(),
+  group_id smallint not null default 1,
+  google_place_id text unique,
+  nom text not null,
+  ville text,
+  quartier text,
+  cuisine text,
+  regime text not null check (regime in ('Végé', 'Vegan')),
+  parking_velo text check (parking_velo in ('oui', 'moyen', 'non')),
+  pourquoi text,
+  ajoute_par uuid not null default auth.uid() references public.profiles (id),
+  cree_le timestamptz not null default now()
+);
+
+create table public.visits (
+  id uuid primary key default gen_random_uuid(),
+  -- Une sortie par resto au MVP.
+  restaurant_id uuid not null unique references public.restaurants (id) on delete cascade,
+  date date not null,
+  cree_par uuid not null default auth.uid() references public.profiles (id),
+  depuis_liste boolean not null default false,
+  -- Vide, sauf après « Révéler quand même ».
+  revelee_le timestamptz,
+  cree_le timestamptz not null default now()
+);
+
+create table public.ratings (
+  restaurant_id uuid not null references public.restaurants (id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles (id),
+  plats smallint check (plats between 1 and 10),
+  originalite smallint check (originalite between 1 and 10),
+  ambiance smallint check (ambiance between 1 and 10),
+  service smallint check (service between 1 and 10),
+  localisation smallint check (localisation between 1 and 10),
+  prix smallint check (prix between 1 and 10),
+  commentaire text,
+  -- Vide tant que c'est un brouillon. Une note validée est définitive.
+  validee_le timestamptz,
+  maj_le timestamptz not null default now(),
+  primary key (restaurant_id, user_id),
+  constraint complete_si_validee check (
+    validee_le is null
+    or (plats is not null and originalite is not null and ambiance is not null and service is not null and prix is not null)
+  )
+);
+
+create table public.photos (
+  id uuid primary key default gen_random_uuid(),
+  visit_id uuid not null references public.visits (id) on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles (id),
+  chemin text not null unique,
+  cree_le timestamptz not null default now()
+);
+
+-- ─── Fonctions d'aide (security definer : elles lisent sans passer par les règles) ──
+
+create or replace function public.est_membre()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from profiles where id = auth.uid());
+$$;
+
+create or replace function public.nb_membres()
+returns integer language sql stable security definer set search_path = public as $$
+  select count(*)::int from profiles;
+$$;
+
+-- Les notes de ce resto sont-elles révélées pour moi ?
+-- Oui si ma note est validée et que toutes ont validé, ou après « Révéler quand même ».
+create or replace function public.revelee_pour_moi(resto uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from ratings where restaurant_id = resto and user_id = auth.uid() and validee_le is not null
+  ) and (
+    (select count(*) from ratings where restaurant_id = resto and validee_le is not null) >= nb_membres()
+    or exists (select 1 from visits where restaurant_id = resto and revelee_le is not null)
+  );
+$$;
+
+-- Où en est chacune, sans les valeurs : de quoi afficher « 3 critères », « Note cachée ».
+create or replace function public.statuts_notes(resto uuid)
+returns table (user_id uuid, nb_criteres int, validee boolean)
+language sql stable security definer set search_path = public as $$
+  select r.user_id,
+         (num_nonnulls(r.plats, r.originalite, r.ambiance, r.service, r.localisation, r.prix))::int,
+         r.validee_le is not null
+  from ratings r
+  where r.restaurant_id = resto and est_membre();
+$$;
+
+-- « Révéler quand même » : possible pour une qui a validé, dès que 2 sur 3 ont validé.
+create or replace function public.reveler_quand_meme(sortie uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  resto uuid;
+  validees int;
+begin
+  select restaurant_id into resto from visits where id = sortie and revelee_le is null;
+  if resto is null then raise exception 'Sortie introuvable ou déjà révélée'; end if;
+  if not exists (select 1 from ratings where restaurant_id = resto and user_id = auth.uid() and validee_le is not null) then
+    raise exception 'Valide ta note d''abord';
+  end if;
+  select count(*) into validees from ratings where restaurant_id = resto and validee_le is not null;
+  if validees < nb_membres() - 1 then raise exception 'Il faut 2 notes sur 3'; end if;
+  if validees >= nb_membres() then return; end if;
+  update visits set revelee_le = now() where id = sortie;
+end;
+$$;
+
+-- Une note validée ne change plus. Seule exception : ajouter un commentaire s'il n'y en avait pas.
+create or replace function public.proteger_note_validee()
+returns trigger language plpgsql as $$
+begin
+  new.maj_le := now();
+  if old.validee_le is null then return new; end if;
+  if old.commentaire is null and new.commentaire is not null
+     and (new.plats, new.originalite, new.ambiance, new.service, new.localisation, new.prix, new.validee_le)
+         is not distinct from (old.plats, old.originalite, old.ambiance, old.service, old.localisation, old.prix, old.validee_le)
+  then return new; end if;
+  raise exception 'Une note validée est définitive';
+end;
+$$;
+
+create trigger proteger_note_validee before update on public.ratings
+  for each row execute function public.proteger_note_validee();
+
+-- ─── Règles d'accès (RLS) : tout reste privé au groupe ────────────────────────
+
+alter table public.profiles enable row level security;
+alter table public.restaurants enable row level security;
+alter table public.visits enable row level security;
+alter table public.ratings enable row level security;
+alter table public.photos enable row level security;
+
+create policy "membres lisent les profils" on public.profiles for select using (est_membre());
+create policy "chacune modifie son profil" on public.profiles for update using (id = auth.uid());
+
+create policy "membres lisent les restos" on public.restaurants for select using (est_membre());
+create policy "membres ajoutent des restos" on public.restaurants for insert with check (est_membre() and ajoute_par = auth.uid());
+create policy "membres complètent les restos" on public.restaurants for update using (est_membre());
+
+create policy "membres lisent les sorties" on public.visits for select using (est_membre());
+create policy "membres créent une sortie" on public.visits for insert with check (est_membre() and cree_par = auth.uid() and revelee_le is null);
+-- Pas de policy update : revelee_le ne change que par reveler_quand_meme().
+
+create policy "ma note, et les autres une fois révélées" on public.ratings for select using (
+  user_id = auth.uid() or (validee_le is not null and revelee_pour_moi(restaurant_id))
+);
+create policy "j'écris ma note" on public.ratings for insert with check (user_id = auth.uid() and est_membre());
+create policy "je modifie ma note" on public.ratings for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create policy "membres lisent les photos" on public.photos for select using (est_membre());
+create policy "membres ajoutent leurs photos" on public.photos for insert with check (user_id = auth.uid() and est_membre());
+create policy "chacune retire ses photos" on public.photos for delete using (user_id = auth.uid());
+
+grant execute on function public.statuts_notes(uuid), public.reveler_quand_meme(uuid), public.revelee_pour_moi(uuid) to authenticated;
+
+-- ─── Photos : un dossier privé, lisible par le groupe seulement ──────────────
+
+insert into storage.buckets (id, name, public) values ('photos', 'photos', false)
+  on conflict (id) do nothing;
+
+create policy "membres lisent les fichiers photo" on storage.objects for select
+  using (bucket_id = 'photos' and public.est_membre());
+create policy "membres envoient des photos" on storage.objects for insert
+  with check (bucket_id = 'photos' and public.est_membre());
+
+-- ─── Temps réel ──────────────────────────────────────────────────────────────
+-- La révélation et les photos passent par les changements de tables ; l'avancée
+-- des brouillons passe par un message « maj » sur le canal de la sortie.
+
+alter publication supabase_realtime add table public.visits, public.photos, public.ratings;
+
+-- Une requête légère pour la tâche qui garde le projet éveillé.
+create or replace function public.ping() returns text language sql as $$ select 'ok' $$;
+grant execute on function public.ping() to anon;

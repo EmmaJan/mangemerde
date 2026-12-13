@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/* Les couleurs et les espacements viennent du design system (tokens.css, thème Brique).
+   Dans le code : bg-(--surface), gap-(--space-4), text-(--ink-muted)… */
+
+@layer base {
+  html,
+  body {
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-texte);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  h1, h2, h3, p { margin: 0; }
+}
+
+/* Un écran : toute la hauteur, marges latérales, place réservée sous le contenu
+   pour la barre du bas (onglets ou action principale). */
+.ecran {
+  min-height: 100dvh;
+  padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--space-4) calc(var(--bas, 0px) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.avec-onglets { --bas: 112px; }
+.avec-action { --bas: 104px; }
+
+.barre-onglets {
+  position: fixed;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  z-index: 20;
+  max-width: calc(var(--largeur-ecran) - 2 * var(--space-4));
+  margin: 0 auto;
+}
+
+.barre-action {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.barre-action.relevee {
+  background: var(--surface-raised);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+
+.bouton-rond {
+  width: var(--cible-min);
+  height: var(--cible-min);
+  flex: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-container);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--vert-950) 45%, transparent);
+}
+.feuille {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 31;
+  background: var(--surface-raised);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  animation: monte var(--duree-moyenne) var(--courbe-douce);
+}
+@keyframes monte { from { transform: translateY(100%); } }
+
+.une-ligne { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Sur ordinateur, l'app garde sa largeur de téléphone. */
+#app { max-width: 480px; margin: 0 auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .feuille { animation: none; }
+}

@@ -1,0 +1,159 @@
+// Règles produit du cadrage, sans dépendance à l'interface ni à la base.
+// Tout ce qui est ici est calculé, jamais stocké.
+
+export const CRITERES = ['plats', 'originalite', 'ambiance', 'service', 'localisation', 'prix'] as const;
+export type CritereNom = (typeof CRITERES)[number];
+export const FACULTATIFS: readonly CritereNom[] = ['localisation'];
+export const OBLIGATOIRES = CRITERES.filter((c) => !FACULTATIFS.includes(c));
+
+export const LIBELLES: Record<CritereNom, string> = {
+  plats: 'les plats',
+  originalite: "l'originalité",
+  ambiance: "l'ambiance",
+  service: 'le service',
+  localisation: 'la localisation',
+  prix: 'le prix'
+};
+
+export type Criteres = Partial<Record<CritereNom, number | null>>;
+
+export const estNote = (v: number | null | undefined): v is number =>
+  typeof v === 'number' && v >= 1 && v <= 10;
+
+/** Critères remplis, localisation comprise. */
+export function criteresRemplis(c: Criteres): CritereNom[] {
+  return CRITERES.filter((k) => estNote(c[k]));
+}
+
+/** Critères obligatoires encore vides. */
+export function criteresManquants(c: Criteres): CritereNom[] {
+  return OBLIGATOIRES.filter((k) => !estNote(c[k]));
+}
+
+export const peutValider = (c: Criteres) => criteresManquants(c).length === 0;
+
+/** « Il manque le service », « Il manque le service et le prix », « Il manque 3 critères ». */
+export function phraseManquants(c: Criteres): string | null {
+  const m = criteresManquants(c).map((k) => LIBELLES[k]);
+  if (m.length === 0) return null;
+  if (m.length === 1) return `Il manque ${m[0]}`;
+  if (m.length === 2) return `Il manque ${m[0]} et ${m[1]}`;
+  return `Il manque ${m.length} critères`;
+}
+
+const arrondi = (n: number) => Math.round(n * 10) / 10;
+
+/** Note individuelle : moyenne des critères notés (5 ou 6). */
+export function noteIndividuelle(c: Criteres | null | undefined): number | null {
+  const m = moyenne(c);
+  return m === null ? null : arrondi(m);
+}
+
+function moyenne(c: Criteres | null | undefined): number | null {
+  if (!c) return null;
+  const v = criteresRemplis(c).map((k) => c[k] as number);
+  if (v.length === 0) return null;
+  return v.reduce((a, b) => a + b, 0) / v.length;
+}
+
+/** Note du resto : moyenne des notes individuelles connues (non arrondies, comme l'écran de révélation). */
+export function noteResto(notes: (Criteres | null | undefined)[]): number | null {
+  const v = notes.map(moyenne).filter((n): n is number => n !== null);
+  if (v.length === 0) return null;
+  return arrondi(v.reduce((a, b) => a + b, 0) / v.length);
+}
+
+export type DistinctionType = 'couronne' | 'coup-de-coeur' | 'a-fuir';
+
+/** Plus de 8 : coup de cœur. Moins de 4 : à fuir. 10 : couronne. */
+export function distinction(note: number | null): DistinctionType | null {
+  if (note === null) return null;
+  if (note >= 10) return 'couronne';
+  if (note > 8) return 'coup-de-coeur';
+  if (note < 4) return 'a-fuir';
+  return null;
+}
+
+export type Humeur = 'bof-bof' | 'moyen' | 'content' | 'extase';
+
+/** Moins de 4 : bof bof. 4 à moins de 6 : moyen. 6 à 8 : content. Plus de 8 : extase. */
+export function humeur(note: number): Humeur {
+  if (note < 4) return 'bof-bof';
+  if (note < 6) return 'moyen';
+  if (note <= 8) return 'content';
+  return 'extase';
+}
+
+/** Où en est chacune sur une sortie. Ne contient aucune valeur de note. */
+export interface StatutNote {
+  userId: string;
+  nbCriteres: number;
+  validee: boolean;
+}
+
+export interface EtatRevelation {
+  /** Les 3 ont validé. */
+  complete: boolean;
+  /** Ce que je vois : les notes sont révélées pour moi. */
+  revelee: boolean;
+  /** Le bouton « Révéler quand même » est proposé. */
+  peutRevelerQuandMeme: boolean;
+  /** Celles qui n'ont pas encore validé. */
+  manquantes: string[];
+}
+
+/**
+ * Révélation : tout reste caché jusqu'à ce que les 3 aient validé.
+ * « Révéler quand même » : dès que 2 sur 3 ont validé, l'une d'elles peut révéler.
+ * Celle qui n'a pas noté ne voit rien tant qu'elle n'a pas validé.
+ */
+export function etatRevelation(
+  moi: string,
+  membres: string[],
+  statuts: StatutNote[],
+  reveleeLe: string | null
+): EtatRevelation {
+  const validees = new Set(statuts.filter((s) => s.validee).map((s) => s.userId));
+  const manquantes = membres.filter((m) => !validees.has(m));
+  const complete = manquantes.length === 0;
+  const moiValidee = validees.has(moi);
+  return {
+    complete,
+    revelee: moiValidee && (complete || reveleeLe !== null),
+    peutRevelerQuandMeme: moiValidee && !complete && reveleeLe === null && validees.size >= membres.length - 1,
+    manquantes
+  };
+}
+
+/** Date du jour au format AAAA-MM-JJ, à l'heure de Paris. */
+export function aujourdhui(maintenant = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(maintenant);
+}
+
+const dateLocale = (iso: string) => new Date(`${iso}T12:00:00Z`);
+
+/** « dimanche » */
+export const jourSemaine = (iso: string) =>
+  new Intl.DateTimeFormat('fr-FR', { weekday: 'long', timeZone: 'UTC' }).format(dateLocale(iso));
+
+/** « 13 décembre » */
+export const jourMois = (iso: string) =>
+  new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(dateLocale(iso));
+
+/** { jour: '13', mois: 'déc.' } */
+export function pastilleDate(iso: string) {
+  const d = dateLocale(iso);
+  return {
+    jour: String(d.getUTCDate()),
+    mois: new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' }).format(d)
+  };
+}
+
+/** « Emma, Mélanie et DD » */
+export function listePrenoms(prenoms: string[]): string {
+  if (prenoms.length <= 1) return prenoms.join('');
+  return `${prenoms.slice(0, -1).join(', ')} et ${prenoms[prenoms.length - 1]}`;
+}
+
+/** Initiale d'un nom de resto, sans l'article. */
+export const initiale = (nom: string) => nom.replace(/^(Les |Le |La |L['’])/i, '').charAt(0).toUpperCase();

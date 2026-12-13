@@ -1,0 +1,131 @@
+/* MangeMerde — generated from tokens.json */
+:root, [data-theme="brique"] {
+  --rouge-50: #fef2f1;
+  --rouge-100: #fee2de;
+  --rouge-200: #ffc2b7;
+  --rouge-300: #fd9988;
+  --rouge-400: #e9745e;
+  --rouge-500: #d34b32;
+  --rouge-600: #b0381f;
+  --rouge-700: #90270d;
+  --rouge-800: #6e1800;
+  --rouge-900: #4b0e00;
+  --rouge-950: #2e0600;
+  --ambre-50: #fef6ea;
+  --ambre-100: #faecd8;
+  --ambre-200: #ffd499;
+  --ambre-300: #f6ba68;
+  --ambre-400: #e49f3d;
+  --ambre-500: #c68731;
+  --ambre-600: #a46c23;
+  --ambre-700: #855516;
+  --ambre-800: #653d08;
+  --ambre-900: #472701;
+  --ambre-950: #2c1500;
+  --vert-50: #eefbf1;
+  --vert-100: #e1f2e6;
+  --vert-200: #cdded2;
+  --vert-300: #b7c7bb;
+  --vert-400: #9eaea2;
+  --vert-500: #85958a;
+  --vert-600: #687b6e;
+  --vert-700: #4c6454;
+  --vert-800: #304c3a;
+  --vert-900: #143521;
+  --vert-950: #032110;
+  --creme-50: #fdfaf2;
+  --creme-100: #f5f0e2;
+  --creme-200: #e8e3d5;
+  --creme-300: #d6d1c3;
+  --creme-400: #b9b4a5;
+  --creme-500: #969283;
+  --creme-600: #757261;
+  --creme-700: #595645;
+  --creme-800: #403e2d;
+  --creme-900: #2c2918;
+  --creme-950: #181706;
+  --surface: var(--creme-100);
+  --surface-raised: var(--creme-50);
+  --surface-sunken: var(--creme-200);
+  --surface-container: var(--creme-200);
+  --surface-hero: var(--rouge-100);
+  --surface-nav: var(--creme-50);
+  --ink: var(--vert-900);
+  --ink-muted: var(--vert-700);
+  --on-hero: var(--vert-900);
+  --on-nav: var(--vert-900);
+  --nav-active: var(--rouge-600);
+  --on-nav-active: var(--creme-50);
+  --brand: var(--rouge-500);
+  --brand-soft: var(--rouge-100);
+  --action: var(--rouge-600);
+  --action-pressed: var(--rouge-700);
+  --on-action: var(--creme-100);
+  --accent: var(--ambre-400);
+  --accent-soft: var(--ambre-100);
+  --on-accent: var(--vert-900);
+  --line: var(--creme-300);
+  --line-control: var(--vert-600);
+  --line-strong: var(--vert-900);
+  --focus-ring: var(--vert-900);
+  --focus-gap: var(--creme-100);
+  --danger: var(--rouge-700);
+  --danger-soft: var(--rouge-100);
+  --success: var(--vert-700);
+  --success-soft: var(--vert-100);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+  --radius-2xl: 48px;
+  --radius-pill: 999px;
+  --border-fin: 2px;
+  --border-epais: 4px;
+  --focus-largeur: 3px;
+  --cible-min: 44px;
+  --hauteur-bouton: 56px;
+  --icone-s: 20px;
+  --icone-m: 24px;
+  --icone-l: 32px;
+  --largeur-ecran: 390px;
+  --degrade-four: linear-gradient(160deg, #d34b32 0%, #e49f3d 100%);
+  --degrade-vitrine: linear-gradient(180deg, #f5f0e2 0%, #e49f3d 100%);
+  --duree-rapide: 120ms;
+  --duree-moyenne: 240ms;
+  --duree-revelation: 900ms;
+  --courbe-rebond: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --courbe-douce: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --courbe-ecrase: cubic-bezier(0.5, 0, 0.3, 1.6);
+  --duree-decalage: 80ms;
+  --duree-tirage: 700ms;
+  --font-chiffre: "Asphalt Black", "Arial Black", sans-serif;
+  --font-titre: Fraunces, Georgia, serif;
+  --font-texte: Rubik, system-ui, sans-serif;
+}
+.note-xxl { font-family: var(--font-chiffre); font-size: 144px; line-height: 0.85; font-weight: 900; letter-spacing: -0.02em; }
+.note-xl { font-family: var(--font-chiffre); font-size: 96px; line-height: 0.9; font-weight: 900; letter-spacing: -0.01em; }
+.note-l { font-family: var(--font-chiffre); font-size: 56px; line-height: 0.95; font-weight: 900; }
+.note-m { font-family: var(--font-chiffre); font-size: 32px; line-height: 1; font-weight: 900; }
+.titre-xl { font-family: var(--font-titre); font-size: 64px; line-height: 60px; font-weight: 900; letter-spacing: -0.03em; }
+.titre-1 { font-family: var(--font-titre); font-size: 44px; line-height: 46px; font-weight: 900; letter-spacing: -0.025em; }
+.titre-2 { font-family: var(--font-titre); font-size: 34px; line-height: 38px; font-weight: 900; letter-spacing: -0.02em; }
+.titre-3 { font-family: var(--font-titre); font-size: 26px; line-height: 30px; font-weight: 900; letter-spacing: -0.015em; }
+.titre-4 { font-family: var(--font-titre); font-size: 20px; line-height: 24px; font-weight: 900; }
+.corps-l { font-family: var(--font-texte); font-size: 19px; line-height: 28px; font-weight: 400; }
+.corps { font-family: var(--font-texte); font-size: 16px; line-height: 24px; font-weight: 400; }
+.corps-fort { font-family: var(--font-texte); font-size: 16px; line-height: 24px; font-weight: 500; }
+.bouton { font-family: var(--font-texte); font-size: 18px; line-height: 24px; font-weight: 700; }
+.legende { font-family: var(--font-texte); font-size: 14px; line-height: 20px; font-weight: 400; }
+.micro { font-family: var(--font-texte); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em; }
+@font-face { font-family: "Asphalt Black"; src: url("fonts/Asphalt_Black_Regular.otf") format("opentype"); font-weight: 900; font-display: swap; }
