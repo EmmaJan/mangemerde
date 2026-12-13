@@ -74,7 +74,7 @@ Les règles produit sont appliquées par Postgres, pas seulement par l'app :
 
 ## Brancher Google Places
 
-Dans Google Cloud, active « Maps JavaScript API » et « Places API (New) » (recherche, détails, photos et suggestions passent par là), crée une clé restreinte à ton domaine (et à `localhost` pour le développement), pose une alerte de budget, puis renseigne `VITE_GOOGLE_MAPS_KEY`. Sans clé, la recherche utilise une petite liste de démo. Seul le `place_id` est stocké.
+Dans Google Cloud, active « Maps JavaScript API » et « Places API (New) » (recherche, détails, photos et suggestions passent par là), crée une clé restreinte à ton domaine (et à `localhost` pour le développement), pose une alerte de budget, puis renseigne `VITE_GOOGLE_MAPS_KEY` ou `GOOGLE_MAPS_KEY` (les deux noms marchent). Après tout changement de variable dans Vercel, il faut redéployer. Sans clé, la recherche le dit ; seul le mode démo local a une liste fictive. Seul le `place_id` est stocké.
 
 ## Mettre en ligne
 

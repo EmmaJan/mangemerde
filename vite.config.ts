@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // La clé Google Maps est publique par nature (elle part dans le navigateur) : on accepte aussi
+  // le nom GOOGLE_MAPS_KEY, celui posé dans Vercel. Rien d'autre que VITE_* et GOOGLE_MAPS_* n'entre dans l'app.
+  envPrefix: ['VITE_', 'GOOGLE_MAPS_'],
   plugins: [
     react(),
     tailwindcss(),

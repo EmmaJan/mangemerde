@@ -3,7 +3,7 @@
 // sont rechargés à l'affichage et gardés en mémoire le temps de la session.
 import { ErreurGoogle, type InfosGoogle, type Lieu, type Regime } from './types';
 
-const CLE = import.meta.env.VITE_GOOGLE_MAPS_KEY as string | undefined;
+const CLE = (import.meta.env.VITE_GOOGLE_MAPS_KEY || import.meta.env.GOOGLE_MAPS_KEY) as string | undefined;
 
 export const placesDisponible = () => Boolean(CLE);
 
