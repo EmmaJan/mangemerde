@@ -57,7 +57,7 @@ Ouvre trois onglets sur l'adresse affichée et choisis une amie par onglet. Les 
 3. Authentication > Sign In / Providers : désactive les inscriptions publiques. Dans Email, passe la durée du code à 10 minutes. Dans le modèle d'e-mail « Magic Link », affiche le code avec `{{ .Token }}` (sans lien).
 4. Authentication > Configuration > Passkeys : active les passkeys (bêta) et renseigne le domaine de l'app. Sans ça, la création échoue et l'app reste au code par e-mail sur ce téléphone.
 5. Authentication > Users > Add user : crée les 3 comptes, sans e-mail d'invitation.
-6. Remplace les 3 adresses dans `supabase/profils.sql` et exécute-le.
+6. Remplace les 3 adresses dans `supabase/profils.sql` et exécute-le (avant ou après la création des comptes : chaque profil apparaît dès que le compte existe).
 7. Copie `.env.example` en `.env` et renseigne l'URL et la clé `anon` du projet (Project Settings > API).
 
 Les règles produit sont appliquées par Postgres, pas seulement par l'app :

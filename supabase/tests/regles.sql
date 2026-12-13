@@ -63,3 +63,7 @@ select count(*) as intrus_restos from restaurants;                  -- 0
 select count(*) as intrus_notes from ratings;                       -- 0
 insert into restaurants (nom, regime) values ('X', 'Vegan');        -- ERREUR attendue
 reset role;
+-- invitations : un compte créé après coup reçoit son profil tout seul
+insert into public.invitations values ('nouvelle@x.fr', 'Nouvelle', 'noeud', 'foret');
+insert into auth.users values ('00000000-0000-0000-0000-0000000000aa', 'Nouvelle@X.fr');
+select prenom, couleur from profiles where id = '00000000-0000-0000-0000-0000000000aa';  -- Nouvelle, foret
