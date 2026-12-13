@@ -235,3 +235,11 @@
 
 /* Le code d'invitation se lit comme un code : grandes lettres espacées. */
 .code-invitation input { font-family: var(--font-chiffre, inherit); font-size: 28px; letter-spacing: 0.12em; text-align: center; text-transform: uppercase; }
+
+/* Composant Google (photos et avis) : fond et police de l'app, pas de bordure. */
+.vitrine-google gmp-place-details {
+  color-scheme: light;
+  --gmp-mat-color-surface: var(--surface);
+  --gmp-mat-font-family: var(--font-texte);
+  border: 0;
+}

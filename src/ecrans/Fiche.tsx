@@ -6,7 +6,7 @@ import { aller, useApp } from '../lib/app';
 import { infosDe, useInfos } from '../lib/useInfos';
 import { useSortie } from '../lib/useSortie';
 import { Barre } from './Onglets';
-import { AvisGoogle, PhotosGoogle, PratiqueGoogle, useDetails } from './FicheGoogle';
+import { AvisGoogle, PhotosGoogle, PratiqueGoogle, useDetails, VitrineGoogle } from './FicheGoogle';
 import { BoutonPhoto, Photos, remplis } from './Sortie';
 
 const OUVERTURE = { ouvert: 'Ouvert maintenant', ferme: "Fermé pour l'instant", definitif: 'Fermé définitivement' } as const;
@@ -36,6 +36,7 @@ export function Fiche({ id }: { id: string }) {
         <ATester resto={resto} infos={i} />
         {details && <PhotosGoogle photos={details.photos} />}
         {details && <AvisGoogle details={details} />}
+        {resto.googlePlaceId && <VitrineGoogle placeId={resto.googlePlaceId} />}
         {details && <PratiqueGoogle details={details} adresse={details.adresse ?? i.adresse} />}
       </Cadre>
     );
