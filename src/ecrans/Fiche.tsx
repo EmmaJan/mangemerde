@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { InfosGoogle, Resto, Sortie } from '../data';
-import { jourMois, peutRetirer } from '../domain/regles';
-import { Avatar, BandeauHero, Bouton, Icone, Message, NoteGoogle, Revelation, Tag, YAller, type NotePersonne } from '../ds';
+import { jourMois, peutChangerPourquoi, peutRetirer } from '../domain/regles';
+import { Avatar, BandeauHero, BasculeVue, Bouton, Champ, Icone, Message, NoteGoogle, Revelation, Tag, YAller, type NotePersonne } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { infosDe, useInfos } from '../lib/useInfos';
 import { useSortie } from '../lib/useSortie';
@@ -170,7 +170,7 @@ function FicheTestee({ resto, sortie, infos }: { resto: Resto; sortie: Sortie; i
       )}
       <section className="flex flex-col gap-(--space-2)">
         <h2 className="titre-4">Vos plats</h2>
-        <Photos photos={d.photos} profils={profils} />
+        <Photos photos={d.photos} profils={profils} recharger={recharger} />
         <BoutonPhoto sortieId={sortie.id} recharger={recharger} variante="discret" libelle="Ajouter depuis la pellicule" />
       </section>
       {d.etat.revelee && dits.length > 0 && (
@@ -223,7 +223,7 @@ function FicheATester({ resto, infos }: { resto: Resto; infos: InfosGoogle }) {
           {resto.googlePlaceId && <VitrineGoogle placeId={resto.googlePlaceId} />}
           {!ferme && <Ouverture infos={infos} />}
           <p className="micro text-(--ink-muted)">Note, photos et horaires fournis par Google</p>
-          <Retirer resto={resto} />
+          <GererResto resto={resto} />
         </div>
       </main>
       <Barre />
@@ -231,12 +231,33 @@ function FicheATester({ resto, infos }: { resto: Resto; infos: InfosGoogle }) {
   );
 }
 
-/** Retirer un resto de « À tester » : en deux temps, pour éviter un toucher malheureux. Jamais testé seulement. */
-function Retirer({ resto }: { resto: Resto }) {
-  const { sorties, store, recharger } = useApp();
-  const [confirmer, setConfirmer] = useState(false);
+/** Modifier ou retirer un resto à tester. Chaque action s'ouvre sur place, rien ne part sans confirmation. */
+function GererResto({ resto }: { resto: Resto }) {
+  const { moi, sorties, store, recharger } = useApp();
+  const [mode, setMode] = useState<'rien' | 'modifier' | 'retirer'>('rien');
+  const [cuisine, setCuisine] = useState(resto.cuisine ?? '');
+  const [regime, setRegime] = useState(resto.regime);
+  const [pourquoi, setPourquoi] = useState(resto.pourquoi ?? '');
+  const zone = useRef<HTMLElement>(null);
+  // Le panneau ouvert vient sous les yeux : en bas de page, il serait caché par la barre d'onglets.
+  useEffect(() => { if (mode !== 'rien') zone.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [mode]);
   const [erreur, setErreur] = useState<string | null>(null);
-  if (!peutRetirer(resto.id, sorties)) return null;
+  const monIdee = peutChangerPourquoi(resto, moi.id);
+  const retirable = peutRetirer(resto.id, sorties);
+
+  async function enregistrer() {
+    try {
+      await store.corrigerResto(resto.id, {
+        cuisine: cuisine.trim() || null,
+        regime,
+        ...(monIdee ? { pourquoi: pourquoi.trim() || null } : {})
+      });
+      await recharger();
+      setMode('rien'); setErreur(null);
+    } catch {
+      setErreur("Les changements n'ont pas pu être enregistrés. Vérifie le réseau.");
+    }
+  }
 
   async function retirer() {
     try {
@@ -248,17 +269,40 @@ function Retirer({ resto }: { resto: Resto }) {
     }
   }
 
-  if (!confirmer) {
-    return <Bouton variante="discret" pleineLargeur onClick={() => setConfirmer(true)}>Retirer de la liste</Bouton>;
-  }
   return (
-    <div className="flex flex-col gap-(--space-2) rounded-(--radius-lg) bg-(--surface-container) p-(--space-4)">
-      <p className="corps-fort">Retirer {resto.nom} pour vous trois ?</p>
+    <section ref={zone} className="flex flex-col gap-(--space-2) scroll-mb-32">
       {erreur && <Message ton="erreur">{erreur}</Message>}
-      <div className="grid grid-cols-2 gap-(--space-2)">
-        <Bouton variante="discret" pleineLargeur onClick={() => setConfirmer(false)}>Annuler</Bouton>
-        <Bouton variante="principal" pleineLargeur onClick={() => void retirer()}>Retirer</Bouton>
-      </div>
-    </div>
+      {mode === 'rien' && (
+        <div className={`grid gap-(--space-2) ${retirable ? 'grid-cols-2' : 'grid-cols-1'}`}>
+          <Bouton variante="discret" pleineLargeur onClick={() => setMode('modifier')}>Modifier</Bouton>
+          {retirable && <Bouton variante="discret" pleineLargeur onClick={() => setMode('retirer')}>Retirer</Bouton>}
+        </div>
+      )}
+      {mode === 'modifier' && (
+        <div className="flex flex-col gap-(--space-3) rounded-(--radius-lg) bg-(--surface-container) p-(--space-4)">
+          <BasculeVue valeur={regime} label="Régime" options={[['Végé', 'Végé'], ['Vegan', 'Vegan']]}
+            onChange={(v: string) => setRegime(v as Resto['regime'])} />
+          <Champ libelle="Cuisine" placeholder="Libanaise, coréenne…" maxLength={60} value={cuisine}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCuisine(e.target.value)} />
+          {monIdee && (
+            <Champ libelle="Pourquoi le tester ?" multiligne maxLength={500} value={pourquoi}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPourquoi(e.target.value)} />
+          )}
+          <div className="grid grid-cols-2 gap-(--space-2)">
+            <Bouton variante="discret" pleineLargeur onClick={() => setMode('rien')}>Annuler</Bouton>
+            <Bouton variante="principal" pleineLargeur onClick={() => void enregistrer()}>Enregistrer</Bouton>
+          </div>
+        </div>
+      )}
+      {mode === 'retirer' && (
+        <div className="flex flex-col gap-(--space-2) rounded-(--radius-lg) bg-(--surface-container) p-(--space-4)">
+          <p className="corps-fort">Retirer {resto.nom} pour vous trois ?</p>
+          <div className="grid grid-cols-2 gap-(--space-2)">
+            <Bouton variante="discret" pleineLargeur onClick={() => setMode('rien')}>Annuler</Bouton>
+            <Bouton variante="principal" pleineLargeur onClick={() => void retirer()}>Retirer</Bouton>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

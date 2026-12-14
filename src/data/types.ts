@@ -128,6 +128,11 @@ export interface Store {
 
   /** Retire un resto jamais testé de « À tester ». */
   retirerResto(restaurantId: string): Promise<void>;
+  /** Cuisine et régime : toute membre. « pourquoi » : celle qui a proposé le resto. */
+  corrigerResto(restaurantId: string, champs: { cuisine?: string | null; regime?: Regime; pourquoi?: string | null }): Promise<void>;
+  /** Tant qu'aucune note n'est validée. */
+  changerDateSortie(sortieId: string, date: string): Promise<void>;
+  supprimerSortie(sortieId: string): Promise<void>;
   /** Crée la sortie du jour pour ce resto ; renvoie celle qui existe déjà si besoin. */
   creerSortie(restaurantId: string, date: string, depuisListe: boolean): Promise<Sortie>;
 
@@ -145,6 +150,8 @@ export interface Store {
 
   photos(sortieId: string): Promise<Photo[]>;
   envoyerPhoto(sortieId: string, fichier: Blob): Promise<void>;
+  /** Seulement ses propres photos. */
+  supprimerPhoto(photoId: string): Promise<void>;
 
   /** Prévient quand quelque chose change sur la sortie (notes, révélation, photos). */
   ecouter(sortieId: string, rappel: () => void): () => void;

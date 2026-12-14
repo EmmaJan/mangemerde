@@ -2,7 +2,7 @@
 // différente (le choix est gardé par onglet), et les onglets se préviennent
 // entre eux : on peut jouer une sortie à 3 sur un seul ordinateur.
 import { get, set } from 'idb-keyval';
-import { dateDeSortiePossible, etatRevelation, criteresRemplis, peutRetirer, peutValider, type Criteres } from '../domain/regles';
+import { dateDeSortiePossible, etatRevelation, criteresRemplis, peutChangerPourquoi, peutCorrigerSortie, peutRetirer, peutValider, type Criteres } from '../domain/regles';
 import { ErreurCode, type Lieu, type Note, type Photo, type Profil, type Resto, type Sortie, type Store } from './types';
 
 interface NoteStockee extends Note { restaurantId: string }
@@ -156,6 +156,39 @@ export function creerStoreDemo(): Store {
       });
     },
 
+    async corrigerResto(restaurantId, champs) {
+      const moi = moiOuErreur();
+      ecrire((b) => {
+        const r = b.restos.find((x) => x.id === restaurantId);
+        if (!r) throw new Error('Resto introuvable');
+        if (champs.pourquoi !== undefined && champs.pourquoi !== r.pourquoi && !peutChangerPourquoi(r, moi)) {
+          throw new Error('Pas ton idée');
+        }
+        Object.assign(r, champs);
+      });
+    },
+
+    async changerDateSortie(sortieId, date) {
+      moiOuErreur();
+      if (!dateDeSortiePossible(date)) throw new Error('Date dans le futur');
+      ecrire((b) => {
+        const s = b.sorties.find((x) => x.id === sortieId);
+        if (!s || !peutCorrigerSortie(statutsDe(b, s.restaurantId))) throw new Error('Sortie verrouillée');
+        s.date = date;
+      });
+    },
+
+    async supprimerSortie(sortieId) {
+      moiOuErreur();
+      ecrire((b) => {
+        const s = b.sorties.find((x) => x.id === sortieId);
+        if (!s || !peutCorrigerSortie(statutsDe(b, s.restaurantId))) throw new Error('Sortie verrouillée');
+        b.sorties = b.sorties.filter((x) => x.id !== sortieId);
+        b.notes = b.notes.filter((n) => n.restaurantId !== s.restaurantId);
+        b.photos = b.photos.filter((p) => p.sortieId !== sortieId);
+      });
+    },
+
     async creerSortie(restaurantId, date, depuisListe) {
       const moi = moiOuErreur();
       if (!dateDeSortiePossible(date)) throw new Error('Date dans le futur');
@@ -234,6 +267,15 @@ export function creerStoreDemo(): Store {
       const cle = `${CLE}-photo-${id()}`;
       await set(cle, fichier);
       ecrire((b) => { b.photos.push({ id: id(), sortieId, userId: moi, cle }); });
+    },
+
+    async supprimerPhoto(photoId) {
+      const moi = moiOuErreur();
+      ecrire((b) => {
+        const p = b.photos.find((x) => x.id === photoId);
+        if (!p || p.userId !== moi) throw new Error('Photo introuvable ou pas à toi');
+        b.photos = b.photos.filter((x) => x.id !== photoId);
+      });
     },
 
     ecouter(_sortieId, rappel) {

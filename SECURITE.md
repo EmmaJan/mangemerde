@@ -28,6 +28,11 @@ Audit du 13 décembre 2026, sur le code de ce dépôt et sur le projet Supabase 
   | Nom | 120 |
   | Recherche | 100 |
 
+- Corrections (migration 0009) :
+  - cuisine et régime d'un resto : n'importe quelle membre ;
+  - « pourquoi » : seulement celle qui a proposé le resto ;
+  - date d'une sortie, ou sa suppression : tant qu'aucune note n'est validée ;
+  - photos : chacune supprime les siennes. Un fichier photo ne s'efface que s'il n'est plus rattaché à aucune photo.
 - Les fonctions qui contournent les règles (`security definer`) ont un chemin de recherche fixe. Le rôle `anon` ne peut pas les appeler.
 
 ### Photos

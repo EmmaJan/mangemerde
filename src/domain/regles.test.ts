@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  aujourdhui, classer, dateDeSortiePossible, estCoupDeCoeur, peutRetirer, criteresManquants, distinction, etatRevelation, humeur, initiale, jourMois, jourSemaine,
+  aujourdhui, peutChangerPourquoi, peutCorrigerSortie, peutSupprimerPhoto, classer, dateDeSortiePossible, estCoupDeCoeur, peutRetirer, criteresManquants, distinction, etatRevelation, humeur, initiale, jourMois, jourSemaine,
   listePrenoms, noteIndividuelle, noteResto, pastilleDate, peutValider, phraseManquants
 } from './regles';
 
@@ -126,5 +126,22 @@ describe('date de sortie', () => {
     expect(dateDeSortiePossible('2025-03-21', t)).toBe(true);
     expect(dateDeSortiePossible('2026-12-14', t)).toBe(false);
     expect(dateDeSortiePossible('13/12/2026', t)).toBe(false);
+  });
+});
+
+describe('gestion', () => {
+  it('une sortie se corrige tant que personne n\'a validé', () => {
+    expect(peutCorrigerSortie([])).toBe(true);
+    expect(peutCorrigerSortie([{ validee: false }, { validee: false }])).toBe(true);
+    expect(peutCorrigerSortie([{ validee: false }, { validee: true }])).toBe(false);
+  });
+  it('le pourquoi appartient à celle qui a proposé le resto', () => {
+    expect(peutChangerPourquoi({ ajoutePar: 'emma' }, 'emma')).toBe(true);
+    expect(peutChangerPourquoi({ ajoutePar: 'emma' }, 'dd')).toBe(false);
+  });
+  it('on ne supprime que ses photos déjà envoyées', () => {
+    expect(peutSupprimerPhoto({ userId: 'emma' }, 'emma')).toBe(true);
+    expect(peutSupprimerPhoto({ userId: 'mel' }, 'emma')).toBe(false);
+    expect(peutSupprimerPhoto({ userId: 'emma', enAttente: true }, 'emma')).toBe(false);
   });
 });

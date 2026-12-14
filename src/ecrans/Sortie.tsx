@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Photo, Profil } from '../data';
-import { jourMois, listePrenoms } from '../domain/regles';
+import { aujourdhui, dateDeSortiePossible, jourMois, listePrenoms, peutCorrigerSortie, peutSupprimerPhoto } from '../domain/regles';
 import {
   asset, Avatar, Bouton, Champ, Icone, Mascotte, Message, Revelation, RevelerQuandMeme, StatutCopine,
   type NotePersonne
@@ -112,23 +112,139 @@ export function BoutonPhoto({ sortieId, recharger, variante, libelle = 'Ajouter 
   );
 }
 
-export function Photos({ photos, profils, inclinees }: { photos: Photo[]; profils: Profil[]; inclinees?: boolean }) {
+export function Photos({ photos, profils, inclinees, recharger }: {
+  photos: Photo[]; profils: Profil[]; inclinees?: boolean;
+  /** Donné quand l'écran permet de gérer ses photos : toucher une de ses photos l'ouvre, avec « Supprimer ». */
+  recharger?: () => Promise<void>;
+}) {
+  const { moi } = useApp();
+  const [ouverte, setOuverte] = useState<Photo | null>(null);
   if (photos.length === 0) return null;
   const angles = [-3, 2, -2];
   return (
-    <div className="-mx-(--space-4) flex snap-x gap-(--space-2) overflow-x-auto px-(--space-4) py-(--space-1)">
-      {photos.map((p, i) => {
-        const autrice = profils.find((x) => x.id === p.userId)?.prenom;
-        return (
-          <figure key={p.id} className="relative m-0 flex-none snap-start"
-            style={inclinees ? { transform: `rotate(${angles[i % 3]}deg)` } : undefined}>
+    <>
+      <div className="-mx-(--space-4) flex snap-x gap-(--space-2) overflow-x-auto px-(--space-4) py-(--space-1)">
+        {photos.map((p, i) => {
+          const autrice = profils.find((x) => x.id === p.userId)?.prenom;
+          const gerable = recharger && peutSupprimerPhoto(p, moi.id);
+          const image = (
             <img src={p.url} alt={autrice ? `Plat photographié par ${autrice}` : ''}
               className={`h-26 w-28 rounded-(--radius-md) object-cover ${p.enAttente ? 'opacity-60' : ''}`} />
-            {p.enAttente && <figcaption className="micro absolute inset-x-0 bottom-1 text-center">Envoi…</figcaption>}
-          </figure>
-        );
-      })}
+          );
+          return (
+            <figure key={p.id} className="relative m-0 flex-none snap-start"
+              style={inclinees ? { transform: `rotate(${angles[i % 3]}deg)` } : undefined}>
+              {gerable
+                ? <button type="button" className="block" aria-label="Ouvrir ta photo" onClick={() => setOuverte(p)}>{image}</button>
+                : image}
+              {p.enAttente && <figcaption className="micro absolute inset-x-0 bottom-1 text-center">Envoi…</figcaption>}
+            </figure>
+          );
+        })}
+      </div>
+      {ouverte && recharger && <MaPhoto photo={ouverte} onFermer={() => setOuverte(null)} recharger={recharger} />}
+    </>
+  );
+}
+
+/** Une de mes photos en grand, avec « Supprimer » en deux temps. */
+function MaPhoto({ photo, onFermer, recharger }: { photo: Photo; onFermer: () => void; recharger: () => Promise<void> }) {
+  const { store } = useApp();
+  const [confirmer, setConfirmer] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+
+  async function supprimer() {
+    try {
+      await store.supprimerPhoto(photo.id);
+      await recharger();
+      onFermer();
+    } catch {
+      setErreur("La photo n'a pas pu être supprimée. Vérifie le réseau.");
+    }
+  }
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label="Ta photo"
+      className="fixed inset-0 z-50 flex flex-col justify-center gap-(--space-3) bg-(--ink) px-(--space-4) pb-[env(safe-area-inset-bottom)]">
+      <img src={photo.url} alt="" className="max-h-[65vh] w-full rounded-(--radius-lg) object-contain" />
+      {erreur && <Message ton="erreur">{erreur}</Message>}
+      {confirmer ? (
+        <div className="grid grid-cols-2 gap-(--space-2)">
+          <Bouton variante="secondaire" pleineLargeur onClick={() => setConfirmer(false)}>Garder</Bouton>
+          <Bouton variante="principal" pleineLargeur onClick={() => void supprimer()}>Supprimer</Bouton>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-(--space-2)">
+          <Bouton variante="secondaire" pleineLargeur onClick={onFermer}>Fermer</Bouton>
+          <Bouton variante="secondaire" pleineLargeur onClick={() => setConfirmer(true)}>Supprimer</Bouton>
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Changer la date ou supprimer une sortie : tant que personne n'a validé sa note. */
+function GererSortie({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<void> }) {
+  const { store, recharger: rechargerApp } = useApp();
+  const [mode, setMode] = useState<'rien' | 'date' | 'supprimer'>('rien');
+  const [date, setDate] = useState(d.sortie.date);
+  const zone = useRef<HTMLElement>(null);
+  // Le panneau ouvert vient sous les yeux : en bas de page, il serait caché par la barre d'onglets.
+  useEffect(() => { if (mode !== 'rien') zone.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [mode]);
+  const [erreur, setErreur] = useState<string | null>(null);
+  if (!peutCorrigerSortie(d.statuts)) return null;
+
+  async function enregistrerDate() {
+    if (!dateDeSortiePossible(date)) { setErreur('Une sortie ne peut pas être dans le futur.'); return; }
+    try {
+      await store.changerDateSortie(d.sortie.id, date);
+      await Promise.all([recharger(), rechargerApp()]);
+      setMode('rien'); setErreur(null);
+    } catch {
+      setErreur("La date n'a pas pu changer. Vérifie le réseau.");
+    }
+  }
+
+  async function supprimer() {
+    try {
+      await store.supprimerSortie(d.sortie.id);
+      await rechargerApp();
+      aller('restos', true);
+    } catch {
+      setErreur("La sortie n'a pas pu être supprimée. Vérifie le réseau.");
+    }
+  }
+
+  return (
+    <section ref={zone} className="flex flex-col gap-(--space-2) scroll-mb-32">
+      {erreur && <Message ton="erreur">{erreur}</Message>}
+      {mode === 'rien' && (
+        <div className="grid grid-cols-2 gap-(--space-2)">
+          <Bouton variante="discret" pleineLargeur onClick={() => setMode('date')}>Changer la date</Bouton>
+          <Bouton variante="discret" pleineLargeur onClick={() => setMode('supprimer')}>Supprimer</Bouton>
+        </div>
+      )}
+      {mode === 'date' && (
+        <div className="flex flex-col gap-(--space-2) rounded-(--radius-lg) bg-(--surface-container) p-(--space-4)">
+          <Champ libelle="C'était quand ?" type="date" max={aujourdhui()} required value={date}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDate(e.target.value)} />
+          <div className="grid grid-cols-2 gap-(--space-2)">
+            <Bouton variante="discret" pleineLargeur onClick={() => { setMode('rien'); setDate(d.sortie.date); }}>Annuler</Bouton>
+            <Bouton variante="principal" pleineLargeur onClick={() => void enregistrerDate()}>Enregistrer</Bouton>
+          </div>
+        </div>
+      )}
+      {mode === 'supprimer' && (
+        <div className="flex flex-col gap-(--space-2) rounded-(--radius-lg) bg-(--surface-container) p-(--space-4)">
+          <p className="corps-fort">Supprimer cette sortie ?</p>
+          <p className="corps">Les brouillons de notes et les photos partent avec. {d.resto.nom} revient dans « À tester ».</p>
+          <div className="grid grid-cols-2 gap-(--space-2)">
+            <Bouton variante="discret" pleineLargeur onClick={() => setMode('rien')}>Annuler</Bouton>
+            <Bouton variante="principal" pleineLargeur onClick={() => void supprimer()}>Supprimer</Bouton>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -162,8 +278,9 @@ function EnCours({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<
             <RevelerQuandMeme manquante={{ nom: manquantes[0].prenom, avatar: manquantes[0].avatar }}
               onReveler={() => void store.revelerQuandMeme(d.sortie.id).then(() => { store.signaler(d.sortie.id); return recharger(); })} />
           )}
-          <Photos photos={d.photos} profils={profils} />
+          <Photos photos={d.photos} profils={profils} recharger={recharger} />
           <BoutonPhoto sortieId={d.sortie.id} recharger={recharger} variante="discret" />
+          <GererSortie d={d} recharger={recharger} />
         </main>
         <Barre />
       </>
@@ -181,7 +298,7 @@ function EnCours({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<
         <section className="flex flex-col gap-(--space-2)">
           <h2 className="titre-4">Les plats arrivent</h2>
           <BoutonPhoto sortieId={d.sortie.id} recharger={recharger} variante="grand" />
-          <Photos photos={d.photos} profils={profils} />
+          <Photos photos={d.photos} profils={profils} recharger={recharger} />
         </section>
         <section className="flex flex-col gap-(--space-2)">
           <h2 className="titre-4">Un temps mort ?</h2>
@@ -190,6 +307,7 @@ function EnCours({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<
             {mienne && mienne.nbCriteres > 0 ? 'Reprendre ma note' : 'Noter ce resto'}
           </Bouton>
         </section>
+        <GererSortie d={d} recharger={recharger} />
       </main>
       <Barre />
     </>
@@ -263,7 +381,7 @@ function RevelationEcran({ d, recharger }: { d: DonneesSortie; recharger: () => 
               <Icone nom="x" taille={22} />
             </button>
           </div>
-          {d.photos.length > 0 ? <Photos photos={d.photos} profils={profils} inclinees /> : <div className="h-16" />}
+          {d.photos.length > 0 ? <Photos photos={d.photos} profils={profils} inclinees recharger={recharger} /> : <div className="h-16" />}
           <div className="rounded-(--radius-xl) bg-(--surface-raised)">
             <Revelation nom={d.resto.nom} notes={notes} />
           </div>

@@ -162,6 +162,15 @@ export const initiale = (nom: string) => nom.replace(/^(Les |Le |La |L['’])/i,
 export const peutRetirer = (restaurantId: string, sorties: { restaurantId: string }[]) =>
   !sorties.some((s) => s.restaurantId === restaurantId);
 
+/** Une sortie se corrige (date) ou se supprime tant qu'aucune note n'est validée. Même règle en base (0009). */
+export const peutCorrigerSortie = (statuts: { validee: boolean }[]) => !statuts.some((s) => s.validee);
+
+/** Le « pourquoi » d'un resto appartient à celle qui l'a proposé. Cuisine et régime : n'importe laquelle. */
+export const peutChangerPourquoi = (resto: { ajoutePar: string }, moi: string) => resto.ajoutePar === moi;
+
+/** On ne supprime que ses propres photos. */
+export const peutSupprimerPhoto = (photo: { userId: string; enAttente?: boolean }, moi: string) => photo.userId === moi && !photo.enAttente;
+
 /** Classement des restos testés : du meilleur au pire, puis du plus récent au plus ancien. */
 export function classer<T extends { note: number; date: string }>(restos: T[]): T[] {
   return [...restos].sort((a, b) => b.note - a.note || b.date.localeCompare(a.date));

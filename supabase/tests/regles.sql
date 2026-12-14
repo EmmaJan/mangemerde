@@ -121,3 +121,29 @@ insert into realtime.messages (topic) values ('sortie:abc');                   -
 reset role;
 reset request.jwt.claim.sub;
 select length(public.nouveau_code_invitation('Emma')) as code_sans_biais;     -- 9
+-- 0009 gestion : corriger un resto, corriger ou supprimer une sortie, effacer ses photos
+set role authenticated;
+set request.jwt.claim.sub = :M;
+insert into restaurants (nom, regime, pourquoi) values ('Envie', 'Végé', 'Idée de Mel') returning nom;
+update restaurants set cuisine = 'Thaï', regime = 'Vegan' where nom = 'Envie';    -- 1 ligne
+set request.jwt.claim.sub = :E;
+update restaurants set cuisine = 'Lao' where nom = 'Envie';                       -- 1 ligne (toute membre)
+update restaurants set pourquoi = 'Pas ton idée' where nom = 'Envie';             -- ERREUR attendue (pourquoi de Mel)
+update restaurants set nom = 'Autre' where nom = 'Envie';                         -- ERREUR attendue (nom non modifiable)
+insert into visits (restaurant_id, date) select id, current_date from restaurants where nom = 'Envie';
+insert into ratings (restaurant_id, plats) select id, 6 from restaurants where nom = 'Envie';  -- brouillon d'Emma
+insert into photos (visit_id, chemin) select v.id, v.id::text || '/a.jpg' from visits v join restaurants r on r.id = v.restaurant_id where r.nom = 'Envie';
+insert into storage.objects (bucket_id, name) select 'photos', v.id::text || '/a.jpg' from visits v join restaurants r on r.id = v.restaurant_id where r.nom = 'Envie';
+delete from storage.objects where name like '%/a.jpg';                            -- 0 ligne (photo encore affichée)
+update visits set date = current_date - 3 where restaurant_id = (select id from restaurants where nom = 'Envie'); -- 1 ligne
+update visits set date = current_date + 3 where restaurant_id = (select id from restaurants where nom = 'Envie'); -- ERREUR attendue (futur)
+update visits set date = current_date - 1 where restaurant_id = (select id from restaurants where nom = 'Jah Jah'); -- 0 ligne (notes validées)
+select supprimer_sortie((select id from visits where restaurant_id = (select id from restaurants where nom = 'Jah Jah'))); -- ERREUR attendue (notes validées)
+set request.jwt.claim.sub = :D;
+select supprimer_sortie((select id from visits where restaurant_id = (select id from restaurants where nom = 'Envie'))) as fichier; -- 1 chemin
+select count(*) as brouillons_restants from ratings where restaurant_id = (select id from restaurants where nom = 'Envie'); -- 0
+delete from storage.objects where name like '%/a.jpg';                            -- 1 ligne (fichier orphelin)
+set request.jwt.claim.sub = :X;
+select supprimer_sortie((select id from visits limit 1));                        -- ERREUR attendue (intrus)
+reset role;
+reset request.jwt.claim.sub;

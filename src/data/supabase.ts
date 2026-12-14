@@ -135,6 +135,21 @@ export function creerStoreSupabase(url: string, cle: string): Store {
       ok(await sb.from('restaurants').delete().eq('id', restaurantId));
     },
 
+    async corrigerResto(restaurantId, champs) {
+      ok(await sb.from('restaurants').update(champs).eq('id', restaurantId));
+    },
+
+    async changerDateSortie(sortieId, date) {
+      const res = ok(await sb.from('visits').update({ date }).eq('id', sortieId).select('id'));
+      if (!res || res.length === 0) throw new Error('Sortie verrouillée : une note est validée');
+    },
+
+    async supprimerSortie(sortieId) {
+      const chemins = plein(await sb.rpc('supprimer_sortie', { p_sortie: sortieId })) as unknown as string[];
+      // Les fichiers ne sont plus rattachés à rien : la règle de stockage permet de les effacer.
+      if (chemins.length > 0) await sb.storage.from('photos').remove(chemins);
+    },
+
     async restos() {
       return plein(await sb.from('restaurants').select('*').order('cree_le')).map(versResto);
     },
@@ -218,6 +233,12 @@ export function creerStoreSupabase(url: string, cle: string): Store {
       const chemin = `${sortieId}/${crypto.randomUUID()}.jpg`;
       ok(await sb.storage.from('photos').upload(chemin, fichier, { contentType: 'image/jpeg' }));
       ok(await sb.from('photos').insert({ visit_id: sortieId, chemin }));
+    },
+
+    async supprimerPhoto(photoId) {
+      const lignes = ok(await sb.from('photos').delete().eq('id', photoId).select('chemin'));
+      if (!lignes || lignes.length === 0) throw new Error('Photo introuvable ou pas à toi');
+      await sb.storage.from('photos').remove(lignes.map((l) => l.chemin as string));
     },
 
     ecouter(sortieId, rappel) {
