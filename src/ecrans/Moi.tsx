@@ -3,6 +3,7 @@ import { reinitialiserDemo } from '../data/demo';
 import { Avatar, Bouton, ChoixAvatar, Filtres, Message, type AvatarValeur } from '../ds';
 import { useApp } from '../lib/app';
 import { Invitations } from './Invitations';
+import { ProfilFun } from './ProfilFun';
 
 const APPS = { 'Google Maps': 'google', Plans: 'apple' } as const;
 type NomApp = keyof typeof APPS;
@@ -41,10 +42,15 @@ export function Moi() {
     <>
       <div className="flex flex-col items-center gap-(--space-3) pt-(--space-5)">
         <Avatar avatar={avatar} nom={moi.prenom} taille={72} />
-        <h1 className="titre-1">{moi.prenom}</h1>
+        <div className="flex flex-col items-center gap-(--space-1) text-center">
+          <h1 className="titre-1">{moi.prenom}</h1>
+          {moi.surnom && <p className="corps-l text-(--ink-muted)">{moi.surnom}</p>}
+          {moi.platTotem && <p className="legende">Plat totem : {moi.platTotem}</p>}
+        </div>
       </div>
       <ChoixAvatar nom={moi.prenom} valeur={avatar} prises={prises} apercu={false} onChange={(v) => void changerAvatar(v)} />
       {erreur && <Message ton="erreur">{erreur}</Message>}
+      <ProfilFun />
       <section className="flex flex-col gap-(--space-2)">
         <h2 className="titre-4">Y aller à vélo avec</h2>
         <Filtres key={appActive ?? 'aucune'} options={Object.keys(APPS)} actifs={appActive ? [appActive] : []}

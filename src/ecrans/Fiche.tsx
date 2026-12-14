@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { InfosGoogle, Resto, Sortie } from '../data';
-import { jourMois, peutChangerPourquoi, peutRetirer } from '../domain/regles';
+import { alertesSansMoi, jourMois, peutChangerPourquoi, peutRetirer } from '../domain/regles';
 import { Avatar, BandeauHero, BasculeVue, Bouton, Champ, Icone, Message, NoteGoogle, Revelation, Tag, YAller, type NotePersonne } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { infosDe, useInfos } from '../lib/useInfos';
@@ -133,7 +133,7 @@ function ATester({ resto, infos }: { resto: Resto; infos: InfosGoogle }) {
             <blockquote className="titre-3 m-0">« {resto.pourquoi} »</blockquote>
             <figcaption className="flex items-center gap-(--space-2) legende text-(--ink-muted)">
               <Avatar avatar={autrice.avatar} nom={autrice.prenom} taille={28} />
-              Idée de {autrice.prenom}
+              Idée de {autrice.prenom}{autrice.surnom && <>, {autrice.surnom}</>}
             </figcaption>
           </figure>
         </section>
@@ -199,6 +199,7 @@ function FicheATester({ resto, infos }: { resto: Resto; infos: InfosGoogle }) {
   const sur = [resto.regime, resto.cuisine, resto.quartier, !resto.pourquoi && autrice && `idée de ${autrice.prenom}`]
     .filter(Boolean).join(' · ');
   const ferme = infos.ouverture === 'definitif';
+  const alertes = alertesSansMoi(resto, profils.map((p) => ({ prenom: p.id === moi.id ? 'Toi' : p.prenom, sansMoi: p.sansMoi })));
 
   return (
     <>
@@ -219,6 +220,15 @@ function FicheATester({ resto, infos }: { resto: Resto; infos: InfosGoogle }) {
         </div>
 
         <div className="flex flex-col gap-(--space-6) px-(--space-4)">
+          {alertes.length > 0 && (
+            <ul className="flex flex-col gap-(--space-1)">
+              {alertes.map((a) => (
+                <li key={a.prenom + a.mot} className="corps flex items-center gap-(--space-2)">
+                  <Icone nom="warning-circle" taille={20} /> {a.prenom} : sans {a.mot.toLowerCase()}
+                </li>
+              ))}
+            </ul>
+          )}
           <ATester resto={resto} infos={infos} />
           {resto.googlePlaceId && <VitrineGoogle placeId={resto.googlePlaceId} />}
           {!ferme && <Ouverture infos={infos} />}

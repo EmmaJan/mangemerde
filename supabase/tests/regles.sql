@@ -147,3 +147,13 @@ set request.jwt.claim.sub = :X;
 select supprimer_sortie((select id from visits limit 1));                        -- ERREUR attendue (intrus)
 reset role;
 reset request.jwt.claim.sub;
+-- 0010 profil : surnom, plat totem, « sans moi »
+set role authenticated;
+set request.jwt.claim.sub = :M;
+update profiles set surnom = 'Reine du houmous', plat_totem = 'Mafé', sans_moi = '{coriandre,champignons}' where id = auth.uid(); -- 1 ligne
+update profiles set surnom = repeat('x', 41) where id = auth.uid();                       -- ERREUR attendue (surnom trop long)
+update profiles set sans_moi = array_fill('x'::text, array[9]) where id = auth.uid();     -- ERREUR attendue (9 « sans moi »)
+update profiles set sans_moi = '{""}' where id = auth.uid();                              -- ERREUR attendue (mot vide)
+update profiles set surnom = 'Pirate' where id <> auth.uid();                             -- 0 ligne (le profil des autres)
+reset role;
+reset request.jwt.claim.sub;

@@ -1,7 +1,7 @@
 // La vraie base. Les règles (notes cachées, note définitive, révélation) sont
 // appliquées par Postgres : voir supabase/migrations/0001_init.sql.
 import { createClient, type RealtimeChannel } from '@supabase/supabase-js';
-import type { Criteres } from '../domain/regles';
+import { LIMITES_PROFIL, nettoyerSansMoi, type Criteres } from '../domain/regles';
 import { infosGoogle, placesDisponible, rechercherGoogle, suggestionsGoogle } from './places';
 import { ErreurCode, type Note, type Profil, type Resto, type Sortie, type Store } from './types';
 
@@ -113,12 +113,15 @@ export function creerStoreSupabase(url: string, cle: string): Store {
     },
 
     async profils() {
-      const rows = plein(await sb.from('profiles').select('id, prenom, avatar, couleur, app_velo, accueillie, admin').order('cree_le'));
+      const rows = plein(await sb.from('profiles').select('id, prenom, avatar, couleur, app_velo, accueillie, admin, surnom, plat_totem, sans_moi').order('cree_le'));
       return rows.map((r): Profil => ({
         id: r.id, prenom: r.prenom,
         avatar: { accessoire: r.avatar, couleur: r.couleur },
         appVelo: r.app_velo,
         accueillie: r.accueillie,
+        surnom: r.surnom ?? null,
+        platTotem: r.plat_totem ?? null,
+        sansMoi: r.sans_moi ?? [],
         admin: r.admin
       }));
     },
@@ -128,6 +131,9 @@ export function creerStoreSupabase(url: string, cle: string): Store {
       if (maj.avatar) { ligne.avatar = maj.avatar.accessoire; ligne.couleur = maj.avatar.couleur; }
       if (maj.appVelo !== undefined) ligne.app_velo = maj.appVelo;
       if (maj.accueillie !== undefined) ligne.accueillie = maj.accueillie;
+      if (maj.surnom !== undefined) ligne.surnom = maj.surnom?.trim().slice(0, LIMITES_PROFIL.surnom) || null;
+      if (maj.platTotem !== undefined) ligne.plat_totem = maj.platTotem?.trim().slice(0, LIMITES_PROFIL.platTotem) || null;
+      if (maj.sansMoi !== undefined) ligne.sans_moi = nettoyerSansMoi(maj.sansMoi);
       ok(await sb.from('profiles').update(ligne).eq('id', id));
     },
 

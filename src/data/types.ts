@@ -12,6 +12,11 @@ export interface Profil {
   accueillie: boolean;
   /** Peut créer les codes d'invitation des autres. */
   admin: boolean;
+  /** « Reine du houmous » : affiché sous le prénom. */
+  surnom: string | null;
+  platTotem: string | null;
+  /** Ce qu'elle ne supporte pas (coriandre, champignons…) : rappelé sur les fiches concernées. */
+  sansMoi: string[];
 }
 
 export interface EtatInvitation {
@@ -116,7 +121,7 @@ export interface Store {
   connexionPasskey(): Promise<string>;
 
   profils(): Promise<Profil[]>;
-  modifierProfil(maj: Partial<Pick<Profil, 'avatar' | 'appVelo' | 'accueillie'>>): Promise<void>;
+  modifierProfil(maj: Partial<Pick<Profil, 'avatar' | 'appVelo' | 'accueillie' | 'surnom' | 'platTotem' | 'sansMoi'>>): Promise<void>;
   restos(): Promise<Resto[]>;
   sorties(): Promise<Sortie[]>;
 

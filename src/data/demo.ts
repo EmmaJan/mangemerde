@@ -2,13 +2,13 @@
 // différente (le choix est gardé par onglet), et les onglets se préviennent
 // entre eux : on peut jouer une sortie à 3 sur un seul ordinateur.
 import { get, set } from 'idb-keyval';
-import { dateDeSortiePossible, etatRevelation, criteresRemplis, peutChangerPourquoi, peutCorrigerSortie, peutRetirer, peutValider, type Criteres } from '../domain/regles';
+import { dateDeSortiePossible, nettoyerSansMoi, etatRevelation, criteresRemplis, peutChangerPourquoi, peutCorrigerSortie, peutRetirer, peutValider, type Criteres } from '../domain/regles';
 import { ErreurCode, type Lieu, type Note, type Photo, type Profil, type Resto, type Sortie, type Store } from './types';
 
 interface NoteStockee extends Note { restaurantId: string }
 interface PhotoStockee { id: string; sortieId: string; userId: string; cle: string }
 interface Base {
-  version: 5;
+  version: 6;
   profils: Profil[];
   restos: Resto[];
   sorties: Sortie[];
@@ -45,11 +45,11 @@ function base0(): Base {
     return { id: id(), googlePlaceId: l.placeId, nom: l.nom, ville: l.ville, quartier: l.quartier, regime: l.regime!, cuisine: null, pourquoi, ajoutePar, creeLe: t };
   };
   return {
-    version: 5,
+    version: 6,
     profils: [
-      { id: 'emma', prenom: 'Emma', avatar: { accessoire: 'lunettes', couleur: 'rose' }, appVelo: null, accueillie: false, admin: true },
-      { id: 'mel', prenom: 'Mélanie', avatar: { accessoire: 'toque', couleur: 'sauge' }, appVelo: null, accueillie: false, admin: false },
-      { id: 'dd', prenom: 'DD', avatar: { accessoire: 'beret', couleur: 'orange' }, appVelo: null, accueillie: false, admin: false }
+      { id: 'emma', prenom: 'Emma', avatar: { accessoire: 'lunettes', couleur: 'rose' }, appVelo: null, accueillie: false, admin: true, surnom: null, platTotem: null, sansMoi: [] },
+      { id: 'mel', prenom: 'Mélanie', avatar: { accessoire: 'toque', couleur: 'sauge' }, appVelo: null, accueillie: false, admin: false, surnom: null, platTotem: null, sansMoi: [] },
+      { id: 'dd', prenom: 'DD', avatar: { accessoire: 'beret', couleur: 'orange' }, appVelo: null, accueillie: false, admin: false, surnom: null, platTotem: null, sansMoi: [] }
     ],
     restos: [
       r('demo-pois', 'mel'),
@@ -67,7 +67,7 @@ function base0(): Base {
 function lire(): Base {
   try {
     const b = JSON.parse(localStorage.getItem(CLE) ?? 'null') as Base | null;
-    if (b?.version === 5) return b;
+    if (b?.version === 6) return b;
   } catch { /* base abîmée : on repart de zéro */ }
   const b = base0();
   localStorage.setItem(CLE, JSON.stringify(b));
@@ -133,7 +133,8 @@ export function creerStoreDemo(): Store {
         if (maj.avatar && b.profils.some((p) => p.id !== moi && p.avatar.couleur === maj.avatar!.couleur)) {
           throw new Error('Couleur déjà prise');
         }
-        Object.assign(b.profils.find((p) => p.id === moi)!, maj);
+        const propre = { ...maj, ...(maj.sansMoi ? { sansMoi: nettoyerSansMoi(maj.sansMoi) } : {}) };
+        Object.assign(b.profils.find((p) => p.id === moi)!, propre);
       });
     },
     async restos() { return lire().restos; },

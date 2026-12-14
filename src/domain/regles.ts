@@ -185,3 +185,43 @@ export const estCoupDeCoeur = (note: number | null) => {
 /** Une sortie a lieu aujourd'hui, ou c'est un souvenir : jamais dans le futur. */
 export const dateDeSortiePossible = (date: string, maintenant = new Date()) =>
   /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= aujourdhui(maintenant);
+
+// ─── Profil ──────────────────────────────────────────────────────────────────
+
+/** Mêmes limites qu'en base (migration 0010). */
+export const LIMITES_PROFIL = { surnom: 40, platTotem: 60, sansMoi: 8, motSansMoi: 30 } as const;
+
+/** « Sans moi » propres : sans espaces en trop, sans doublon (casse et accents ignorés), 8 au plus. */
+export function nettoyerSansMoi(mots: string[]): string[] {
+  const vus = new Set<string>();
+  const res: string[] = [];
+  for (const m of mots) {
+    const propre = m.trim().replace(/\s+/g, ' ').slice(0, LIMITES_PROFIL.motSansMoi);
+    const cle = sansAccents(propre);
+    if (!propre || vus.has(cle)) continue;
+    vus.add(cle);
+    res.push(propre);
+  }
+  return res.slice(0, LIMITES_PROFIL.sansMoi);
+}
+
+const sansAccents = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/**
+ * Les « sans moi » des amies qu'un resto risque de croiser : un mot retrouvé dans son nom, sa cuisine
+ * ou son « pourquoi » (casse et accents ignorés, mot entier ou début de mot : « champi » trouve « champignons »).
+ */
+export function alertesSansMoi(
+  resto: { nom: string; cuisine: string | null; pourquoi: string | null },
+  profils: { prenom: string; sansMoi: string[] }[]
+): { prenom: string; mot: string }[] {
+  const texte = sansAccents([resto.nom, resto.cuisine, resto.pourquoi].filter(Boolean).join(' '));
+  const res: { prenom: string; mot: string }[] = [];
+  for (const p of profils) {
+    for (const mot of p.sansMoi) {
+      const m = sansAccents(mot.trim()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (m && new RegExp(`(^|[^a-z0-9])${m}`).test(texte)) res.push({ prenom: p.prenom, mot });
+    }
+  }
+  return res;
+}
