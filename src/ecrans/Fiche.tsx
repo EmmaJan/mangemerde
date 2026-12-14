@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import type { DetailsGoogle, InfosGoogle, Resto, Sortie } from '../data';
+import type { InfosGoogle, Resto, Sortie } from '../data';
 import { jourMois, peutRetirer } from '../domain/regles';
 import { Avatar, Bouton, Icone, Message, NoteGoogle, Revelation, Tag, YAller, type NotePersonne } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { infosDe, useInfos } from '../lib/useInfos';
 import { useSortie } from '../lib/useSortie';
 import { Barre } from './Onglets';
-import { PhotosGoogle, PratiqueGoogle, useDetails, VitrineGoogle } from './FicheGoogle';
+import { VitrineGoogle } from './FicheGoogle';
 import { BoutonPhoto, Photos, remplis } from './Sortie';
 
 const OUVERTURE = { ouvert: 'Ouvert maintenant', ferme: "Fermé pour l'instant", definitif: 'Fermé définitivement' } as const;
@@ -17,8 +17,6 @@ export function Fiche({ id }: { id: string }) {
   const resto = restos.find((r) => r.id === id);
   const sortie = sorties.find((s) => s.restaurantId === id);
   const { infos } = useInfos(resto ? [resto] : []);
-  // Photos, avis et horaires : seulement pour un resto à tester, et seulement ici.
-  const details = useDetails(resto && !sortie ? resto.googlePlaceId : null);
 
   if (!resto) {
     return (
@@ -32,28 +30,26 @@ export function Fiche({ id }: { id: string }) {
   return sortie
     ? <FicheTestee resto={resto} sortie={sortie} infos={i} />
     : (
-      <Cadre resto={resto} infos={i} details={details} sousTitre={null}>
+      // De Google, une fiche à tester ne montre que la note et les photos : le reste, vous le dites déjà.
+      <Cadre resto={resto} infos={i} aTester sousTitre={null}>
         <ATester resto={resto} infos={i} />
-        {details && <PhotosGoogle photos={details.photos} />}
         {resto.googlePlaceId && <VitrineGoogle placeId={resto.googlePlaceId} />}
-        {details && <PratiqueGoogle details={details} adresse={details.adresse ?? i.adresse} />}
+        <p className="micro text-(--ink-muted)">Note et photos fournies par Google</p>
       </Cadre>
     );
 }
 
-function Cadre({ resto, infos, details, photo, sousTitre, children }: {
-  resto: Resto; infos: InfosGoogle; details?: DetailsGoogle | null; photo?: string; sousTitre: string | null; children: React.ReactNode;
+function Cadre({ resto, infos, aTester = false, photo, sousTitre, children }: {
+  resto: Resto; infos: InfosGoogle; aTester?: boolean; photo?: string; sousTitre: string | null; children: React.ReactNode;
 }) {
   const { moi, store, recharger, profils } = useApp();
-  const premiere = details?.photos[0];
-  const image = photo ?? premiere?.url ?? infos.photo;
-  const credit = photo ? undefined : premiere ? premiere.credit : infos.creditPhoto;
+  const image = photo ?? infos.photo;
+  const credit = photo ? undefined : infos.creditPhoto;
   const idee = profils.find((p) => p.id === resto.ajoutePar)?.prenom;
   // « idée de… » est inutile quand le bloc « Pourquoi le tester » montre déjà qui l'a proposé.
-  const ideeUtile = !(details && resto.pourquoi);
-  const ouverture = details && infos.ouverture && infos.ouverture !== 'definitif' ? OUVERTURE[infos.ouverture] : null;
-  const detail = [resto.quartier, sousTitre ?? (ideeUtile && idee && `idée de ${idee}`), ouverture].filter(Boolean).join(' · ');
-  const prix = details?.fourchette ?? infos.prix;
+  const ideeUtile = !(aTester && resto.pourquoi);
+  const detail = [resto.quartier, sousTitre ?? (ideeUtile && idee && `idée de ${idee}`)].filter(Boolean).join(' · ');
+  const prix = aTester ? undefined : infos.prix;
   const retour = () => (history.length > 1 ? history.back() : aller(''));
 
   return (
@@ -84,20 +80,11 @@ function Cadre({ resto, infos, details, photo, sousTitre, children }: {
             <Tag ton={resto.regime === 'Vegan' ? 'vegan' : 'vege'}>{resto.regime}</Tag>
             {prix && <Tag>{prix}</Tag>}
             {resto.cuisine && <Tag>{resto.cuisine}</Tag>}
-            {details?.atouts.map((a) => <Tag key={a}>{a}</Tag>)}
           </div>
           <div className="flex flex-wrap items-center gap-x-(--space-3) gap-y-(--space-1)">
             <span className="legende text-(--ink-muted)">{detail}</span>
-            {details?.noteGoogle && <NoteGoogle note={details.noteGoogle.note} avis={details.noteGoogle.avis} />}
+            {aTester && infos.noteGoogle && <NoteGoogle note={infos.noteGoogle.note} avis={infos.noteGoogle.avis} />}
           </div>
-          {details?.resume && (
-            <p className="corps">
-              {details.resume.texte}
-              {details.resume.mention && details.resume.mention !== 'Présentation par Google' && (
-                <span className="micro block text-(--ink-muted)">{details.resume.mention}</span>
-              )}
-            </p>
-          )}
         </div>
 
         {infos.ouverture !== 'definitif' && (
@@ -108,7 +95,7 @@ function Cadre({ resto, infos, details, photo, sousTitre, children }: {
 
         {children}
 
-        {!details && (infos.noteGoogle || infos.ouverture || infos.adresse) && (
+        {!aTester && (infos.noteGoogle || infos.ouverture || infos.adresse) && (
           <section className="flex flex-col gap-(--space-2)">
             <h2 className="titre-4">Infos</h2>
             {infos.noteGoogle && <div className="flex"><NoteGoogle note={infos.noteGoogle.note} avis={infos.noteGoogle.avis} /></div>}

@@ -32,28 +32,6 @@ export class ErreurGoogle extends Error {
   constructor(readonly raison: 'cle' | 'refus' | 'reseau') { super(raison); }
 }
 
-/** Un avis Google, affiché avec son autrice comme Google l'exige. Jamais stocké. */
-export interface AvisGoogle {
-  autrice: string;
-  lienAutrice?: string;
-  note?: number;
-  texte: string;
-  quand?: string;
-}
-
-/** Tout ce que la fiche d'un resto à tester montre en plus. Rechargé à chaque ouverture, jamais stocké. */
-export interface DetailsGoogle extends InfosGoogle {
-  photos: { url: string; credit?: string; lienCredit?: string }[];
-  fourchette?: string;
-  horaires?: string[];
-  resume?: { texte: string; mention?: string };
-  avis: AvisGoogle[];
-  site?: string;
-  telephone?: string;
-  lienMaps?: string;
-  atouts: string[];
-}
-
 export interface Resto {
   id: string;
   googlePlaceId: string | null;
@@ -171,8 +149,6 @@ export interface Store {
   rechercher(texte: string): Promise<Lieu[]>;
   /** Note Google, prix, ouverture, photo d'un lieu de la liste. */
   infos(placeId: string): Promise<InfosGoogle | null>;
-  /** Photos, avis, horaires et liens, pour la fiche seulement (plus cher chez Google que `infos`). */
-  details(placeId: string): Promise<DetailsGoogle | null>;
   /** Restos végé et vegan d'une ville, pour quand la liste est épuisée. */
   suggestions(ville: string): Promise<Lieu[]>;
 }

@@ -1,23 +1,15 @@
 // Google Places (Maps JavaScript API, bibliothèque places).
 // Seul le place_id est gardé en base. Note Google, prix, ouverture et photo
 // sont rechargés à l'affichage et gardés en mémoire le temps de la session.
-import { ErreurGoogle, type DetailsGoogle, type InfosGoogle, type Lieu, type Regime } from './types';
+import { ErreurGoogle, type InfosGoogle, type Lieu, type Regime } from './types';
 
 const CLE = (import.meta.env.VITE_GOOGLE_MAPS_KEY || import.meta.env.GOOGLE_MAPS_KEY) as string | undefined;
 
 export const placesDisponible = () => Boolean(CLE);
 
-interface AttributionGoogle { displayName?: string; uri?: string | null }
 interface PhotoGoogle {
   getURI(o: { maxWidth: number }): string;
-  authorAttributions?: AttributionGoogle[];
-}
-interface ArgentGoogle { units?: number | string | null; currencyCode?: string | null }
-interface AvisBrutGoogle {
-  authorAttribution?: AttributionGoogle | null;
-  rating?: number | null;
-  text?: string | null;
-  relativePublishTimeDescription?: string | null;
+  authorAttributions?: { displayName?: string }[];
 }
 interface PlaceGoogle {
   id: string;
@@ -32,17 +24,6 @@ interface PlaceGoogle {
   photos?: PhotoGoogle[];
   location?: { lat(): number; lng(): number } | null;
   isOpen?(): Promise<boolean | undefined>;
-  priceRange?: { startPrice?: ArgentGoogle | null; endPrice?: ArgentGoogle | null } | null;
-  regularOpeningHours?: { weekdayDescriptions?: string[] } | null;
-  reviews?: AvisBrutGoogle[] | null;
-  reviewSummary?: { text?: string | null; disclosureText?: string | null } | null;
-  editorialSummary?: string | null;
-  websiteURI?: string | null;
-  nationalPhoneNumber?: string | null;
-  googleMapsURI?: string | null;
-  isReservable?: boolean | null;
-  hasOutdoorSeating?: boolean | null;
-  servesBrunch?: boolean | null;
   fetchFields(o: { fields: string[] }): Promise<unknown>;
 }
 type PlacesLib = {
@@ -163,79 +144,6 @@ export function infosGoogle(placeId: string): Promise<InfosGoogle | null> {
       return versLieu(place, true);
     }).catch(() => { cache.delete(placeId); return null; });
     cache.set(placeId, p);
-  }
-  return p;
-}
-
-// Champs de la fiche seulement : avis et atouts sont facturés plus cher par Google.
-const CHAMPS_FICHE = [...CHAMPS_DETAILS, 'priceRange', 'websiteURI', 'nationalPhoneNumber', 'googleMapsURI',
-  'reviews', 'reviewSummary', 'editorialSummary', 'isReservable', 'hasOutdoorSeating', 'servesBrunch'];
-
-/** « 20–30 € » à partir de la fourchette Google, « 30 € et plus » sans borne haute. */
-export function fourchetteGoogle(debut?: ArgentGoogle | null, fin?: ArgentGoogle | null): string | undefined {
-  const euros = (m?: ArgentGoogle | null) => (m?.units != null && (m.currencyCode ?? 'EUR') === 'EUR' ? Number(m.units) : undefined);
-  const a = euros(debut);
-  const b = euros(fin);
-  if (a === undefined) return undefined;
-  return b === undefined ? `${a} € et plus` : `${a}–${b} €`;
-}
-
-/** Une ligne d'horaires Google : « mardi: 12:00 – 14:30 » → « Mardi : 12:00–14:30 ». */
-export function ligneHoraire(l: string): string {
-  const [jour, ...reste] = l.split(':');
-  const heures = reste.join(':').trim().replace(/\s*[–-]\s*/g, '–').replace(/\u202f|\u2009/g, ' ');
-  return `${jour.charAt(0).toUpperCase()}${jour.slice(1)} : ${heures}`;
-}
-
-const sansVide = (t?: string | null) => (t && t.trim() ? t.trim() : undefined);
-
-const cacheFiche = new Map<string, Promise<DetailsGoogle | null>>();
-
-/** Photos, avis, horaires, fourchette de prix et liens d'un lieu, pour sa fiche. */
-export function detailsGoogle(placeId: string): Promise<DetailsGoogle | null> {
-  let p = cacheFiche.get(placeId);
-  if (!p) {
-    p = chargerPlaces().then(async ({ Place }) => {
-      const place = new Place({ id: placeId, requestedLanguage: 'fr' });
-      await place.fetchFields({ fields: CHAMPS_FICHE });
-      const base = await versLieu(place, true);
-      const resumeIa = sansVide(place.reviewSummary?.text);
-      const edito = sansVide(place.editorialSummary);
-      const details: DetailsGoogle = {
-        adresse: base.adresse, noteGoogle: base.noteGoogle, prix: base.prix, ouverture: base.ouverture,
-        lat: base.lat, lng: base.lng,
-        photos: (place.photos ?? []).slice(0, 8).map((ph) => ({
-          url: ph.getURI({ maxWidth: 900 }),
-          credit: ph.authorAttributions?.[0]?.displayName,
-          lienCredit: ph.authorAttributions?.[0]?.uri ?? undefined
-        })),
-        fourchette: fourchetteGoogle(place.priceRange?.startPrice, place.priceRange?.endPrice),
-        horaires: place.regularOpeningHours?.weekdayDescriptions?.map(ligneHoraire),
-        resume: resumeIa
-          ? { texte: resumeIa, mention: sansVide(place.reviewSummary?.disclosureText) ?? 'Résumé des avis par Google' }
-          : edito ? { texte: edito, mention: 'Présentation par Google' } : undefined,
-        avis: (place.reviews ?? [])
-          .filter((a) => sansVide(a.text))
-          .slice(0, 3)
-          .map((a) => ({
-            autrice: a.authorAttribution?.displayName ?? 'Avis Google',
-            lienAutrice: a.authorAttribution?.uri ?? undefined,
-            note: a.rating ?? undefined,
-            texte: a.text!.trim(),
-            quand: sansVide(a.relativePublishTimeDescription)
-          })),
-        site: sansVide(place.websiteURI),
-        telephone: sansVide(place.nationalPhoneNumber),
-        lienMaps: sansVide(place.googleMapsURI),
-        atouts: [
-          place.isReservable && 'Réservation possible',
-          place.hasOutdoorSeating && 'Terrasse',
-          place.servesBrunch && 'Brunch'
-        ].filter((x): x is string => Boolean(x))
-      };
-      return details;
-    }).catch(() => { cacheFiche.delete(placeId); return null; });
-    cacheFiche.set(placeId, p);
   }
   return p;
 }

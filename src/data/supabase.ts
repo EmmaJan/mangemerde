@@ -2,7 +2,7 @@
 // appliquées par Postgres : voir supabase/migrations/0001_init.sql.
 import { createClient, type RealtimeChannel } from '@supabase/supabase-js';
 import type { Criteres } from '../domain/regles';
-import { detailsGoogle, infosGoogle, placesDisponible, rechercherGoogle, suggestionsGoogle } from './places';
+import { infosGoogle, placesDisponible, rechercherGoogle, suggestionsGoogle } from './places';
 import { ErreurCode, type Note, type Profil, type Resto, type Sortie, type Store } from './types';
 
 interface LigneNote {
@@ -240,7 +240,6 @@ export function creerStoreSupabase(url: string, cle: string): Store {
     // Jamais de lieux fictifs en ligne : sans clé Google, la recherche le dit.
     rechercher: (texte) => rechercherGoogle(texte.slice(0, 100)),
     infos: (placeId) => (placesDisponible() ? infosGoogle(placeId) : Promise.resolve(null)),
-    details: (placeId) => (placesDisponible() ? detailsGoogle(placeId) : Promise.resolve(null)),
     suggestions: (ville) => (placesDisponible() ? suggestionsGoogle(ville) : Promise.resolve([]))
   };
 }
