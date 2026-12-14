@@ -19,7 +19,9 @@ const COULEURS: Record<AvatarValeur['couleur'], string> = {
   rose: 'le rose', orange: "l'orange", sauge: 'le vert sauge', sable: 'le sable', foret: 'le vert forêt'
 };
 const ACCESSOIRES: Record<AvatarValeur['accessoire'], string> = {
-  classique: 'la merde classique', beret: 'un béret', lunettes: 'des lunettes', toque: 'une toque', noeud: 'un nœud pap', moustache: 'une moustache'
+  classique: 'la merde classique', beret: 'un béret', lunettes: 'des lunettes', toque: 'une toque', noeud: 'un nœud pap', moustache: 'une moustache',
+  casquette: 'une casquette', fleur: 'une fleur', radis: 'des fanes de radis', solaires: 'des lunettes de soleil', bandeau: 'un bandeau',
+  casque: 'un casque de vélo'
 };
 const avatarEnMots = (a: AvatarValeur) => `${COULEURS[a.couleur]} et ${ACCESSOIRES[a.accessoire]}`;
 

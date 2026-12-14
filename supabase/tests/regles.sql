@@ -157,3 +157,10 @@ update profiles set sans_moi = '{""}' where id = auth.uid();                    
 update profiles set surnom = 'Pirate' where id <> auth.uid();                             -- 0 ligne (le profil des autres)
 reset role;
 reset request.jwt.claim.sub;
+-- 0011 accessoires
+set role authenticated;
+set request.jwt.claim.sub = :M;
+update profiles set avatar = 'casque' where id = auth.uid();                  -- 1 ligne
+update profiles set avatar = 'chapeau-pirate' where id = auth.uid();          -- ERREUR attendue (accessoire inconnu)
+reset role;
+reset request.jwt.claim.sub;
