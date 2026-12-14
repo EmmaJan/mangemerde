@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  alertesSansMoi, aujourdhui, nettoyerSansMoi, peutChangerPourquoi, peutCorrigerSortie, peutSupprimerPhoto, classer, dateDeSortiePossible, estCoupDeCoeur, peutRetirer, criteresManquants, distinction, etatRevelation, humeur, initiale, jourMois, jourSemaine,
+  aujourdhui, nettoyerSansMoi, peutChangerPourquoi, peutCorrigerSortie, peutSupprimerPhoto, classer, dateDeSortiePossible, estCoupDeCoeur, peutRetirer, criteresManquants, distinction, etatRevelation, humeur, initiale, jourMois, jourSemaine,
   listePrenoms, noteIndividuelle, noteResto, pastilleDate, peutValider, phraseManquants
 } from './regles';
 
@@ -151,12 +151,5 @@ describe('profil', () => {
     expect(nettoyerSansMoi(['  Coriandre ', 'coriandre', 'Épicé', 'epice', '', 'Champignons'])).toEqual(['Coriandre', 'Épicé', 'Champignons']);
     expect(nettoyerSansMoi(Array.from({ length: 12 }, (_, i) => `mot${i}`))).toHaveLength(8);
     expect(nettoyerSansMoi(['x'.repeat(50)])[0]).toHaveLength(30);
-  });
-  it('repère un « sans moi » dans la cuisine, le nom ou le pourquoi', () => {
-    const profils = [{ prenom: 'Mel', sansMoi: ['coriandre', 'Thaï'] }, { prenom: 'DD', sansMoi: ['champi'] }];
-    expect(alertesSansMoi({ nom: 'Bao Bao', cuisine: 'Thaï', pourquoi: null }, profils)).toEqual([{ prenom: 'Mel', mot: 'Thaï' }]);
-    expect(alertesSansMoi({ nom: 'Le Bois', cuisine: null, pourquoi: 'Leur risotto aux champignons' }, profils)).toEqual([{ prenom: 'DD', mot: 'champi' }]);
-    expect(alertesSansMoi({ nom: 'Pho', cuisine: 'Vietnamienne', pourquoi: 'Beaucoup de CORIANDRE' }, profils)).toEqual([{ prenom: 'Mel', mot: 'coriandre' }]);
-    expect(alertesSansMoi({ nom: 'Mathaïs', cuisine: null, pourquoi: null }, profils)).toEqual([]);
   });
 });

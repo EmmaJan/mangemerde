@@ -15,7 +15,7 @@ export interface Profil {
   /** « Reine du houmous » : affiché sous le prénom. */
   surnom: string | null;
   platTotem: string | null;
-  /** Ce qu'elle ne supporte pas (coriandre, champignons…) : rappelé sur les fiches concernées. */
+  /** Ce qu'elle ne supporte pas (coriandre, champignons…), affiché sur son profil. */
   sansMoi: string[];
 }
 

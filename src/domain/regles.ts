@@ -206,22 +206,3 @@ export function nettoyerSansMoi(mots: string[]): string[] {
 }
 
 const sansAccents = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
-/**
- * Les « sans moi » des amies qu'un resto risque de croiser : un mot retrouvé dans son nom, sa cuisine
- * ou son « pourquoi » (casse et accents ignorés, mot entier ou début de mot : « champi » trouve « champignons »).
- */
-export function alertesSansMoi(
-  resto: { nom: string; cuisine: string | null; pourquoi: string | null },
-  profils: { prenom: string; sansMoi: string[] }[]
-): { prenom: string; mot: string }[] {
-  const texte = sansAccents([resto.nom, resto.cuisine, resto.pourquoi].filter(Boolean).join(' '));
-  const res: { prenom: string; mot: string }[] = [];
-  for (const p of profils) {
-    for (const mot of p.sansMoi) {
-      const m = sansAccents(mot.trim()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      if (m && new RegExp(`(^|[^a-z0-9])${m}`).test(texte)) res.push({ prenom: p.prenom, mot });
-    }
-  }
-  return res;
-}

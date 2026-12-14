@@ -42,7 +42,6 @@ export function ProfilFun() {
 
       <section className="flex flex-col gap-(--space-2)">
         <h2 className="titre-4">Sans moi</h2>
-        <p className="legende text-(--ink-muted)">Rappelé sur la fiche d'un resto qui en parle.</p>
         {moi.sansMoi.length > 0 && (
           <ul className="flex flex-wrap gap-(--space-2)">
             {moi.sansMoi.map((m) => (
