@@ -52,11 +52,5 @@
         }
       ]
     }
-  ],
-  "rewrites": [
-    {
-      "source": "/presentation",
-      "destination": "/presentation.html"
-    }
   ]
 }

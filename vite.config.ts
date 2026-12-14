@@ -36,10 +36,9 @@ export default defineConfig({
       }
     })
   ],
-  build: {
-    rollupOptions: {
-      input: { app: 'index.html', presentation: 'presentation.html' }
-    }
-  },
+  // presentation.html (page de présentation de la bêta) n'est pas publiée pour l'instant :
+  // visible seulement avec `npm run dev`, à l'adresse /presentation.html.
+  // Pour la mettre en ligne : build.rollupOptions.input = { app: 'index.html', presentation: 'presentation.html' }
+  // et la réécriture /presentation dans vercel.json.
   test: { environment: 'node' }
 });
