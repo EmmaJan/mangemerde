@@ -249,3 +249,6 @@
 .bascule-pleine .mm-bascule-btn { flex: 1 1 0; }
 /* Une carte de restaurant de votre liste se touche pour ouvrir sa fiche. */
 .cartes-touchables .mm-pile-carte:last-child { cursor: pointer; }
+
+/* « S'ouvre dans … · Changer d'app » : l'app se change dans Moi, pas sous chaque bouton. */
+.mm-yaller-app { display: none; }
