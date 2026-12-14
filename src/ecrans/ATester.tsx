@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Lieu, Resto } from '../data';
 import { BasculeVue, Bouton, EtatVide, Filtres, LigneResto, Message, OnVaOu, type CarteRestoProps } from '../ds';
 import { aller, useApp } from '../lib/app';
@@ -24,7 +24,9 @@ export function ATester() {
   return (
     <>
       <h1 className="titre-1">À tester</h1>
-      <BasculeVue valeur={vue} onChange={changerVue} label="Affichage" />
+      <div className="bascule-pleine">
+        <BasculeVue valeur={vue} onChange={changerVue} label="Affichage" />
+      </div>
       {liste.length === 0 ? (
         <>
           <ANoter />
@@ -169,9 +171,30 @@ function Cartes({ liste }: { liste: Resto[] }) {
     await recharger();
   }
 
+  // Un toucher sans glisser sur la carte du dessus ouvre la fiche du resto (les suggestions Google n'en ont pas).
+  const depart = useRef<{ x: number; y: number; t: number } | null>(null);
+  function toucherDebut(e: React.PointerEvent) {
+    depart.current = { x: e.clientX, y: e.clientY, t: Date.now() };
+  }
+  function toucherFin(e: React.PointerEvent) {
+    const d = depart.current;
+    depart.current = null;
+    if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || Date.now() - d.t > 500) return;
+    const cible = e.target as HTMLElement;
+    if (cible.closest('button, a')) return;
+    const carte = cible.closest('.mm-pile-carte');
+    const cartes = [...(carte?.parentElement?.querySelectorAll('.mm-pile-carte') ?? [])];
+    if (!carte || carte !== cartes[cartes.length - 1]) return;
+    const nom = carte.querySelector('.mm-carte-nom')?.textContent?.trim();
+    const r = liste.find((x) => x.nom === nom);
+    if (r) aller(`resto/${r.id}`);
+  }
+
   if (!pile) return <p className="corps text-(--ink-muted)" aria-live="polite">Le chapeau se remplit…</p>;
   return (
-    <OnVaOu restos={pile.restos} suggestions={pile.suggestions} villeInitiale={villeInitiale} titre={null}
-      onChoix={(c) => void choisir(c)} />
+    <div onPointerDown={toucherDebut} onPointerUp={toucherFin} className="cartes-touchables">
+      <OnVaOu restos={pile.restos} suggestions={pile.suggestions} villeInitiale={villeInitiale} titre={null}
+        onChoix={(c) => void choisir(c)} />
+    </div>
   );
 }

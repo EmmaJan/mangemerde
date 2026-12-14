@@ -243,3 +243,9 @@
   --gmp-mat-font-family: var(--font-texte);
   border: 0;
 }
+
+/* « À tester » : Liste et Cartes prennent chacune la moitié de la largeur. */
+.bascule-pleine .mm-bascule { display: flex; width: 100%; }
+.bascule-pleine .mm-bascule-btn { flex: 1 1 0; }
+/* Une carte de restaurant de votre liste se touche pour ouvrir sa fiche. */
+.cartes-touchables .mm-pile-carte:last-child { cursor: pointer; }
