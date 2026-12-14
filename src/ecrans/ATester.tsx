@@ -3,7 +3,6 @@ import type { Lieu, Resto } from '../data';
 import { BasculeVue, Bouton, EtatVide, Filtres, LigneResto, Message, OnVaOu, type CarteRestoProps } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { infosDe, useInfos } from '../lib/useInfos';
-import { ANoter } from './Onglets';
 
 type Vue = 'liste' | 'cartes';
 const CLE_VUE = 'mangemerde-vue-a-tester';
@@ -29,7 +28,6 @@ export function ATester() {
       </div>
       {liste.length === 0 ? (
         <>
-          <ANoter />
           <EtatVide titre="Aucune envie en stock" texte="Le premier resto qui vous fait de l'œil, c'est ici." />
           <Bouton icone="plus" onClick={() => aller('ajouter')}>Ajouter un resto</Bouton>
         </>
@@ -84,7 +82,6 @@ function Liste({ liste }: { liste: Resto[] }) {
 
   return (
     <>
-      <ANoter />
       {ferme && (
         <div className="flex flex-col gap-(--space-2)">
           <Message ton="info" titre={`${ferme.nom} a fermé`}>Google le dit fermé définitivement. Le retirer de « À tester » ?</Message>

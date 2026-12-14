@@ -223,9 +223,42 @@ function FicheATester({ resto, infos }: { resto: Resto; infos: InfosGoogle }) {
           {resto.googlePlaceId && <VitrineGoogle placeId={resto.googlePlaceId} />}
           {!ferme && <Ouverture infos={infos} />}
           <p className="micro text-(--ink-muted)">Note, photos et horaires fournis par Google</p>
+          <Retirer resto={resto} />
         </div>
       </main>
       <Barre />
     </>
+  );
+}
+
+/** Retirer un resto de « À tester » : en deux temps, pour éviter un toucher malheureux. Jamais testé seulement. */
+function Retirer({ resto }: { resto: Resto }) {
+  const { sorties, store, recharger } = useApp();
+  const [confirmer, setConfirmer] = useState(false);
+  const [erreur, setErreur] = useState<string | null>(null);
+  if (!peutRetirer(resto.id, sorties)) return null;
+
+  async function retirer() {
+    try {
+      await store.retirerResto(resto.id);
+      await recharger();
+      aller('a-tester', true);
+    } catch {
+      setErreur("Le resto n'a pas pu être retiré. Vérifie le réseau et réessaie.");
+    }
+  }
+
+  if (!confirmer) {
+    return <Bouton variante="discret" pleineLargeur onClick={() => setConfirmer(true)}>Retirer de la liste</Bouton>;
+  }
+  return (
+    <div className="flex flex-col gap-(--space-2) rounded-(--radius-lg) bg-(--surface-container) p-(--space-4)">
+      <p className="corps-fort">Retirer {resto.nom} pour vous trois ?</p>
+      {erreur && <Message ton="erreur">{erreur}</Message>}
+      <div className="grid grid-cols-2 gap-(--space-2)">
+        <Bouton variante="discret" pleineLargeur onClick={() => setConfirmer(false)}>Annuler</Bouton>
+        <Bouton variante="principal" pleineLargeur onClick={() => void retirer()}>Retirer</Bouton>
+      </div>
+    </div>
   );
 }

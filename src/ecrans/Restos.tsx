@@ -52,7 +52,7 @@ export function Restos() {
           {enAttente.map((s) => {
             const { jour, mois } = pastilleDate(s.date);
             return (
-              <button key={s.id} type="button" className="text-left" onClick={() => aller(`sortie/${s.id}`)}>
+              <button key={s.id} type="button" className="w-full text-left" onClick={() => aller(`sortie/${s.id}`)}>
                 <CarteSortie jour={jour} mois={mois} nom={restos.find((r) => r.id === s.restaurantId)?.nom ?? ''} />
               </button>
             );

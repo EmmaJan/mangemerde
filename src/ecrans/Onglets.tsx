@@ -53,7 +53,7 @@ export function ANoter() {
 function LigneSortie({ sortie, nom, aNoter, note }: { sortie: Sortie; nom: string; aNoter?: boolean; note?: number | null }) {
   const { jour, mois } = pastilleDate(sortie.date);
   return (
-    <button type="button" className="text-left" onClick={() => aller(`sortie/${sortie.id}`)}>
+    <button type="button" className="w-full text-left" onClick={() => aller(`sortie/${sortie.id}`)}>
       <CarteSortie jour={jour} mois={mois} nom={nom} aNoter={aNoter} note={note ?? undefined} />
     </button>
   );
