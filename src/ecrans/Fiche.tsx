@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { InfosGoogle, Resto, Sortie } from '../data';
 import { jourMois, peutRetirer } from '../domain/regles';
-import { Avatar, Bouton, Icone, Message, NoteGoogle, Revelation, Tag, YAller, type NotePersonne } from '../ds';
+import { Avatar, BandeauHero, Bouton, Icone, Message, NoteGoogle, Revelation, Tag, YAller, type NotePersonne } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { infosDe, useInfos } from '../lib/useInfos';
 import { useSortie } from '../lib/useSortie';
@@ -30,27 +30,19 @@ export function Fiche({ id }: { id: string }) {
   return sortie
     ? <FicheTestee resto={resto} sortie={sortie} infos={i} />
     : (
-      // De Google, une fiche à tester montre la note, les horaires et les photos : le reste, vous le dites déjà.
-      <Cadre resto={resto} infos={i} aTester sousTitre={null}>
-        <ATester resto={resto} infos={i} />
-        {i.ouverture !== 'definitif' && <Ouverture infos={i} />}
-        {resto.googlePlaceId && <VitrineGoogle placeId={resto.googlePlaceId} />}
-        <p className="micro text-(--ink-muted)">Infos et photos fournies par Google</p>
-      </Cadre>
+      <FicheATester resto={resto} infos={i} />
     );
 }
 
-function Cadre({ resto, infos, aTester = false, photo, sousTitre, children }: {
-  resto: Resto; infos: InfosGoogle; aTester?: boolean; photo?: string; sousTitre: string | null; children: React.ReactNode;
+function Cadre({ resto, infos, photo, sousTitre, children }: {
+  resto: Resto; infos: InfosGoogle; photo?: string; sousTitre: string | null; children: React.ReactNode;
 }) {
   const { moi, store, recharger, profils } = useApp();
   const image = photo ?? infos.photo;
   const credit = photo ? undefined : infos.creditPhoto;
   const idee = profils.find((p) => p.id === resto.ajoutePar)?.prenom;
-  // « idée de… » est inutile quand le bloc « Pourquoi le tester » montre déjà qui l'a proposé.
-  const ideeUtile = !(aTester && resto.pourquoi);
-  const detail = [resto.quartier, sousTitre ?? (ideeUtile && idee && `idée de ${idee}`)].filter(Boolean).join(' · ');
-  const prix = aTester ? undefined : infos.prix;
+  const detail = [resto.quartier, sousTitre ?? (idee && `idée de ${idee}`)].filter(Boolean).join(' · ');
+  const prix = infos.prix;
   const retour = () => (history.length > 1 ? history.back() : aller(''));
 
   return (
@@ -84,7 +76,6 @@ function Cadre({ resto, infos, aTester = false, photo, sousTitre, children }: {
           </div>
           <div className="flex flex-wrap items-center gap-x-(--space-3) gap-y-(--space-1)">
             <span className="legende text-(--ink-muted)">{detail}</span>
-            {aTester && infos.noteGoogle && <NoteGoogle note={infos.noteGoogle.note} avis={infos.noteGoogle.avis} />}
           </div>
         </div>
 
@@ -96,7 +87,7 @@ function Cadre({ resto, infos, aTester = false, photo, sousTitre, children }: {
 
         {children}
 
-        {!aTester && (infos.noteGoogle || infos.ouverture || infos.adresse) && (
+        {(infos.noteGoogle || infos.ouverture || infos.adresse) && (
           <section className="flex flex-col gap-(--space-2)">
             <h2 className="titre-4">Infos</h2>
             {infos.noteGoogle && <div className="flex"><NoteGoogle note={infos.noteGoogle.note} avis={infos.noteGoogle.avis} /></div>}
@@ -138,10 +129,13 @@ function ATester({ resto, infos }: { resto: Resto; infos: InfosGoogle }) {
       {resto.pourquoi && autrice && (
         <section className="flex flex-col gap-(--space-2)">
           <h2 className="sr-only">Pourquoi le tester</h2>
-          <div className="flex items-start gap-(--space-3) rounded-(--radius-lg) bg-(--surface-container) px-(--space-4) py-(--space-3)">
-            <Avatar avatar={autrice.avatar} nom={autrice.prenom} taille={32} />
-            <p className="corps"><span className="corps-fort">{autrice.prenom}</span> · {resto.pourquoi}</p>
-          </div>
+          <figure className="m-0 flex flex-col gap-(--space-3)">
+            <blockquote className="titre-3 m-0">« {resto.pourquoi} »</blockquote>
+            <figcaption className="flex items-center gap-(--space-2) legende text-(--ink-muted)">
+              <Avatar avatar={autrice.avatar} nom={autrice.prenom} taille={28} />
+              Idée de {autrice.prenom}
+            </figcaption>
+          </figure>
         </section>
       )}
     </>
@@ -191,5 +185,47 @@ function FicheTestee({ resto, sortie, infos }: { resto: Resto; sortie: Sortie; i
         </section>
       )}
     </Cadre>
+  );
+}
+
+/**
+ * Fiche d'un resto à tester : donner envie d'abord (le nom en grand, pourquoi une amie l'a proposé, les photos),
+ * le pratique ensuite. De Google : la note, les photos, les horaires. Le reste, vous le dites déjà.
+ */
+function FicheATester({ resto, infos }: { resto: Resto; infos: InfosGoogle }) {
+  const { moi, store, recharger, profils } = useApp();
+  const autrice = profils.find((p) => p.id === resto.ajoutePar);
+  const retour = () => (history.length > 1 ? history.back() : aller(''));
+  const sur = [resto.regime, resto.cuisine, resto.quartier, !resto.pourquoi && autrice && `idée de ${autrice.prenom}`]
+    .filter(Boolean).join(' · ');
+  const ferme = infos.ouverture === 'definitif';
+
+  return (
+    <>
+      <main className="avec-onglets flex min-h-dvh flex-col gap-(--space-5) pb-[calc(var(--bas,0px)+env(safe-area-inset-bottom))]">
+        <div className="fiche-hero">
+          <BandeauHero titre={resto.nom} surtitre={sur} degrade="four">
+            {infos.noteGoogle && <div className="flex"><NoteGoogle note={infos.noteGoogle.note} avis={infos.noteGoogle.avis} /></div>}
+            {!ferme && (
+              <YAller nom={resto.nom} adresse={infos.adresse ?? resto.quartier ?? undefined} placeId={resto.googlePlaceId ?? undefined}
+                lat={infos.lat} lng={infos.lng} variante="principal" appPreferee={moi.appVelo}
+                onChoix={(app) => void store.modifierProfil({ appVelo: app }).then(recharger)} />
+            )}
+          </BandeauHero>
+          <button type="button" aria-label="Retour" onClick={retour}
+            className="bouton-rond bg-(--surface-raised)! absolute left-(--space-4) top-[calc(var(--space-4)+env(safe-area-inset-top))]">
+            <Icone nom="arrow-left" taille={22} />
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-(--space-6) px-(--space-4)">
+          <ATester resto={resto} infos={infos} />
+          {resto.googlePlaceId && <VitrineGoogle placeId={resto.googlePlaceId} />}
+          {!ferme && <Ouverture infos={infos} />}
+          <p className="micro text-(--ink-muted)">Note, photos et horaires fournis par Google</p>
+        </div>
+      </main>
+      <Barre />
+    </>
   );
 }

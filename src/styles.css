@@ -252,3 +252,7 @@
 
 /* « S'ouvre dans … · Changer d'app » : l'app se change dans Moi, pas sous chaque bouton. */
 .mm-yaller-app { display: none; }
+
+/* Fiche à tester : le bandeau va jusqu'en haut de l'écran, sous le bouton retour. */
+.fiche-hero { position: relative; }
+.fiche-hero .mm-hero { padding-top: calc(var(--space-8) + 40px + env(safe-area-inset-top)); }
