@@ -3,7 +3,7 @@ import { classer, estCoupDeCoeur, pastilleDate } from '../domain/regles';
 import { Bouton, CarteSortie, EtatVide, Filtres, LigneResto } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { useNotesGroupe } from '../lib/useNotesGroupe';
-import { ANoter } from './Onglets';
+import { ANoter, SortieSupprimable } from './Onglets';
 
 const COUP_DE_COEUR = 'Coup de cœur';
 
@@ -52,9 +52,11 @@ export function Restos() {
           {enAttente.map((s) => {
             const { jour, mois } = pastilleDate(s.date);
             return (
-              <button key={s.id} type="button" className="w-full text-left" onClick={() => aller(`sortie/${s.id}`)}>
-                <CarteSortie jour={jour} mois={mois} nom={restos.find((r) => r.id === s.restaurantId)?.nom ?? ''} />
-              </button>
+              <SortieSupprimable key={s.id} sortie={s} nom={restos.find((r) => r.id === s.restaurantId)?.nom ?? ''}>
+                <button type="button" className="w-full text-left" onClick={() => aller(`sortie/${s.id}`)}>
+                  <CarteSortie jour={jour} mois={mois} nom={restos.find((r) => r.id === s.restaurantId)?.nom ?? ''} />
+                </button>
+              </SortieSupprimable>
             );
           })}
         </section>
