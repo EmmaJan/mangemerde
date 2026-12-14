@@ -256,3 +256,14 @@
 /* Fiche à tester : le bandeau va jusqu'en haut de l'écran, sous le bouton retour. */
 .fiche-hero { position: relative; }
 .fiche-hero .mm-hero { padding-top: calc(var(--space-8) + 40px + env(safe-area-inset-top)); }
+
+/* « On va où ? » : la pile s'adapte à la hauteur de l'écran pour que « Pas ce soir » et « On y va »
+   restent au-dessus de la barre d'onglets (le doigt sur une carte la fait glisser, la page ne défile pas). */
+.cartes-touchables .mm-onvaou-tete { display: none; }
+.cartes-touchables .mm-pile {
+  --pile: clamp(200px, calc(100dvh - 464px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 360px);
+  height: var(--pile);
+  margin-bottom: var(--space-6); /* les cartes du dessous dépassent de la pile */
+}
+.cartes-touchables .mm-pile .mm-carte-visuel { aspect-ratio: auto; height: calc(var(--pile) - 168px); min-height: 48px; }
+.cartes-touchables .mm-carte-lettre { font-size: clamp(40px, calc((var(--pile) - 168px) * 0.95), 160px); }
