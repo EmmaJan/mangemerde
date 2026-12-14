@@ -6,7 +6,7 @@ import { aller, useApp } from '../lib/app';
 import { infosDe, useInfos } from '../lib/useInfos';
 import { useSortie } from '../lib/useSortie';
 import { Barre } from './Onglets';
-import { AvisGoogle, PhotosGoogle, PratiqueGoogle, useDetails, VitrineGoogle } from './FicheGoogle';
+import { PhotosGoogle, PratiqueGoogle, useDetails, VitrineGoogle } from './FicheGoogle';
 import { BoutonPhoto, Photos, remplis } from './Sortie';
 
 const OUVERTURE = { ouvert: 'Ouvert maintenant', ferme: "Fermé pour l'instant", definitif: 'Fermé définitivement' } as const;
@@ -35,7 +35,6 @@ export function Fiche({ id }: { id: string }) {
       <Cadre resto={resto} infos={i} details={details} sousTitre={null}>
         <ATester resto={resto} infos={i} />
         {details && <PhotosGoogle photos={details.photos} />}
-        {details && <AvisGoogle details={details} />}
         {resto.googlePlaceId && <VitrineGoogle placeId={resto.googlePlaceId} />}
         {details && <PratiqueGoogle details={details} adresse={details.adresse ?? i.adresse} />}
       </Cadre>
@@ -50,7 +49,11 @@ function Cadre({ resto, infos, details, photo, sousTitre, children }: {
   const image = photo ?? premiere?.url ?? infos.photo;
   const credit = photo ? undefined : premiere ? premiere.credit : infos.creditPhoto;
   const idee = profils.find((p) => p.id === resto.ajoutePar)?.prenom;
-  const detail = [resto.quartier, sousTitre ?? (idee && `idée de ${idee}`)].filter(Boolean).join(' · ');
+  // « idée de… » est inutile quand le bloc « Pourquoi le tester » montre déjà qui l'a proposé.
+  const ideeUtile = !(details && resto.pourquoi);
+  const ouverture = details && infos.ouverture && infos.ouverture !== 'definitif' ? OUVERTURE[infos.ouverture] : null;
+  const detail = [resto.quartier, sousTitre ?? (ideeUtile && idee && `idée de ${idee}`), ouverture].filter(Boolean).join(' · ');
+  const prix = details?.fourchette ?? infos.prix;
   const retour = () => (history.length > 1 ? history.back() : aller(''));
 
   return (
@@ -79,13 +82,21 @@ function Cadre({ resto, infos, details, photo, sousTitre, children }: {
           <h1 className="titre-2">{resto.nom}</h1>
           <div className="flex flex-wrap items-center gap-(--space-2)">
             <Tag ton={resto.regime === 'Vegan' ? 'vegan' : 'vege'}>{resto.regime}</Tag>
-            {infos.prix && <Tag>{infos.prix}</Tag>}
+            {prix && <Tag>{prix}</Tag>}
             {resto.cuisine && <Tag>{resto.cuisine}</Tag>}
             {details?.atouts.map((a) => <Tag key={a}>{a}</Tag>)}
-            <span className="legende text-(--ink-muted)">{detail}</span>
           </div>
-          {details && infos.ouverture && infos.ouverture !== 'definitif' && (
-            <p className="legende">{OUVERTURE[infos.ouverture]}</p>
+          <div className="flex flex-wrap items-center gap-x-(--space-3) gap-y-(--space-1)">
+            <span className="legende text-(--ink-muted)">{detail}</span>
+            {details?.noteGoogle && <NoteGoogle note={details.noteGoogle.note} avis={details.noteGoogle.avis} />}
+          </div>
+          {details?.resume && (
+            <p className="corps">
+              {details.resume.texte}
+              {details.resume.mention && details.resume.mention !== 'Présentation par Google' && (
+                <span className="micro block text-(--ink-muted)">{details.resume.mention}</span>
+              )}
+            </p>
           )}
         </div>
 
@@ -138,7 +149,7 @@ function ATester({ resto, infos }: { resto: Resto; infos: InfosGoogle }) {
       {erreur && <Message ton="erreur">{erreur}</Message>}
       {resto.pourquoi && autrice && (
         <section className="flex flex-col gap-(--space-2)">
-          <h2 className="titre-4">Pourquoi le tester</h2>
+          <h2 className="sr-only">Pourquoi le tester</h2>
           <div className="flex items-start gap-(--space-3) rounded-(--radius-lg) bg-(--surface-container) px-(--space-4) py-(--space-3)">
             <Avatar avatar={autrice.avatar} nom={autrice.prenom} taille={32} />
             <p className="corps"><span className="corps-fort">{autrice.prenom}</span> · {resto.pourquoi}</p>

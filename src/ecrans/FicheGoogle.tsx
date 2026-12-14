@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { chargerGoogle, placesDisponible } from '../data/places';
 import type { DetailsGoogle } from '../data';
-import { Bouton, Icone, NoteGoogle } from '../ds';
+import { Bouton, Icone } from '../ds';
 import { useApp } from '../lib/app';
 
 /** Détails Google d'un resto, rechargés à chaque ouverture de sa fiche. null tant que rien n'est arrivé. */
@@ -64,66 +64,38 @@ export function PhotosGoogle({ photos }: { photos: DetailsGoogle['photos'] }) {
   );
 }
 
-/** Note, résumé et quelques avis Google, toujours avec leur source. */
-export function AvisGoogle({ details }: { details: DetailsGoogle }) {
-  const [ouvert, setOuvert] = useState<number | null>(null);
-  if (!details.noteGoogle && !details.resume && details.avis.length === 0) return null;
+/** Aujourd'hui en un coup d'œil (la semaine sur demande), adresse et liens. */
+export function PratiqueGoogle({ details, adresse }: { details: DetailsGoogle; adresse?: string }) {
+  const [semaine, setSemaine] = useState(false);
+  const jour = jourParis();
+  const horaires = details.horaires;
+  const liens = details.site || details.lienMaps || details.telephone;
+  if (!horaires && !adresse && !liens) return null;
 
   return (
     <section className="flex flex-col gap-(--space-3)">
-      <div className="flex items-center justify-between gap-(--space-2)">
-        <h2 className="titre-4">Sur Google</h2>
-        {details.noteGoogle && <NoteGoogle note={details.noteGoogle.note} avis={details.noteGoogle.avis} />}
-      </div>
-      {details.resume && (
-        <div className="flex flex-col gap-(--space-1) rounded-(--radius-lg) bg-(--surface-container) px-(--space-4) py-(--space-3)">
-          <p className="corps">{details.resume.texte}</p>
-          {details.resume.mention && <p className="micro text-(--ink-muted)">{details.resume.mention}</p>}
+      <h2 className="titre-4">Infos pratiques</h2>
+      {horaires && (
+        <div className="flex flex-col">
+          {(semaine ? horaires : [horaires[jour]]).filter(Boolean).map((h, n) => (
+            <p key={n} className={semaine && n !== jour ? 'corps' : 'corps-fort'}>{semaine ? h : h.replace(/^[^:]+ :/, "Aujourd'hui :")}</p>
+          ))}
+          <button type="button" className="legende self-start text-(--ink-muted) underline" onClick={() => setSemaine(!semaine)} aria-expanded={semaine}>
+            {semaine ? 'Masquer la semaine' : 'Toute la semaine'}
+          </button>
         </div>
       )}
-      {details.avis.map((a, n) => (
-        <article key={n} className="flex flex-col gap-(--space-1)">
-          <p className="legende text-(--ink-muted)">
-            <span className="corps-fort text-(--ink)">{a.autrice}</span>
-            {a.note !== undefined && <> · {a.note}/5</>}
-            {a.quand && <> · {a.quand}</>}
-          </p>
-          <button type="button" className="text-left" onClick={() => setOuvert(ouvert === n ? null : n)}
-            aria-expanded={ouvert === n}>
-            <p className={`corps ${ouvert === n ? '' : 'line-clamp-4'}`}>{a.texte}</p>
-          </button>
-        </article>
-      ))}
-    </section>
-  );
-}
-
-/** Horaires de la semaine (aujourd'hui en gras), fourchette de prix, téléphone et liens. */
-export function PratiqueGoogle({ details, adresse }: { details: DetailsGoogle; adresse?: string }) {
-  const aujourdhui = jourParis();
-  const liens = details.site || details.lienMaps || details.telephone;
-  if (!details.horaires && !details.fourchette && !adresse && !liens) return null;
-
-  return (
-    <section className="flex flex-col gap-(--space-3)">
-      <h2 className="titre-4">Pratique</h2>
-      {details.fourchette && <p className="corps">Compter {details.fourchette} par personne</p>}
       {adresse && <p className="corps">{adresse}</p>}
-      {details.horaires && (
-        <ul className="flex flex-col">
-          {details.horaires.map((h, n) => (
-            <li key={n} className={n === aujourdhui ? 'corps-fort' : 'corps'}>{h}</li>
-          ))}
-        </ul>
-      )}
       {liens && (
         <div className="flex flex-col gap-(--space-2)">
-          {details.site && <Bouton variante="secondaire" pleineLargeur onClick={() => ouvrir(details.site!)}>Site du resto</Bouton>}
-          {details.lienMaps && <Bouton variante="secondaire" pleineLargeur icone="map-trifold" onClick={() => ouvrir(details.lienMaps!)}>Voir sur Google Maps</Bouton>}
-          {details.telephone && <Bouton variante="discret" pleineLargeur onClick={() => { location.href = `tel:${details.telephone!.replace(/\s/g, '')}`; }}>Appeler le {details.telephone}</Bouton>}
+          <div className="grid grid-cols-2 gap-(--space-2)">
+            {details.site && <Bouton variante="secondaire" pleineLargeur onClick={() => ouvrir(details.site!)}>Site</Bouton>}
+            {details.lienMaps && <Bouton variante="secondaire" pleineLargeur onClick={() => ouvrir(details.lienMaps!)}>Maps</Bouton>}
+          </div>
+          {details.telephone && <Bouton variante="discret" pleineLargeur onClick={() => { location.href = `tel:${details.telephone!.replace(/\s/g, '')}`; }}>Appeler</Bouton>}
         </div>
       )}
-      <p className="legende text-(--ink-muted)">Infos fournies par Google</p>
+      <p className="micro text-(--ink-muted)">Infos et photos fournies par Google</p>
     </section>
   );
 }
