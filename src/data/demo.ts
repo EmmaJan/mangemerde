@@ -259,7 +259,12 @@ export function creerStoreDemo(): Store {
       const l = LIEUX.find((x) => x.placeId === placeId);
       if (!l) return null;
       const { adresse, noteGoogle, prix, ouverture } = l;
-      return { adresse, noteGoogle, prix, ouverture };
+      return {
+        adresse, noteGoogle, prix, ouverture,
+        horaires: ['Lundi : Fermé', 'Mardi : 12:00–14:30, 19:00–22:30', 'Mercredi : 12:00–14:30, 19:00–22:30', 'Jeudi : 12:00–14:30, 19:00–22:30',
+          'Vendredi : 12:00–14:30, 19:00–23:00', 'Samedi : 12:00–15:00, 19:00–23:00', 'Dimanche : 12:00–15:00'],
+        site: 'https://example.com', telephone: '01 23 45 67 89'
+      };
     },
 
     async suggestions(ville) {

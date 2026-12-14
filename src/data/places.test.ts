@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { prixGoogle, quartierParis, regimeGoogle } from './places';
+import { ligneHoraire, prixGoogle, quartierParis, regimeGoogle } from './places';
 
 describe('lecture des infos Google', () => {
   it('régime : seuls les types végé et vegan comptent', () => {
@@ -19,5 +19,12 @@ describe('lecture des infos Google', () => {
     expect(prixGoogle('INEXPENSIVE')).toBe('€');
     expect(prixGoogle('VERY_EXPENSIVE')).toBe('€€€€');
     expect(prixGoogle(null)).toBeUndefined();
+  });
+});
+
+describe('horaires Google', () => {
+  it('remet une ligne en forme', () => {
+    expect(ligneHoraire('mardi: 12:00 – 14:30, 19:00 – 22:30')).toBe('Mardi : 12:00–14:30, 19:00–22:30');
+    expect(ligneHoraire('lundi: Fermé')).toBe('Lundi : Fermé');
   });
 });

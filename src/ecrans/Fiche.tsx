@@ -6,7 +6,7 @@ import { aller, useApp } from '../lib/app';
 import { infosDe, useInfos } from '../lib/useInfos';
 import { useSortie } from '../lib/useSortie';
 import { Barre } from './Onglets';
-import { VitrineGoogle } from './FicheGoogle';
+import { Ouverture, VitrineGoogle } from './FicheGoogle';
 import { BoutonPhoto, Photos, remplis } from './Sortie';
 
 const OUVERTURE = { ouvert: 'Ouvert maintenant', ferme: "Fermé pour l'instant", definitif: 'Fermé définitivement' } as const;
@@ -30,11 +30,12 @@ export function Fiche({ id }: { id: string }) {
   return sortie
     ? <FicheTestee resto={resto} sortie={sortie} infos={i} />
     : (
-      // De Google, une fiche à tester ne montre que la note et les photos : le reste, vous le dites déjà.
+      // De Google, une fiche à tester montre la note, les horaires et les photos : le reste, vous le dites déjà.
       <Cadre resto={resto} infos={i} aTester sousTitre={null}>
         <ATester resto={resto} infos={i} />
+        {i.ouverture !== 'definitif' && <Ouverture infos={i} />}
         {resto.googlePlaceId && <VitrineGoogle placeId={resto.googlePlaceId} />}
-        <p className="micro text-(--ink-muted)">Note et photos fournies par Google</p>
+        <p className="micro text-(--ink-muted)">Infos et photos fournies par Google</p>
       </Cadre>
     );
 }

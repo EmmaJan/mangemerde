@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import type { InfosGoogle } from '../data';
 import { chargerGoogle, placesDisponible } from '../data/places';
+import { Bouton } from '../ds';
 
 /**
  * Photos par le composant officiel de Google (Places UI Kit).
@@ -28,6 +30,45 @@ export function VitrineGoogle({ placeId }: { placeId: string }) {
     <section className="flex flex-col gap-(--space-2)" hidden={!pret}>
       <h2 className="titre-4">Photos</h2>
       <div ref={boite} className="vitrine-google -mx-(--space-4)" />
+    </section>
+  );
+}
+
+/** Lundi = 0, comme les horaires Google. Jour pris à Paris. */
+function jourParis(): number {
+  const nom = new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'Europe/Paris' }).format(new Date());
+  return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(nom);
+}
+
+/**
+ * Horaires (aujourd'hui, la semaine sur demande) et bouton Réserver.
+ * Google ne donne pas de lien de réservation : on ouvre le site du resto, sinon on appelle, sinon sa fiche Maps.
+ */
+export function Ouverture({ infos }: { infos: InfosGoogle }) {
+  const [semaine, setSemaine] = useState(false);
+  const { horaires, site, telephone, lienMaps } = infos;
+  const reserver = site ? () => window.open(site, '_blank', 'noopener,noreferrer')
+    : telephone ? () => { location.href = `tel:${telephone.replace(/\s/g, '')}`; }
+    : lienMaps ? () => window.open(lienMaps, '_blank', 'noopener,noreferrer')
+    : null;
+  if (!horaires && !reserver) return null;
+  const jour = jourParis();
+
+  return (
+    <section className="flex flex-col gap-(--space-3)">
+      <h2 className="titre-4">Horaires</h2>
+      {horaires && (
+        <div className="flex flex-col gap-(--space-1)">
+          {semaine
+            ? horaires.map((h, n) => <p key={n} className={n === jour ? 'corps-fort' : 'corps'}>{h}</p>)
+            : horaires[jour] && <p className="corps-fort">{horaires[jour].replace(/^[^:]+ :/, "Aujourd'hui :")}</p>}
+          <button type="button" className="legende self-start text-(--ink-muted) underline" aria-expanded={semaine}
+            onClick={() => setSemaine(!semaine)}>
+            {semaine ? 'Masquer la semaine' : 'Toute la semaine'}
+          </button>
+        </div>
+      )}
+      {reserver && <Bouton variante="secondaire" pleineLargeur onClick={reserver}>Réserver</Bouton>}
     </section>
   );
 }

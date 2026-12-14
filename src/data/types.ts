@@ -90,6 +90,11 @@ export interface InfosGoogle {
   creditPhoto?: string;
   lat?: number;
   lng?: number;
+  /** Horaires de la semaine, du lundi au dimanche, déjà mis en forme. */
+  horaires?: string[];
+  site?: string;
+  telephone?: string;
+  lienMaps?: string;
 }
 
 /**

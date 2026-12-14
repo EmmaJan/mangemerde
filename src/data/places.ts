@@ -24,6 +24,10 @@ interface PlaceGoogle {
   photos?: PhotoGoogle[];
   location?: { lat(): number; lng(): number } | null;
   isOpen?(): Promise<boolean | undefined>;
+  regularOpeningHours?: { weekdayDescriptions?: string[] } | null;
+  websiteURI?: string | null;
+  nationalPhoneNumber?: string | null;
+  googleMapsURI?: string | null;
   fetchFields(o: { fields: string[] }): Promise<unknown>;
 }
 type PlacesLib = {
@@ -56,7 +60,9 @@ export function chargerGoogle<T>(bibliotheque: string): Promise<T> {
 const chargerPlaces = () => chargerGoogle<PlacesLib>('places');
 
 const CHAMPS_RECHERCHE = ['id', 'displayName', 'formattedAddress', 'rating', 'userRatingCount', 'types', 'addressComponents'];
-const CHAMPS_DETAILS = [...CHAMPS_RECHERCHE, 'priceLevel', 'businessStatus', 'photos', 'location', 'regularOpeningHours', 'utcOffsetMinutes'];
+// Site, téléphone et lien Maps sont du même palier tarifaire que les horaires et les photos : pas de surcoût.
+const CHAMPS_DETAILS = [...CHAMPS_RECHERCHE, 'priceLevel', 'businessStatus', 'photos', 'location', 'regularOpeningHours', 'utcOffsetMinutes',
+  'websiteURI', 'nationalPhoneNumber', 'googleMapsURI'];
 
 export function regimeGoogle(types: string[] = []): Regime | undefined {
   if (types.includes('vegan_restaurant')) return 'Vegan';
@@ -75,6 +81,13 @@ export function quartierParis(codePostal?: string): string | null {
 /** Niveau de prix Google → « € » à « €€€€ ». */
 export function prixGoogle(niveau?: string | null): string | undefined {
   return ({ INEXPENSIVE: '€', MODERATE: '€€', EXPENSIVE: '€€€', VERY_EXPENSIVE: '€€€€' } as Record<string, string>)[niveau ?? ''];
+}
+
+/** Une ligne d'horaires Google : « mardi: 12:00 – 14:30 » → « Mardi : 12:00–14:30 ». */
+export function ligneHoraire(l: string): string {
+  const [jour, ...reste] = l.split(':');
+  const heures = reste.join(':').trim().replace(/\s*[–-]\s*/g, '–').replace(/\u202f|\u2009/g, ' ');
+  return `${jour.charAt(0).toUpperCase()}${jour.slice(1)} : ${heures}`;
 }
 
 async function versLieu(p: PlaceGoogle, details: boolean): Promise<Lieu> {
@@ -101,7 +114,11 @@ async function versLieu(p: PlaceGoogle, details: boolean): Promise<Lieu> {
     photo: photo?.getURI({ maxWidth: 800 }),
     creditPhoto: photo?.authorAttributions?.[0]?.displayName,
     lat: p.location?.lat(),
-    lng: p.location?.lng()
+    lng: p.location?.lng(),
+    horaires: p.regularOpeningHours?.weekdayDescriptions?.map(ligneHoraire),
+    site: p.websiteURI || undefined,
+    telephone: p.nationalPhoneNumber || undefined,
+    lienMaps: p.googleMapsURI || undefined
   };
 }
 
