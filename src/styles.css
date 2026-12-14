@@ -267,3 +267,7 @@
 }
 .cartes-touchables .mm-pile .mm-carte-visuel { aspect-ratio: auto; height: calc(var(--pile) - 168px); min-height: 48px; }
 .cartes-touchables .mm-carte-lettre { font-size: clamp(40px, calc((var(--pile) - 168px) * 0.95), 160px); }
+
+/* Attribution Google (obligatoire) : « Google Maps » en petit, au lieu de la phrase du design system. */
+.mm-google { font-size: 0; text-align: center; }
+.mm-google::after { content: 'Google Maps'; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em; }

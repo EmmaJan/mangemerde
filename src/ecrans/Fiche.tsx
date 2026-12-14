@@ -93,7 +93,7 @@ function Cadre({ resto, infos, photo, sousTitre, children }: {
             {infos.noteGoogle && <div className="flex"><NoteGoogle note={infos.noteGoogle.note} avis={infos.noteGoogle.avis} /></div>}
             {infos.ouverture && <p className="corps">{OUVERTURE[infos.ouverture]}</p>}
             {infos.adresse && <p className="corps">{infos.adresse}</p>}
-            <p className="legende text-(--ink-muted)">Infos fournies par Google</p>
+            <p className="micro text-(--ink-muted)">Google Maps</p>
           </section>
         )}
       </main>
@@ -222,7 +222,7 @@ function FicheATester({ resto, infos }: { resto: Resto; infos: InfosGoogle }) {
           <ATester resto={resto} infos={infos} />
           {resto.googlePlaceId && <VitrineGoogle placeId={resto.googlePlaceId} />}
           {!ferme && <Ouverture infos={infos} />}
-          <p className="micro text-(--ink-muted)">Note, photos et horaires fournis par Google</p>
+          <p className="micro text-(--ink-muted)">Google Maps</p>
           <GererResto resto={resto} />
         </div>
       </main>
