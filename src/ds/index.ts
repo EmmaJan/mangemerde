@@ -33,6 +33,7 @@ function composant<K extends keyof Lib>(nom: K): Lib[K] {
 
 export const Bouton = composant('Bouton');
 export const NoteChiffre = composant('NoteChiffre');
+export const NoteMerdes = composant('NoteMerdes');
 export const Critere = composant('Critere');
 export const Tag = composant('Tag');
 export const Champ = composant('Champ');

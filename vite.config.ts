@@ -30,9 +30,16 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,otf,png,woff2}'],
-        navigateFallback: '/index.html'
+        navigateFallback: '/index.html',
+        // La page de présentation est publique et à part : le service worker de l'app ne la remplace pas.
+        navigateFallbackDenylist: [/^\/presentation/]
       }
     })
   ],
+  build: {
+    rollupOptions: {
+      input: { app: 'index.html', presentation: 'presentation.html' }
+    }
+  },
   test: { environment: 'node' }
 });
