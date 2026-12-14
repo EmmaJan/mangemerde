@@ -129,7 +129,7 @@ export function PratiqueGoogle({ details, adresse }: { details: DetailsGoogle; a
 }
 
 /**
- * Photos et avis par le composant officiel de Google (Places UI Kit).
+ * Photos par le composant officiel de Google (Places UI Kit).
  * Ton projet Google est européen : l'API ne renvoie plus photos ni avis, seul ce composant les affiche.
  */
 export function VitrineGoogle({ placeId }: { placeId: string }) {
@@ -144,7 +144,7 @@ export function VitrineGoogle({ placeId }: { placeId: string }) {
       boite.current.innerHTML =
         `<gmp-place-details style="width:100%">` +
         `<gmp-place-details-place-request place="${placeId}"></gmp-place-details-place-request>` +
-        `<gmp-place-content-config><gmp-place-media lightbox-preferred></gmp-place-media><gmp-place-reviews></gmp-place-reviews></gmp-place-content-config>` +
+        `<gmp-place-content-config><gmp-place-media lightbox-preferred></gmp-place-media></gmp-place-content-config>` +
         `</gmp-place-details>`;
       setPret(true);
     }).catch(() => undefined);
@@ -153,7 +153,7 @@ export function VitrineGoogle({ placeId }: { placeId: string }) {
 
   return (
     <section className="flex flex-col gap-(--space-2)" hidden={!pret}>
-      <h2 className="titre-4">Photos et avis</h2>
+      <h2 className="titre-4">Photos</h2>
       <div ref={boite} className="vitrine-google -mx-(--space-4)" />
     </section>
   );
