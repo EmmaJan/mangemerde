@@ -182,9 +182,9 @@ function Cartes({ liste }: { liste: Resto[] }) {
     if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8 || Date.now() - d.t > 500) return;
     const cible = e.target as HTMLElement;
     if (cible.closest('button, a')) return;
-    const carte = cible.closest('.mm-pile-carte');
-    const cartes = [...(carte?.parentElement?.querySelectorAll('.mm-pile-carte') ?? [])];
-    if (!carte || carte !== cartes[cartes.length - 1]) return;
+    // Seule la carte du dessus s'ouvre (le design system lui donne la classe mm-pile-haut).
+    const carte = cible.closest('.mm-pile-haut');
+    if (!carte) return;
     const nom = carte.querySelector('.mm-carte-nom')?.textContent?.trim();
     const r = liste.find((x) => x.nom === nom);
     if (r) aller(`resto/${r.id}`);

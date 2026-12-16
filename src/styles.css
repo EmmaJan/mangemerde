@@ -248,7 +248,17 @@
 .bascule-pleine .mm-bascule { display: flex; width: 100%; }
 .bascule-pleine .mm-bascule-btn { flex: 1 1 0; }
 /* Une carte de restaurant de votre liste se touche pour ouvrir sa fiche. */
-.cartes-touchables .mm-pile-carte:last-child { cursor: pointer; }
+.cartes-touchables .mm-pile-haut { cursor: pointer; }
+
+/* La pile se lit comme une pile : la carte du dessus porte une ombre légère et tout son contenu ;
+   celles du dessous, inclinées et plus sombres, ne montrent que leur bord.
+   `rotate` s'ajoute au transform posé par le design system sans le remplacer. */
+.cartes-touchables .mm-pile-carte .mm-carte { box-shadow: 0 1px 2px rgb(20 53 33 / .06), 0 6px 16px rgb(20 53 33 / .08); }
+.cartes-touchables .mm-pile-haut .mm-carte { box-shadow: 0 2px 4px rgb(20 53 33 / .08), 0 14px 32px rgb(20 53 33 / .14); }
+.cartes-touchables .mm-pile-carte:not(.mm-pile-haut) .mm-carte { background: var(--surface-container); }
+.cartes-touchables .mm-pile-carte:not(.mm-pile-haut) .mm-carte > * { opacity: 0; }
+.cartes-touchables .mm-pile-carte:nth-child(2):not(.mm-pile-haut) { rotate: -3deg; }
+.cartes-touchables .mm-pile-carte:nth-child(3):not(.mm-pile-haut) { rotate: 3.5deg; }
 
 /* « S'ouvre dans … · Changer d'app » : l'app se change dans Moi, pas sous chaque bouton. */
 .mm-yaller-app { display: none; }
