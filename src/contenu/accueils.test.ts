@@ -10,8 +10,8 @@ describe('accueil de chacune', () => {
   });
 
   it('phrases', () => {
-    const dd = { accessoire: 'beret', couleur: 'orange' } as const;
-    expect(phraseSalut('surprise', dd, 'Emma')).toBe("On t'a gardé l'orange et un béret. Tu changes ce que tu veux.");
+    const dd = { accessoire: 'viking', couleur: 'orange' } as const;
+    expect(phraseSalut('surprise', dd, 'Emma')).toBe("On t'a gardé l'orange et un casque viking. Tu changes ce que tu veux.");
     expect(phraseSalut('complice', { accessoire: 'toque', couleur: 'sauge' }, 'Emma')).toMatch(/^Emma t'a gardé le vert sauge et une toque/);
     expect(SECRET.texte('DD', 'Emma')).toContain('DD ne sait rien');
   });

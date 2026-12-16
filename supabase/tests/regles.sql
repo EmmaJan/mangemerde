@@ -64,7 +64,7 @@ select count(*) as intrus_notes from ratings;                       -- 0
 insert into restaurants (nom, regime) values ('X', 'Vegan');        -- ERREUR attendue
 reset role;
 -- invitations : un compte créé après coup reçoit son profil tout seul
-insert into public.invitations values ('nouvelle@x.fr', 'Nouvelle', 'noeud', 'foret');
+insert into public.invitations values ('nouvelle@x.fr', 'Nouvelle', 'sorcier', 'foret');
 insert into auth.users values ('00000000-0000-0000-0000-0000000000aa', 'Nouvelle@X.fr');
 select prenom, couleur from profiles where id = '00000000-0000-0000-0000-0000000000aa';  -- Nouvelle, foret
 
@@ -91,7 +91,7 @@ reset role;
 set role authenticated;
 set request.jwt.claim.sub = :M;
 update profiles set admin = true where id = auth.uid();                        -- ERREUR attendue (colonne interdite)
-update profiles set avatar = 'moustache' where id = auth.uid();                 -- 1 ligne
+update profiles set avatar = 'tricorne' where id = auth.uid();                 -- 1 ligne
 reset role;
 
 -- durcissement (0008)
@@ -162,5 +162,14 @@ set role authenticated;
 set request.jwt.claim.sub = :M;
 update profiles set avatar = 'casque' where id = auth.uid();                  -- 1 ligne
 update profiles set avatar = 'chapeau-pirate' where id = auth.uid();          -- ERREUR attendue (accessoire inconnu)
+reset role;
+reset request.jwt.claim.sub;
+-- 0012 avatars du logo et humeurs
+set role authenticated;
+set request.jwt.claim.sub = :M;
+update profiles set avatar = 'viking', humeur = 'blase' where id = auth.uid(); -- 1 ligne
+update profiles set avatar = 'beret' where id = auth.uid();                   -- ERREUR attendue (accessoire retiré)
+update profiles set humeur = 'ravie' where id = auth.uid();                   -- ERREUR attendue (humeur inconnue)
+update profiles set humeur = 'mort' where id <> auth.uid();                   -- 0 ligne (le profil des autres)
 reset role;
 reset request.jwt.claim.sub;

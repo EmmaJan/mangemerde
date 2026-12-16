@@ -8,7 +8,7 @@ import { ErreurCode, type Lieu, type Note, type Photo, type Profil, type Resto, 
 interface NoteStockee extends Note { restaurantId: string }
 interface PhotoStockee { id: string; sortieId: string; userId: string; cle: string }
 interface Base {
-  version: 6;
+  version: 7;
   profils: Profil[];
   restos: Resto[];
   sorties: Sortie[];
@@ -45,11 +45,11 @@ function base0(): Base {
     return { id: id(), googlePlaceId: l.placeId, nom: l.nom, ville: l.ville, quartier: l.quartier, regime: l.regime!, cuisine: null, pourquoi, ajoutePar, creeLe: t };
   };
   return {
-    version: 6,
+    version: 7,
     profils: [
-      { id: 'emma', prenom: 'Emma', avatar: { accessoire: 'lunettes', couleur: 'rose' }, appVelo: null, accueillie: false, admin: true, surnom: null, platTotem: null, sansMoi: [] },
+      { id: 'emma', prenom: 'Emma', avatar: { accessoire: 'couronne', couleur: 'rose' }, appVelo: null, accueillie: false, admin: true, surnom: null, platTotem: null, sansMoi: [] },
       { id: 'mel', prenom: 'Mélanie', avatar: { accessoire: 'toque', couleur: 'sauge' }, appVelo: null, accueillie: false, admin: false, surnom: null, platTotem: null, sansMoi: [] },
-      { id: 'dd', prenom: 'DD', avatar: { accessoire: 'beret', couleur: 'orange' }, appVelo: null, accueillie: false, admin: false, surnom: null, platTotem: null, sansMoi: [] }
+      { id: 'dd', prenom: 'DD', avatar: { accessoire: 'viking', couleur: 'orange' }, appVelo: null, accueillie: false, admin: false, surnom: null, platTotem: null, sansMoi: [] }
     ],
     restos: [
       r('demo-pois', 'mel'),
@@ -67,7 +67,7 @@ function base0(): Base {
 function lire(): Base {
   try {
     const b = JSON.parse(localStorage.getItem(CLE) ?? 'null') as Base | null;
-    if (b?.version === 6) return b;
+    if (b?.version === 7) return b;
   } catch { /* base abîmée : on repart de zéro */ }
   const b = base0();
   localStorage.setItem(CLE, JSON.stringify(b));

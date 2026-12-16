@@ -113,10 +113,10 @@ export function creerStoreSupabase(url: string, cle: string): Store {
     },
 
     async profils() {
-      const rows = plein(await sb.from('profiles').select('id, prenom, avatar, couleur, app_velo, accueillie, admin, surnom, plat_totem, sans_moi').order('cree_le'));
+      const rows = plein(await sb.from('profiles').select('id, prenom, avatar, couleur, app_velo, accueillie, admin, surnom, plat_totem, sans_moi, humeur').order('cree_le'));
       return rows.map((r): Profil => ({
         id: r.id, prenom: r.prenom,
-        avatar: { accessoire: r.avatar, couleur: r.couleur },
+        avatar: { accessoire: r.avatar, couleur: r.couleur, humeur: r.humeur ?? 'neutre' },
         appVelo: r.app_velo,
         accueillie: r.accueillie,
         surnom: r.surnom ?? null,
@@ -128,7 +128,7 @@ export function creerStoreSupabase(url: string, cle: string): Store {
     async modifierProfil(maj) {
       const id = await moi();
       const ligne: Record<string, unknown> = {};
-      if (maj.avatar) { ligne.avatar = maj.avatar.accessoire; ligne.couleur = maj.avatar.couleur; }
+      if (maj.avatar) { ligne.avatar = maj.avatar.accessoire; ligne.couleur = maj.avatar.couleur; ligne.humeur = maj.avatar.humeur ?? 'neutre'; }
       if (maj.appVelo !== undefined) ligne.app_velo = maj.appVelo;
       if (maj.accueillie !== undefined) ligne.accueillie = maj.accueillie;
       if (maj.surnom !== undefined) ligne.surnom = maj.surnom?.trim().slice(0, LIMITES_PROFIL.surnom) || null;

@@ -2,9 +2,9 @@
 -- le profil apparaît dès que le compte existe (voir migrations/0005_invitations.sql).
 -- Remplace les adresses, puis exécute dans l'éditeur SQL.
 insert into public.invitations (email, prenom, avatar, couleur) values
-  ('emma@x.fr', 'Emma', 'lunettes', 'rose'),
+  ('emma@x.fr', 'Emma', 'couronne', 'rose'),
   ('mel@x.fr', 'Mélanie', 'toque', 'sauge'),
-  ('dd@x.fr', 'DD', 'beret', 'orange')
+  ('dd@x.fr', 'DD', 'viking', 'orange')
 on conflict (email) do nothing;
 
 -- Comptes déjà créés avant cette étape.

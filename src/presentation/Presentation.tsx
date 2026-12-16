@@ -307,10 +307,10 @@ function Principes() {
       <div className="pr-avatars" {...apparait(4)}>
         <div>
           <p className="titre-3">Chacun sa merde.</p>
-          <p className="corps pr-muet">Douze accessoires, cinq couleurs, jamais deux fois la même dans une bande.</p>
+          <p className="corps pr-muet">Neuf accessoires, neuf humeurs, cinq couleurs, jamais deux fois la même dans une bande.</p>
         </div>
         <div className="pr-avatars-liste">
-          {(['casque', 'fleur', 'radis', 'solaires', 'beret', 'moustache'] as const).map((a, i) => (
+          {(['casque', 'couronne', 'sorcier', 'tricorne', 'viking', 'magicien'] as const).map((a, i) => (
             <span key={a} className="pr-avatar" style={{ '--i': i } as CSSProperties}>
               <Avatar avatar={{ accessoire: a, couleur: (['sable', 'sauge', 'orange', 'rose', 'foret', 'sable'] as const)[i] }} taille={64} />
             </span>

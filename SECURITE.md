@@ -81,3 +81,7 @@ npm audit
 npm test
 PSQL="psql -h localhost -U postgres" sh supabase/tests/lancer.sh   # règles d'accès sur un Postgres local
 ```
+
+## 0012 avatars du logo
+- `profiles.avatar` et `invitations.avatar` : neuf accessoires (classique, toque, casquette, casque, couronne, magicien, sorcier, tricorne, viking) ; les anciens repassent en classique.
+- `profiles.humeur` : neuf valeurs contrôlées par `profiles_humeur_check`, mise à jour par colonne, sur son seul profil (RLS existante).
