@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import type { Resto } from '../data';
 import { chargerGoogle, placesDisponible } from '../data/places';
-import { EtatVide, Filtres, Icone, liensVelo, Mascotte, NoteChiffre, RepereCarte } from '../ds';
+import { asset, EtatVide, Filtres, Icone, liensVelo, Mascotte, NoteChiffre, RepereCarte } from '../ds';
+import { Logo } from './Logo';
 import { aller, useApp } from '../lib/app';
 import { infosDe, useInfos } from '../lib/useInfos';
 import { useNotesGroupe } from '../lib/useNotesGroupe';
@@ -38,6 +39,7 @@ export function Carte() {
   if (!placesDisponible()) {
     return (
       <main className="ecran avec-onglets">
+        <Logo />
         <h1 className="titre-1">Carte</h1>
         <EtatVide titre="Pas de carte en démo" texte="Elle s'affiche dès que la clé Google Maps est branchée." />
       </main>
@@ -122,7 +124,11 @@ function CarteGoogleMaps() {
   return (
     <main className="fixed inset-0 mx-auto max-w-[480px]">
       <div ref={div} className="absolute inset-0 bg-(--surface-container)" aria-label="Carte des restos" />
-      <div className="absolute inset-x-0 top-0 px-(--space-4) pt-[calc(var(--space-4)+env(safe-area-inset-top))]">
+      <div className="absolute inset-x-0 top-0 flex flex-col items-start gap-(--space-2) px-(--space-4) pt-[calc(var(--space-4)+env(safe-area-inset-top))]">
+        {/* Sur la carte plein écran, le logo est posé sur une pastille pour rester lisible. */}
+        <span className="rounded-(--radius-pill) bg-(--surface-raised) px-(--space-3) py-(--space-2) shadow-(--shadow-2)">
+          <img src={asset('compact-rouge')} alt="MangeMerde" className="h-5 w-auto" />
+        </span>
         <Filtres options={[TESTES, A_TESTER, OUVERT]} actifs={actifs} onChange={setActifs} />
       </div>
       {erreur && (

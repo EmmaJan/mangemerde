@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { pastilleDate, peutCorrigerSortie } from '../domain/regles';
 import { BarreOnglets, Bouton, CarteSortie, Message } from '../ds';
 import { Glisser } from './Glisser';
+import { Logo } from './Logo';
 import { ATester } from './ATester';
 import { Carte } from './Carte';
 import { Moi } from './Moi';
@@ -16,6 +17,7 @@ export function Onglets({ onglet }: { onglet: Onglet }) {
     <>
       {onglet === 'carte' ? <Carte /> : (
         <main className="ecran avec-onglets">
+          <Logo />
           {onglet === 'a-tester' && <ATester />}
           {onglet === 'restos' && <Restos />}
           {onglet === 'moi' && <Moi />}
