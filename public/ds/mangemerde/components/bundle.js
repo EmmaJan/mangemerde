@@ -195,20 +195,18 @@ function Avatar(p){var a=p.avatar||{}, acc=ACCES[a.accessoire]!=null?a.accessoir
   var svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='15 0 320 320' width='"+t+"' height='"+t+"'><defs><clipPath id='"+id+"'><circle cx='175' cy='160' r='160'/></clipPath></defs><circle cx='175' cy='160' r='160' fill='var("+c[0]+")'/><g clip-path='url(#"+id+")'>"+CORPS+HUMEURS[hu]+ACCES[acc]+"</g></svg>";
   var desc=ACC_NOMS[acc].toLowerCase()+(hu!=='neutre'?', '+HUM_NOMS[hu].toLowerCase():'');
   return h('span',{className:cx('mm-avatar',p.className),style:{width:t,height:t},role:'img','aria-label':p.nom?(p.nom+', avatar '+desc):'Avatar '+desc,dangerouslySetInnerHTML:{__html:svg}});}
-function ChoixAvatar(p){var v=p.valeur||{accessoire:'classique',couleur:'orange',humeur:'neutre'}, prises=p.prises||{};
+function ChoixAvatar(p){var v=p.valeur||{accessoire:'classique',couleur:'orange',humeur:'neutre'}, prises=p.prises||{}, st=R.useState('accessoire'), onglet=st[0], setOnglet=st[1];
   function set(k,x){var n=Object.assign({},v);n[k]=x;p.onChange&&p.onChange(n);}
+  function rangee(liste,noms,cle,vers){return h('div',{className:'mm-choixav-rangee',role:'group','aria-label':cle==='accessoire'?'Accessoire':'Humeur'},Object.keys(liste).map(function(k){var on=(v[cle]||'neutre')===k;
+    return h('button',{key:k,type:'button',className:cx('mm-choixav-opt',on&&'mm-choixav-on'),'aria-pressed':on,onClick:function(){set(cle,k);}},h(Avatar,{avatar:vers(k),taille:52}),h('span',{className:'micro'},noms[k]));}));}
   return h('div',{className:'mm-choixav'},
-    p.apercu===false?null:h('div',{className:'mm-choixav-apercu'},h(Avatar,{avatar:v,taille:128,nom:p.nom}),p.nom?h('p',{className:'titre-3'},p.nom):null),
-    h('fieldset',{className:'mm-choixav-groupe'},h('legend',{className:'corps-fort'},'Ta merde'),
-      h('div',{className:'mm-choixav-grille'},Object.keys(ACCES).map(function(k){var on=v.accessoire===k;
-        return h('button',{key:k,type:'button',className:cx('mm-choixav-opt',on&&'mm-choixav-on'),'aria-pressed':on,onClick:function(){set('accessoire',k);}},h(Avatar,{avatar:{accessoire:k,couleur:v.couleur,humeur:v.humeur},taille:56}),h('span',{className:'legende'},ACC_NOMS[k]));}))),
-    h('fieldset',{className:'mm-choixav-groupe'},h('legend',{className:'corps-fort'},'Ta tête'),
-      h('div',{className:'mm-choixav-grille'},Object.keys(HUMEURS).map(function(k){var on=(v.humeur||'neutre')===k;
-        return h('button',{key:k,type:'button',className:cx('mm-choixav-opt',on&&'mm-choixav-on'),'aria-pressed':on,onClick:function(){set('humeur',k);}},h(Avatar,{avatar:{accessoire:v.accessoire,couleur:v.couleur,humeur:k},taille:56}),h('span',{className:'legende'},HUM_NOMS[k]));}))),
-    h('fieldset',{className:'mm-choixav-groupe'},h('legend',{className:'corps-fort'},'Ta couleur'),
-      h('div',{className:'mm-choixav-couleurs'},Object.keys(COULEURS).map(function(k){var on=v.couleur===k, prise=prises[k];
+    p.apercu===false?null:h('div',{className:'mm-choixav-apercu'},h(Avatar,{avatar:v,taille:112,nom:p.nom}),p.nom?h('p',{className:'titre-3'},p.nom):null),
+    h('div',{className:'mm-choixav-onglets'},h(BasculeVue,{label:'Personnaliser',valeur:onglet,onChange:setOnglet,options:[['accessoire','Accessoire'],['humeur','Humeur'],['couleur','Couleur']]})),
+    onglet==='accessoire'?rangee(ACCES,ACC_NOMS,'accessoire',function(k){return {accessoire:k,couleur:v.couleur,humeur:v.humeur};}):
+    onglet==='humeur'?rangee(HUMEURS,HUM_NOMS,'humeur',function(k){return {accessoire:v.accessoire,couleur:v.couleur,humeur:k};}):
+    h('div',{className:'mm-choixav-couleurs',role:'group','aria-label':'Couleur'},Object.keys(COULEURS).map(function(k){var on=v.couleur===k, prise=prises[k];
         return h('button',{key:k,type:'button',disabled:!!prise,className:cx('mm-choixav-coul',on&&'mm-choixav-on'),'aria-pressed':on,'aria-label':COULEURS[k][1]+(prise?', prise par '+prise:''),onClick:function(){set('couleur',k);}},
-          h('span',{className:'mm-choixav-pastille',style:{background:'var('+COULEURS[k][0]+')'}},prise?h('span',{className:'mm-choixav-prise'},prise.charAt(0)):(on?h(Icone,{nom:'check',taille:18}):null)),h('span',{className:'legende'},COULEURS[k][1]));}))));}
+          h('span',{className:'mm-choixav-pastille',style:{background:'var('+COULEURS[k][0]+')'}},prise?h('span',{className:'mm-choixav-prise'},prise.charAt(0)):(on?h(Icone,{nom:'check',taille:18}):null)),h('span',{className:'micro'},COULEURS[k][1]));})));}
 function melange(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=b[i];b[i]=b[j];b[j]=t;}return b;}
 function OnVaOu(p){var vg=function(r){return (r.regime==='Végé'||r.regime==='Vegan')&&r.ouverture!=='definitif';};
   var liste=(p.restos||[]).filter(vg), sugg=(p.suggestions||[]).filter(vg).map(function(r){return Object.assign({},r,{source:'google'});});
