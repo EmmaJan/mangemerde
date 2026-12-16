@@ -196,8 +196,12 @@ function Avatar(p){var a=p.avatar||{}, acc=ACCES[a.accessoire]!=null?a.accessoir
   var desc=ACC_NOMS[acc].toLowerCase()+(hu!=='neutre'?', '+HUM_NOMS[hu].toLowerCase():'');
   return h('span',{className:cx('mm-avatar',p.className),style:{width:t,height:t},role:'img','aria-label':p.nom?(p.nom+', avatar '+desc):'Avatar '+desc,dangerouslySetInnerHTML:{__html:svg}});}
 function ChoixAvatar(p){var v=p.valeur||{accessoire:'classique',couleur:'orange',humeur:'neutre'}, prises=p.prises||{}, st=R.useState('accessoire'), onglet=st[0], setOnglet=st[1];
+  var refRangee=R.useRef(null);
+  // L'option choisie est centrée dans la rangée, sans faire bouger la page.
+  R.useEffect(function(){var r=refRangee.current; if(!r) return; var on=r.querySelector('.mm-choixav-on'); if(!on) return;
+    r.scrollLeft=Math.max(0,on.offsetLeft-(r.clientWidth-on.offsetWidth)/2);},[onglet]);
   function set(k,x){var n=Object.assign({},v);n[k]=x;p.onChange&&p.onChange(n);}
-  function rangee(liste,noms,cle,vers){return h('div',{className:'mm-choixav-rangee',role:'group','aria-label':cle==='accessoire'?'Accessoire':'Humeur'},Object.keys(liste).map(function(k){var on=(v[cle]||'neutre')===k;
+  function rangee(liste,noms,cle,vers){return h('div',{ref:refRangee,className:'mm-choixav-rangee',role:'group','aria-label':cle==='accessoire'?'Accessoire':'Humeur'},Object.keys(liste).map(function(k){var on=(v[cle]||'neutre')===k;
     return h('button',{key:k,type:'button',className:cx('mm-choixav-opt',on&&'mm-choixav-on'),'aria-pressed':on,onClick:function(){set(cle,k);}},h(Avatar,{avatar:vers(k),taille:52}),h('span',{className:'micro'},noms[k]));}));}
   return h('div',{className:'mm-choixav'},
     p.apercu===false?null:h('div',{className:'mm-choixav-apercu'},h(Avatar,{avatar:v,taille:112,nom:p.nom}),p.nom?h('p',{className:'titre-3'},p.nom):null),

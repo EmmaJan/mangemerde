@@ -28,7 +28,7 @@ const avatarEnMots = (a: AvatarValeur) => `${COULEURS[a.couleur]} et ${ACCESSOIR
 /** Phrase sous « Salut … », au-dessus du choix de l'avatar. */
 export function phraseSalut(role: Role, a: AvatarValeur, createrice: string): string {
   switch (role) {
-    case 'creatrice': return 'Ta merde et ta couleur, à côté de chacune de tes notes. Les deux autres verront les mêmes.';
+    case 'creatrice': return 'Ton avatar, à côté de chacune de tes notes. Les deux autres le verront.';
     case 'complice': return `${createrice} t'a gardé ${avatarEnMots(a)}. Tu changes ce que tu veux.`;
     case 'surprise': return `On t'a gardé ${avatarEnMots(a)}. Tu changes ce que tu veux.`;
   }

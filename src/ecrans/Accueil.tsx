@@ -74,6 +74,8 @@ function Salut({ avatar, phrase, onAvatar, onContinuer }: {
       <div className="flex flex-col gap-(--space-4) px-(--space-4)">
         <p className="corps-l">{phrase}</p>
         <ChoixAvatar nom={moi.prenom} valeur={avatar} prises={prises} apercu={false} onChange={onAvatar} />
+      </div>
+      <div className="sticky bottom-0 mt-auto bg-(--surface) px-(--space-4) pt-(--space-3)">
         <Bouton pleineLargeur onClick={onContinuer}>Continuer</Bouton>
       </div>
     </main>
