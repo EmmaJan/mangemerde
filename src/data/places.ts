@@ -7,6 +7,32 @@ const CLE = (import.meta.env.VITE_GOOGLE_MAPS_KEY || import.meta.env.GOOGLE_MAPS
 
 export const placesDisponible = () => Boolean(CLE);
 
+interface MomentGoogle { day: number; hour: number; minute: number }
+/** Une plage d'ouverture Google ; jour 0 = dimanche. Sans `close` : ouvert 24 h/24. */
+export interface PeriodeGoogle { open: MomentGoogle; close?: MomentGoogle | null }
+
+const SEMAINE = 7 * 24 * 60;
+const enMinutes = (m: MomentGoogle) => m.day * 24 * 60 + m.hour * 60 + m.minute;
+
+/**
+ * Ouvert à l'instant `maintenant`, d'après les horaires Google et le décalage horaire du lieu.
+ * On le calcule nous-mêmes : Place.isOpen() n'existe que dans la version bêta de Google Maps.
+ * undefined quand les horaires sont inconnus.
+ */
+export function estOuvert(periodes: PeriodeGoogle[] | undefined, decalageMinutes: number | null | undefined, maintenant = new Date()): boolean | undefined {
+  if (!periodes || periodes.length === 0 || decalageMinutes == null) return undefined;
+  if (periodes.length === 1 && !periodes[0].close) return true;
+  const local = new Date(maintenant.getTime() + decalageMinutes * 60_000);
+  const t = local.getUTCDay() * 24 * 60 + local.getUTCHours() * 60 + local.getUTCMinutes();
+  return periodes.some((p) => {
+    if (!p.close) return false;
+    const debut = enMinutes(p.open);
+    let fin = enMinutes(p.close);
+    if (fin <= debut) fin += SEMAINE; // fermeture après minuit le samedi soir
+    return (t >= debut && t < fin) || (t + SEMAINE >= debut && t + SEMAINE < fin);
+  });
+}
+
 interface PhotoGoogle {
   getURI(o: { maxWidth: number }): string;
   authorAttributions?: { displayName?: string }[];
@@ -23,8 +49,8 @@ interface PlaceGoogle {
   businessStatus?: string | null;
   photos?: PhotoGoogle[];
   location?: { lat(): number; lng(): number } | null;
-  isOpen?(): Promise<boolean | undefined>;
-  regularOpeningHours?: { weekdayDescriptions?: string[] } | null;
+  regularOpeningHours?: { periods?: PeriodeGoogle[]; weekdayDescriptions?: string[] } | null;
+  utcOffsetMinutes?: number | null;
   websiteURI?: string | null;
   nationalPhoneNumber?: string | null;
   googleMapsURI?: string | null;
@@ -104,8 +130,7 @@ async function versLieu(p: PlaceGoogle, details: boolean): Promise<Lieu> {
   };
   if (!details) return lieu;
   const photo = p.photos?.[0];
-  let ouvert: boolean | undefined;
-  try { ouvert = await p.isOpen?.(); } catch { /* horaires inconnus */ }
+  const ouvert = estOuvert(p.regularOpeningHours?.periods, p.utcOffsetMinutes);
   return {
     ...lieu,
     adresse: lieu.adresse,
