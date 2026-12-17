@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CRITERES, FACULTATIFS, criteresRemplis, noteIndividuelle, peutValider, phraseManquants, type Criteres } from '../domain/regles';
-import { Bouton, Champ, Critere, Icone, Message, NoteChiffre } from '../ds';
+import { Bouton, Champ, Critere, Icone, Message, NoteChiffre, Mascotte } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { useSortie } from '../lib/useSortie';
 
@@ -97,10 +97,12 @@ export function Noter({ id }: { id: string }) {
           <button type="button" aria-label="Retour" className="bouton-rond" onClick={() => aller(`sortie/${id}`)}>
             <Icone nom="arrow-left" taille={22} />
           </button>
-          <div className="flex min-w-0 flex-col">
+          <div className="flex min-w-0 flex-1 flex-col">
             <h1 className="titre-2">Ta note</h1>
             <p className="legende une-ligne text-(--ink-muted)">Cachée jusqu'à la révélation</p>
           </div>
+          {/* La crotte réagit à la note en cours : réfléchit tant que rien n'est noté. */}
+          <Mascotte note={faits > 0 ? noteIndividuelle(b.criteres) : null} taille={64} />
         </div>
 
         <div className="flex flex-col gap-(--space-3)">

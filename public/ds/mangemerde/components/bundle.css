@@ -435,4 +435,8 @@ textarea.mm-input { min-height: 120px; resize: vertical; }
   .mm-crotte-pleine img, .mm-crotte-moitie img { transform: none; }
   .mm-copine-bob, .mm-copine-pop, .mm-tampon-anime { animation: none; } }
 
-.mm-crit-niveau { margin: 0; color: var(--ink-soft, var(--ink)); min-height: 16px; }
+.mm-crit-niveau { margin: 0; color: var(--ink-muted); min-height: 16px; }
+
+.mm-mascotte { transform-origin: 50% 90%; animation: mm-mascotte-pop 420ms var(--courbe-rebond, cubic-bezier(.34,1.56,.64,1)) both; }
+@keyframes mm-mascotte-pop { 0% { transform: scale(.85, 1.12); } 55% { transform: scale(1.08, .92); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .mm-mascotte { animation: none; } }

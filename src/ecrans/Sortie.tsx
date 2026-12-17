@@ -267,7 +267,7 @@ function EnCours({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<
         <main className="ecran avec-onglets">
           <p className="legende text-(--ink-muted)">{d.resto.nom}</p>
           <div className="flex items-center gap-(--space-3)">
-            <Mascotte note={null} taille={88} alt="" />
+            <Mascotte humeur="blase" taille={88} />
             <div className="flex flex-col gap-(--space-1)">
               <h1 className={manquantes.length > 1 ? 'titre-3' : 'titre-2'}>Plus que {listePrenoms(manquantes.map((p) => p.prenom))}</h1>
               <p className="corps text-(--ink-muted)">{nbValidees > 1 ? 'Vos notes restent cachées.' : "C'est dans la boîte, plus moyen de la recracher."}</p>

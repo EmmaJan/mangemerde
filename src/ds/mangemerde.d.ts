@@ -32,7 +32,7 @@ export declare function YAller(props: YAllerProps): React.ReactElement;
 export declare function liensVelo(p: YAllerProps): { google: string; apple: string };
 export declare function distinctionPour(note: number | null): 'couronne' | 'coup-de-coeur' | 'a-fuir' | null;
 export declare function humeurPour(note: number | null): string;
-export interface MascotteProps { note?: number | null; taille?: number; alt?: string }
+export interface MascotteProps { note?: number | null; /** Force une humeur ; sinon elle suit la note (aucune note : réflexion, 10 : couronne). */ humeur?: AvatarValeur['humeur']; accessoire?: AvatarValeur['accessoire']; taille?: number; alt?: string; className?: string }
 export declare function Mascotte(props: MascotteProps): React.ReactElement;
 export interface NotePersonne { nom: string; ton?: 'ambre' | 'rouge' | 'vert'; avatar?: AvatarValeur; /** null : pas encore noté (révélation forcée). */ criteres: null | { plats: number; originalite: number; ambiance: number; service: number; localisation?: number; prix: number } }
 export interface RevelationProps { nom?: string; notes: NotePersonne[] }

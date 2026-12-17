@@ -41,7 +41,12 @@ function Tag(p){var t=p.ton||'neutre';return h('span',{className:cx('mm-tag','mm
 var DIST={'coup-de-coeur':['sceau-coup-de-coeur','Coup de cœur','Plus de 8/10','accent'],'a-fuir':['tampon-a-fuir','À fuir','Moins de 4/10','brand'],'teste':['tampon-teste','Testé','Noté par les 3','neutre'],'couronne':['merde-couronne','Note parfaite','10/10','accent'],'velo-oui':['critere-velo','Vélo','Garage facile',3],'velo-moyen':['critere-velo','Vélo','Poteau à trouver',2],'velo-non':['critere-velo','Vélo','Galère pour se garer',1]};
 function distinctionPour(note){if(note==null)return null;if(note>=10)return 'couronne';if(note>8)return 'coup-de-coeur';if(note<4)return 'a-fuir';return null;}
 function humeurPour(note){if(note==null)return 'merde-en-attente';if(note<4)return 'humeur-1-bof-bof';if(note<6)return 'humeur-2-moyen';if(note<=8)return 'humeur-3-content';return 'humeur-4-extase';}
-function Mascotte(p){var src=p.note>=10?'merde-couronne':humeurPour(p.note);return h('img',{className:cx('mm-mascotte',p.className),src:ASSETS[src],alt:p.alt||'',width:p.taille||96,height:p.taille||96});}
+// La mascotte reprend les dessins du logo : même corps, yeux selon l'humeur (choisie, ou déduite de la note).
+function humeurDeNote(note){if(note==null)return 'reflexion';if(note<2)return 'mort';if(note<4)return 'triste';if(note<6)return 'blase';if(note<8)return 'neutre';return 'choque';}
+function Mascotte(p){var hu=HUMEURS[p.humeur]!=null?p.humeur:humeurDeNote(p.note), acc=p.note>=10&&!p.humeur?'couronne':(ACCES[p.accessoire]!=null?p.accessoire:'classique'), t=p.taille||96;
+  var svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='15 0 320 320' width='"+t+"' height='"+t+"' style='overflow:visible'>"+CORPS+HUMEURS[hu]+ACCES[acc]+"</svg>";
+  return h('span',{key:hu+acc,className:cx('mm-mascotte',p.className),role:p.alt?'img':undefined,'aria-label':p.alt||undefined,'aria-hidden':p.alt?undefined:true,
+    style:{display:'inline-block',width:t,height:t},dangerouslySetInnerHTML:{__html:svg}});}
 function Distinction(p){var d=DIST[p.type]||DIST.teste, v=p.variante||'pastille', velo=typeof d[3]==='number';
   if(v==='tampon') return h('span',{className:cx('mm-tampon',p.anime&&'mm-tampon-anime'),role:'img','aria-label':(p.libelle||d[1])},h('img',{src:ASSETS[d[0]],alt:'',width:p.taille||84,height:p.taille||84}));
   return h('span',{className:cx('mm-distinction','mm-dist-'+(velo?'velo':d[3]),p.anime&&'mm-tampon-anime')},
