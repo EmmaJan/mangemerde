@@ -86,9 +86,9 @@ function Liste({ liste }: { liste: Resto[] }) {
       {ferme && (
         <div className="flex flex-col gap-(--space-2)">
           <Message ton="info" titre={`${ferme.nom} a fermé`}>Google le dit fermé définitivement. Le retirer de « À tester » ?</Message>
-          <div className="flex gap-(--space-2)">
-            <Bouton variante="secondaire" onClick={() => void retirer(ferme.id)}>Retirer</Bouton>
-            <Bouton variante="discret" onClick={() => garder(ferme.id)}>Garder</Bouton>
+          <div className="grid grid-cols-2 gap-(--space-2)">
+            <Bouton variante="secondaire" pleineLargeur onClick={() => void retirer(ferme.id)}>Retirer</Bouton>
+            <Bouton variante="discret" pleineLargeur onClick={() => garder(ferme.id)}>Garder</Bouton>
           </div>
         </div>
       )}

@@ -281,3 +281,7 @@
 /* Attribution Google (obligatoire) : « Google Maps » en petit, au lieu de la phrase du design system. */
 .mm-google { font-size: 0; text-align: center; }
 .mm-google::after { content: 'Google Maps'; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em; }
+
+/* Le contenu des écrans remplit la largeur : les filtres se partagent la ligne (ils défilent encore s'ils sont trop nombreux). */
+.ecran .mm-filtres { max-width: none; }
+.ecran .mm-filtres > .mm-filtre { flex: 1 0 auto; justify-content: center; }
