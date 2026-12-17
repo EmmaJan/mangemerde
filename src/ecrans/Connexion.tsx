@@ -4,6 +4,7 @@ import { asset, Avatar, Bouton, Champ, InstallerApp, Message } from '../ds';
 import { biometrieIci, textesBiometrie } from '../lib/biometrie';
 import { codeDansAdresse, formaterCode } from '../lib/code';
 import { CrotteCoucou, FondQuiPetille } from './CrotteCoucou';
+import { CadreDamier } from './Damier';
 
 const CLE_PASSKEY = 'mangemerde-passkey';
 const CLE_SAFARI = 'mangemerde-continuer-safari';
@@ -119,22 +120,21 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
 
   if (etape === 'faceid') {
     return (
-      <Cadre>
+      <CadreDamier>
         <div className="flex flex-col gap-(--space-1)">
-          <h1 className="titre-2">Plus de code</h1>
+          <h2 className="titre-2">Plus de code</h2>
           <p className="corps">{bio.phrase}</p>
         </div>
         <div className="flex flex-col gap-(--space-2)">
           <Bouton pleineLargeur disabled={occupee} onClick={() => void activerFaceId()}>{bio.bouton}</Bouton>
           <Bouton variante="discret" pleineLargeur onClick={() => { ecrire(CLE_PASSKEY, '0'); onConnectee(connectee!); }}>Plus tard</Bouton>
         </div>
-      </Cadre>
+      </CadreDamier>
     );
   }
 
   return (
-    <Cadre>
-      <h1 className="sr-only">Connexion</h1>
+    <CadreDamier>
       {passkeyIci && (
         <>
           <Bouton pleineLargeur onClick={() => void avecFaceId()}>{bio.bouton === 'Activer' ? 'Se connecter sans code' : bio.bouton}</Bouton>
@@ -152,7 +152,7 @@ function ParCode({ onConnectee }: { onConnectee: (id: string) => void }) {
           className={!passkeyIci && complet && !occupee ? 'entree-pret' : undefined}
           disabled={occupee || !complet}>{occupee ? 'Un instant…' : 'Entrer'}</Bouton>
       </form>
-    </Cadre>
+    </CadreDamier>
   );
 }
 
@@ -165,8 +165,8 @@ function ChoixDemo({ onConnectee }: { onConnectee: (id: string) => void }) {
   }
 
   return (
-    <Cadre>
-      <h1 className="titre-2">Tu es qui ?</h1>
+    <CadreDamier>
+      <h2 className="titre-2">Tu es qui ?</h2>
       <div className="flex flex-col gap-(--space-2)">
         {profils.map((p) => (
           <button key={p.id} type="button" onClick={() => void choisir(p.id)}
@@ -179,6 +179,6 @@ function ChoixDemo({ onConnectee }: { onConnectee: (id: string) => void }) {
       <Message ton="info" titre="Mode démo">
         Les données restent dans ce navigateur. Ouvre un onglet par amie pour jouer une sortie à trois.
       </Message>
-    </Cadre>
+    </CadreDamier>
   );
 }
