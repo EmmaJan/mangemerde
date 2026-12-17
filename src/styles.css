@@ -298,9 +298,9 @@
   --case: calc(100vw / 13);           /* 13 cases dans la largeur, comme la maquette */
   --creme-damier: #ffebc8; --vert-damier: #00311f;
   --crotte: calc(var(--case) * 2.7);
-  --saut: 76px;
-  min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
-  background: var(--brand-fond, #d34b32); color: var(--creme-damier); overflow-x: hidden;
+  --saut: 64px;
+  min-height: 100dvh; display: flex; flex-direction: column;
+  background: #d34b32; color: var(--creme-damier); overflow-x: hidden;
 }
 .damier {
   width: 100%;
@@ -308,22 +308,30 @@
     0 0 / calc(2 * var(--case)) calc(2 * var(--case));
 }
 .damier-haut { height: calc(2 * var(--case) + env(safe-area-inset-top)); background-position: 0 100%; flex: none; }
-.damier-enseigne { width: min(86vw, 34vh * 1.8, 380px); aspect-ratio: 780 / 430; margin-top: calc(-0.4 * var(--case)); }
-.damier-titre { margin: var(--space-3) 0 0; padding: 0 var(--space-4); text-align: center; text-transform: uppercase;
+
+/* Bloc central : centré dans l'espace libre entre le bandeau et le sol, avec des écarts fixes. */
+.damier-centre { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 var(--space-4) var(--space-3); }
+/* L'enseigne pend à son clou (sommet de la ficelle) et se balance doucement. */
+.damier-enseigne { width: min(84vw, 360px); aspect-ratio: 820 / 500; margin-top: calc(-0.55 * var(--case));
+  transform-origin: 49.9% 2.9%; animation: enseigne-balance 3.2s ease-in-out infinite alternate; }
+@keyframes enseigne-balance { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+.damier-titre { margin: var(--space-4) 0 0; text-align: center; text-transform: uppercase;
   font: 900 clamp(26px, 7.6vw, 38px)/1.05 var(--font-chiffre); letter-spacing: -0.01em; color: var(--creme-damier); }
-.damier-sous { margin: var(--space-3) 0 0; padding: 0 var(--space-6); text-align: center; font: 400 16px/22px var(--font-texte); color: var(--creme-damier); }
-.damier-carte { align-self: stretch; margin: var(--space-5) var(--space-4) 0; display: flex; flex-direction: column; gap: var(--space-4);
+.damier-sous { margin: var(--space-2) 0 0; max-width: 300px; text-align: center; font: 400 16px/22px var(--font-texte); color: var(--creme-damier); }
+.damier-carte { align-self: stretch; margin-top: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4);
   padding: var(--space-4); border-radius: var(--radius-lg); background: var(--creme-damier); color: var(--ink);
   border: 3px solid var(--vert-damier); box-shadow: inset 0 0 0 3px var(--creme-damier), inset 0 0 0 4.5px var(--vert-damier); }
 .damier-carte .mm-champ, .damier-carte .mm-msg { max-width: none; }
-.damier-sol { align-self: stretch; flex: 1; display: flex; flex-direction: column; margin-top: var(--space-2); }
-.damier-sol > .damier { flex: 1; min-height: calc(3 * var(--case) + env(safe-area-inset-bottom)); }
+
+/* Sol : hauteur fixe (3 cases), la scène est posée dessus. */
+.damier-sol { flex: none; display: flex; flex-direction: column; }
+.damier-sol > .damier { height: calc(3 * var(--case) + env(safe-area-inset-bottom)); }
 /* La scène est une fenêtre posée sur le sol : la crotte en sort par le bas et en déborde à droite. */
-.damier-scene { position: relative; height: calc(var(--crotte) * 0.71 + var(--saut) + 4px); overflow: hidden; flex: none; }
-.damier-crotte { position: absolute; bottom: 0; left: 6%; width: var(--crotte); aspect-ratio: 228 / 160;
+.damier-scene { position: relative; height: calc(var(--crotte) * 0.68 + var(--saut) + 4px); overflow: hidden; flex: none; }
+.damier-crotte { position: absolute; bottom: 0; left: 6%; width: var(--crotte); aspect-ratio: 228 / 155.4;
   animation: crotte-x 5.6s linear infinite, crotte-y 5.6s infinite; }
 .damier-corps { width: 100%; height: 100%; transform-origin: 50% 100%; animation: crotte-rebond 5.6s infinite; }
-
 /* Trajet : sortie du sol, pause, puis trois sauts qui l'emmènent hors de l'écran. */
 @keyframes crotte-x {
   0%, 24% { left: 6%; }
@@ -353,15 +361,14 @@
   69% { transform: scale(1.22, .76); } 71%, 100% { transform: scale(1, 1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .damier-crotte, .damier-corps { animation: none; }
+  .damier-crotte, .damier-corps, .damier-enseigne { animation: none; }
 }
 /* Petits iPhone (SE, 8) : tout tient sans défiler, le sol reste visible. */
 @media (max-height: 700px) {
-  .damier-ecran { --saut: 52px; --crotte: calc(var(--case) * 2.3); }
-  .damier-enseigne { width: min(64vw, 300px); }
-  .damier-titre { margin-top: var(--space-2); font-size: clamp(24px, 6.8vw, 32px); }
-  .damier-sous { margin-top: var(--space-2); font-size: 14px; line-height: 19px; }
+  .damier-ecran { --saut: 48px; --crotte: calc(var(--case) * 2.3); }
+  .damier-enseigne { width: min(54vw, 260px); }
+  .damier-titre { margin-top: var(--space-3); font-size: clamp(24px, 6.8vw, 32px); }
+  .damier-sous { font-size: 14px; line-height: 19px; }
   .damier-carte { margin-top: var(--space-3); padding: var(--space-3); gap: var(--space-3); }
-  .damier-sol { margin-top: 0; }
-  .damier-sol > .damier { min-height: calc(2 * var(--case) + env(safe-area-inset-bottom)); }
+  .damier-sol > .damier { height: calc(2 * var(--case) + env(safe-area-inset-bottom)); }
 }
