@@ -434,3 +434,5 @@ textarea.mm-input { min-height: 120px; resize: vertical; }
   .mm-btn:active, .mm-carte:active, .mm-noter:active { transform: none; }
   .mm-crotte-pleine img, .mm-crotte-moitie img { transform: none; }
   .mm-copine-bob, .mm-copine-pop, .mm-tampon-anime { animation: none; } }
+
+.mm-crit-niveau { margin: 0; color: var(--ink-soft, var(--ink)); min-height: 16px; }

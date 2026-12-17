@@ -251,7 +251,7 @@ function GererSortie({ d, recharger }: { d: DonneesSortie; recharger: () => Prom
 function HorsLigne() {
   const enLigne = useEnLigne();
   if (enLigne) return null;
-  return <Message ton="horsligne" titre="Pas de réseau">Tes photos et ta note partiront dès qu'il revient.</Message>;
+  return <Message ton="horsligne" titre="Pas de réseau, ça refroidit">Tes photos et ta note partiront dès qu'il revient.</Message>;
 }
 
 function EnCours({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<void> }) {
@@ -270,7 +270,7 @@ function EnCours({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<
             <Mascotte note={null} taille={88} alt="" />
             <div className="flex flex-col gap-(--space-1)">
               <h1 className={manquantes.length > 1 ? 'titre-3' : 'titre-2'}>Plus que {listePrenoms(manquantes.map((p) => p.prenom))}</h1>
-              <p className="corps text-(--ink-muted)">{nbValidees > 1 ? 'Vos notes restent cachées.' : 'Ta note reste cachée.'}</p>
+              <p className="corps text-(--ink-muted)">{nbValidees > 1 ? 'Vos notes restent cachées.' : "C'est dans la boîte, plus moyen de la recracher."}</p>
             </div>
           </div>
           <Statuts d={d} />

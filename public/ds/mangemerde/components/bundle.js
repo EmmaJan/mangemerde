@@ -29,13 +29,14 @@ function Crottes(p){var v=p.valeur||0, lab=p.label, ref=R.useRef(null), drag=R.u
   function key(e){var k=e.key,n=null;if(k==='ArrowRight'||k==='ArrowUp')n=Math.min(10,(v||0)+1);else if(k==='ArrowLeft'||k==='ArrowDown')n=Math.max(1,(v||2)-1);else if(k==='Home')n=1;else if(k==='End')n=10;else if(/^[0-9]$/.test(k))n=k==='0'?10:+k;if(n!=null){e.preventDefault();set(n);}}
   var out=[];for(var i=0;i<5;i++){var r=v-2*i, st=r>=2?'pleine':(r===1?'moitie':'vide');
     out.push(h('span',{key:i,className:'mm-crotte mm-crotte-'+st,style:{width:t,height:t}},h('img',{key:st,className:st!=='vide'?'mm-plop':null,src:ASSETS['note-'+st],alt:'',draggable:false})));}
-  return h('div',{ref:ref,className:'mm-crottes',role:'slider',tabIndex:0,'aria-label':lab,'aria-valuemin':1,'aria-valuemax':10,'aria-valuenow':v||undefined,'aria-valuetext':v?(v+' sur 10'):'pas encore noté',
+  return h('div',{ref:ref,className:'mm-crottes',role:'slider',tabIndex:0,'aria-label':lab,'aria-valuemin':1,'aria-valuemax':10,'aria-valuenow':v||undefined,'aria-valuetext':v?(v+' sur 10, '+NIVEAUX[Math.ceil(v/2)-1]):'pas encore noté',
     onKeyDown:key,onPointerDown:function(e){drag.current=true;try{e.currentTarget.setPointerCapture(e.pointerId);}catch(_){}set(at(e.clientX));},
     onPointerMove:function(e){if(drag.current)set(at(e.clientX));},onPointerUp:function(){drag.current=false;},onPointerCancel:function(){drag.current=false;}},out);}
+var NIVEAUX=['Immangeable','Pas digéré','Ça passe','On y retourne','Merde, c\'était bon'];
 function Critere(p){var c=CRIT[p.critere]||['?',null], v=p.valeur||0, id='crit-'+p.critere;
   var vis=c[1]?h('img',{src:ASSETS[c[1]],alt:'',width:32,height:32}):h(Icone,{nom:'sparkle',taille:30,className:'mm-crit-sparkle'});
   return h('div',{className:'mm-critere'},h('div',{className:'mm-crit-tete'},vis,h('span',{id:id,className:'titre-4 mm-crit-nom'},c[0]),p.facultatif?h('span',{className:'mm-facult legende'},'facultatif'):null,h('span',{className:'note-m mm-crit-val','aria-hidden':true},v?v:'–')),
-    h(Crottes,{valeur:v,onChange:p.onChange,label:c[0]+(p.facultatif?' (facultatif)':'')}));}
+    h(Crottes,{valeur:v,onChange:p.onChange,label:c[0]+(p.facultatif?' (facultatif)':'')}),h('p',{className:'micro mm-crit-niveau','aria-live':'polite'},v?NIVEAUX[Math.ceil(v/2)-1]:'\u00a0'));}
 function Tag(p){var t=p.ton||'neutre';return h('span',{className:cx('mm-tag','mm-tag-'+t,'micro')},p.icone?h(Icone,{nom:p.icone,taille:16}):null,p.children);}
 var DIST={'coup-de-coeur':['sceau-coup-de-coeur','Coup de cœur','Plus de 8/10','accent'],'a-fuir':['tampon-a-fuir','À fuir','Moins de 4/10','brand'],'teste':['tampon-teste','Testé','Noté par les 3','neutre'],'couronne':['merde-couronne','Note parfaite','10/10','accent'],'velo-oui':['critere-velo','Vélo','Garage facile',3],'velo-moyen':['critere-velo','Vélo','Poteau à trouver',2],'velo-non':['critere-velo','Vélo','Galère pour se garer',1]};
 function distinctionPour(note){if(note==null)return null;if(note>=10)return 'couronne';if(note>8)return 'coup-de-coeur';if(note<4)return 'a-fuir';return null;}

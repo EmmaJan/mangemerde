@@ -21,7 +21,7 @@ export function Fiche({ id }: { id: string }) {
   if (!resto) {
     return (
       <main className="ecran">
-        <Message ton="erreur" titre="Resto introuvable">Il a peut-être été retiré de la liste.</Message>
+        <Message ton="erreur" titre="Ce resto a filé en cuisine">Il a peut-être été retiré de la liste.</Message>
         <Bouton variante="secondaire" onClick={() => aller('')}>Retour</Bouton>
       </main>
     );
@@ -164,7 +164,7 @@ function FicheTestee({ resto, sortie, infos }: { resto: Resto; sortie: Sortie; i
         </div>
       ) : (
         <div className="flex flex-col gap-(--space-2)">
-          <Message ton="info" titre="Notes encore cachées">Elles se dévoilent quand les 3 ont noté.</Message>
+          <Message ton="info" titre="Notes encore cachées">Elles se dévoilent quand les 3 ont fini leur assiette.</Message>
           <Bouton variante="secondaire" pleineLargeur onClick={() => aller(`sortie/${sortie.id}`)}>Voir la sortie</Bouton>
         </div>
       )}

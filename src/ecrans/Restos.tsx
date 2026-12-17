@@ -17,7 +17,7 @@ export function Restos() {
     return (
       <>
         <h1 className="titre-1">Nos restos</h1>
-        <EtatVide titre="Pas encore de verdict" texte="Votre premier resto noté à trois arrivera ici, classé." image="merde-en-attente" />
+        <EtatVide titre="Rien au menu pour l'instant" texte="Votre premier resto noté à trois arrivera ici, classé." image="merde-en-attente" />
         <BoutonSouvenir />
       </>
     );
@@ -48,7 +48,7 @@ export function Restos() {
       <ANoter />
       {enAttente.length > 0 && (
         <section className="flex flex-col gap-(--space-2)">
-          <h2 className="titre-4">En attente des autres</h2>
+          <h2 className="titre-4">Les autres digèrent encore</h2>
           {enAttente.map((s) => {
             const { jour, mois } = pastilleDate(s.date);
             return (

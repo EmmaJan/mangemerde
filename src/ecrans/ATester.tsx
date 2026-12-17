@@ -29,7 +29,7 @@ export function ATester() {
       </div>
       {liste.length === 0 ? (
         <>
-          <EtatVide titre="Aucune envie en stock" texte="Le premier resto qui vous fait de l'œil, c'est ici." />
+          <EtatVide titre="Le frigo à envies est vide" texte="Le premier resto qui vous fait de l'œil, c'est ici." />
           <Bouton icone="plus" onClick={() => aller('ajouter')}>Ajouter un resto</Bouton>
         </>
       ) : vue === 'liste' ? (
@@ -107,7 +107,7 @@ function Liste({ liste }: { liste: Resto[] }) {
             </Glisser>
           );
         })}
-        {affiches.length === 0 && <p className="corps text-(--ink-muted)">Aucun resto ne correspond à ces filtres.</p>}
+        {affiches.length === 0 && <p className="corps text-(--ink-muted)">Rien ne mijote avec ces filtres.</p>}
       </div>
     </>
   );
