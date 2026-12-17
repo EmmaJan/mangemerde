@@ -285,3 +285,10 @@
 /* Le contenu des écrans remplit la largeur : les filtres se partagent la ligne (ils défilent encore s'ils sont trop nombreux). */
 .ecran .mm-filtres { max-width: none; }
 .ecran .mm-filtres > .mm-filtre { flex: 1 0 auto; justify-content: center; }
+
+/* Le contenu des écrans va d'un bord à l'autre (moins la marge de l'écran), quelle que soit la largeur du téléphone.
+   Le design system plafonne ces composants à 358 ou 390 px : dans l'app, on lève ce plafond. */
+.ecran :is(.mm-carte, .mm-champ, .mm-barre, .mm-vide, .mm-yaller, .mm-revel, .mm-recherche, .mm-photos,
+  .mm-filtres, .mm-msg, .mm-code, .mm-installer, .mm-sortie, .mm-choixav, .mm-onvaou, .mm-copine, .mm-pv-col) {
+  max-width: none;
+}

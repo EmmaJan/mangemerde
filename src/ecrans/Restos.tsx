@@ -17,7 +17,7 @@ export function Restos() {
     return (
       <>
         <h1 className="titre-1">Nos restos</h1>
-        <EtatVide titre="Rien au menu pour l'instant" texte="Votre premier resto noté à trois arrivera ici, classé." image="merde-en-attente" />
+        <EtatVide titre="Rien au menu" texte="Votre premier resto noté à trois arrivera ici, classé." image="merde-en-attente" />
         <BoutonSouvenir />
       </>
     );
