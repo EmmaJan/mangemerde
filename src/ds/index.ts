@@ -61,6 +61,8 @@ export const ChoixAvatar = composant('ChoixAvatar');
 export const InstallerApp = composant('InstallerApp');
 export const BandeauHero = composant('BandeauHero');
 export const Distinction = composant('Distinction');
+export const Rosette = composant('Rosette');
+export const mentionPodium: Window['MangeMerde']['mentionPodium'] = (r) => window.MangeMerde.mentionPodium(r);
 export const liensVelo: Window['MangeMerde']['liensVelo'] = (p) => window.MangeMerde.liensVelo(p);
 
 export const asset = (nom: string): string => window.MangeMerde.assets[nom] ?? '';

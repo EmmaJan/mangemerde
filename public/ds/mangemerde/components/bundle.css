@@ -489,3 +489,8 @@ textarea.mm-input { min-height: 120px; resize: vertical; }
 .mm-miette-2 { animation-name: mm-miette-g; }
 @keyframes mm-miette-g { 0%, 8% { opacity: 0; transform: translate(0, 0); } 10% { opacity: 1; } 30% { opacity: 1; transform: translate(-10px, 58px); } 36%, 100% { opacity: 0; transform: translate(-12px, 68px); } }
 @media (prefers-reduced-motion: reduce) { .mm-miette { display: none; } }
+/* Podium : rosette des 3 restos les mieux notés. */
+.mm-rosette { display: block; flex: none; overflow: visible; }
+.mm-rosette-chiffre { fill: #ffebc8; font: 900 40px "Asphalt Black", "Arial Black", sans-serif; }
+.mm-podium-mention { font: 900 12px/1.2 "Asphalt Black", "Arial Black", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.mm-ligne-vbox:has(.mm-rosette) { width: 56px; display: flex; justify-content: center; }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   aujourdhui, nettoyerSansMoi, peutChangerPourquoi, peutCorrigerSortie, peutSupprimerPhoto, classer, dateDeSortiePossible, estCoupDeCoeur, peutRetirer, criteresManquants, distinction, etatRevelation, humeur, initiale, jourMois, jourSemaine,
-  listePrenoms, noteIndividuelle, noteResto, pastilleDate, peutValider, phraseManquants
+  listePrenoms, noteIndividuelle, noteResto, pastilleDate, peutValider, phraseManquants, podium
 } from './regles';
 
 const complete = { plats: 9, originalite: 7, ambiance: 8, service: 8, prix: 7 };
@@ -160,5 +160,20 @@ describe('profil', () => {
     expect(nettoyerSansMoi(['  Coriandre ', 'coriandre', 'Épicé', 'epice', '', 'Champignons'])).toEqual(['Coriandre', 'Épicé', 'Champignons']);
     expect(nettoyerSansMoi(Array.from({ length: 12 }, (_, i) => `mot${i}`))).toHaveLength(8);
     expect(nettoyerSansMoi(['x'.repeat(50)])[0]).toHaveLength(30);
+  });
+});
+
+describe('podium', () => {
+  const r = (id: string, note: number) => ({ id, note });
+  it('rien avant 3 restos notés', () => {
+    expect(podium([r('a', 9), r('b', 8)]).size).toBe(0);
+  });
+  it('les 3 meilleurs, dans l\'ordre', () => {
+    const p = podium([r('a', 6), r('b', 9.2), r('c', 8.7), r('d', 8.1)]);
+    expect([p.get('b'), p.get('c'), p.get('d'), p.get('a')]).toEqual([1, 2, 3, undefined]);
+  });
+  it('ex aequo à la même place, au dixième près', () => {
+    const p = podium([r('a', 9.21), r('b', 9.19), r('c', 8.7), r('d', 8.7), r('e', 5)]);
+    expect([p.get('a'), p.get('b'), p.get('c'), p.get('d'), p.get('e')]).toEqual([1, 1, 3, 3, undefined]);
   });
 });

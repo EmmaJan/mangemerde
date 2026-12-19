@@ -3,6 +3,7 @@ import { classer, estCoupDeCoeur, pastilleDate } from '../domain/regles';
 import { Bouton, CarteSortie, EtatVide, Filtres, LigneResto } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { useNotesGroupe } from '../lib/useNotesGroupe';
+import { placesPodium } from '../lib/usePodium';
 import { ANoter, SortieSupprimable } from './Onglets';
 
 const COUP_DE_COEUR = 'Coup de cœur';
@@ -24,6 +25,7 @@ export function Restos() {
   }
   if (!notes) return <h1 className="titre-1">Verdicts</h1>;
 
+  const places = placesPodium(notes);
   const aNoterIds = new Set(aNoter.map((s) => s.restaurantId));
   const testes = sorties.flatMap((s) => {
     const r = restos.find((x) => x.id === s.restaurantId);
@@ -71,7 +73,7 @@ export function Restos() {
           <div className="flex flex-col gap-(--space-2)">
             {affiches.map((t) => (
               <LigneResto key={t.resto.id} nom={t.resto.nom} quartier={t.resto.quartier ?? undefined} regime={t.resto.regime}
-                note={t.note} onClick={() => aller(`resto/${t.resto.id}`)} />
+                note={t.note} rang={places.get(t.resto.id)} onClick={() => aller(`resto/${t.resto.id}`)} />
             ))}
           </div>
         </>

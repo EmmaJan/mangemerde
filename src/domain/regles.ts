@@ -179,6 +179,23 @@ export function classer<T extends { note: number; date: string }>(restos: T[]): 
   return [...restos].sort((a, b) => b.note - a.note || b.date.localeCompare(a.date));
 }
 
+/**
+ * Podium : place (1 à 3) des restos les mieux notés, comparés à la note affichée (au dixième).
+ * Ex aequo à la même place (9,2 · 9,2 · 8,7 → 1, 1, 3). Rien tant qu'il y a moins de 3 restos notés.
+ * Règle d'affichage seulement : rien à faire respecter côté base.
+ */
+export function podium(restos: { id: string; note: number }[]): Map<string, 1 | 2 | 3> {
+  const places = new Map<string, 1 | 2 | 3>();
+  if (restos.length < 3) return places;
+  const arrondi = (n: number) => Math.round(n * 10);
+  const tries = [...restos].sort((a, b) => b.note - a.note);
+  tries.forEach((r) => {
+    const place = tries.findIndex((x) => arrondi(x.note) === arrondi(r.note)) + 1;
+    if (place <= 3) places.set(r.id, place as 1 | 2 | 3);
+  });
+  return places;
+}
+
 /** Coup de cœur au sens des filtres : coup de cœur ou couronne. */
 export const estCoupDeCoeur = (note: number | null) => {
   const d = distinction(note);

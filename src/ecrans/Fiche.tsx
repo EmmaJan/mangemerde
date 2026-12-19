@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { InfosGoogle, Resto, Sortie } from '../data';
 import { jourMois, peutChangerPourquoi, peutRetirer } from '../domain/regles';
-import { BandeauHero, BasculeVue, Bouton, Champ, Icone, Message, NoteGoogle, Revelation, Tag, YAller, type NotePersonne } from '../ds';
+import { BandeauHero, mentionPodium, Rosette, BasculeVue, Bouton, Champ, Icone, Message, NoteGoogle, Revelation, Tag, YAller, type NotePersonne } from '../ds';
 import { aller, useApp } from '../lib/app';
+import { useNotesGroupe } from '../lib/useNotesGroupe';
+import { placesPodium } from '../lib/usePodium';
+
+const COULEUR_PODIUM = { 1: '#d34b32', 2: '#118a98', 3: '#ff9730' } as const;
 import { AvatarLien } from './AvatarLien';
 import { infosDe, useInfos } from '../lib/useInfos';
 import { useSortie } from '../lib/useSortie';
@@ -145,6 +149,7 @@ function ATester({ resto, infos }: { resto: Resto; infos: InfosGoogle }) {
 
 function FicheTestee({ resto, sortie, infos }: { resto: Resto; sortie: Sortie; infos: InfosGoogle }) {
   const { profils } = useApp();
+  const rang = placesPodium(useNotesGroupe()).get(resto.id);
   const { d, recharger } = useSortie(sortie.id);
   const sousTitre = `testé le ${jourMois(sortie.date)}`;
 
@@ -159,6 +164,15 @@ function FicheTestee({ resto, sortie, infos }: { resto: Resto; sortie: Sortie; i
 
   return (
     <Cadre resto={resto} infos={infos} photo={d.photos.find((p) => !p.enAttente)?.url} sousTitre={sousTitre}>
+      {d.etat.revelee && rang && (
+        <div className="flex items-center gap-(--space-3) rounded-(--radius-xl) bg-(--surface-raised) px-(--space-4) py-(--space-3)">
+          <Rosette rang={rang} taille={52} />
+          <div className="flex flex-col">
+            <span className="mm-podium-mention" style={{ fontSize: 13, whiteSpace: "nowrap", color: COULEUR_PODIUM[rang] }}>{mentionPodium(rang)}</span>
+            <span className="legende text-(--ink-muted)">N°{rang} de vos verdicts</span>
+          </div>
+        </div>
+      )}
       {d.etat.revelee ? (
         <div className="rounded-(--radius-xl) bg-(--surface-raised)">
           <Revelation nom="Vos notes" notes={notes} />
