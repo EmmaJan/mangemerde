@@ -5,6 +5,7 @@ import { aujourdhui, initiale, listePrenoms } from '../domain/regles';
 import { BasculeVue, Bouton, Icone, Message, RechercheResto, Tag, type ResultatPlace } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { TableIllustration } from './TableIllustration';
+import { ENSEIGNE } from './enseigne';
 
 type Choix = { type: 'liste'; resto: Resto } | { type: 'lieu'; lieu: Lieu; regime: Regime | null };
 
@@ -90,25 +91,23 @@ export function ATable() {
   const fermer = () => (history.length > 1 ? history.back() : aller(''));
 
   if (etape === 'intro') return (
-    <>
-      <main className="ecran avec-action justify-center">
-        <div className="flex justify-end">
-          <button type="button" aria-label="Fermer" className="bouton-rond" onClick={fermer}>
-            <Icone nom="x" taille={22} />
-          </button>
-        </div>
-        <div className="flex flex-1 flex-col justify-center gap-(--space-5)">
-          <TableIllustration profils={profils} />
-          <div className="flex flex-col items-center gap-(--space-2) text-center">
-            <h1 className="titre-1 text-(--brand)">À table !</h1>
-            <p className="corps text-(--ink-muted)">Aujourd'hui, avec {listePrenoms(profils.map((p) => p.prenom))}</p>
-          </div>
-        </div>
-      </main>
-      <div className="barre-action">
-        <Bouton pleineLargeur onClick={() => setEtape('choix')}>Commencer à noter</Bouton>
+    <main className="affiche-ecran">
+      <div className="affiche-haut">
+        <div className="affiche-enseigne" aria-hidden dangerouslySetInnerHTML={{
+          __html: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='130 110 820 500' width='100%' height='100%'>${ENSEIGNE}</svg>` }} />
+        <button type="button" aria-label="Fermer" className="bouton-rond" onClick={fermer}>
+          <Icone nom="x" taille={22} />
+        </button>
       </div>
-    </>
+      <section className="affiche-panneau">
+        <h1 className="sr-only">À table !</h1>
+        <div className="flex flex-1 items-center"><TableIllustration profils={profils} /></div>
+        <div className="flex flex-col gap-(--space-3)">
+          <p className="corps text-center text-(--ink-muted)">Aujourd'hui, avec {listePrenoms(profils.map((p) => p.prenom))}</p>
+          <Bouton pleineLargeur onClick={() => setEtape('choix')}>Commencer à noter</Bouton>
+        </div>
+      </section>
+    </main>
   );
 
   return (

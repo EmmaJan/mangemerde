@@ -1,29 +1,40 @@
 import type { Profil } from '../data';
 import { Mascotte } from '../ds';
+import { MACARON, TABLE } from './tableLive';
 
-/** Les crottes de la bande assises derrière une table, assiettes servies. */
+// Zone de l'affiche reprise (coordonnées du fichier source) : du macaron jusqu'aux pieds de la table.
+const X0 = 110, Y0 = 520, L = 860, H = 830;
+const VB = `${X0} ${Y0} ${L} ${H}`;
+// Place de chaque crotte dans l'affiche : centre horizontal, bas du corps.
+const PLACES3 = [{ x: 288, y: 1098 }, { x: 581, y: 970 }, { x: 872, y: 1098 }];
+const PLACES2 = [PLACES3[0], PLACES3[2]];
+const LARGEUR = 262;
+
+/** Affiche « À table » : les crottes de la bande autour de la table, vue de dessus, macaron « À vos notes ! ». */
 export function TableIllustration({ profils }: { profils: Profil[] }) {
-  const n = profils.length;
+  const places = profils.length > 2 ? PLACES3 : PLACES2;
   return (
-    <div className="relative mx-auto h-[230px] w-full max-w-[340px]" aria-hidden>
-      <div className="absolute inset-x-0 bottom-[62px] flex items-end justify-center">
-        {profils.map((p, i) => (
-          <div key={p.id} className={`table-convive ${n === 3 && i === 1 ? '-mx-3 -translate-y-3' : ''}`} style={{ animationDelay: `${i * 120}ms` }}>
-            <Mascotte humeur={p.avatar?.humeur ?? 'ravie'} accessoire={p.avatar?.accessoire} taille={n > 2 ? 118 : 138} />
-          </div>
-        ))}
-      </div>
-      <svg viewBox="0 0 340 110" className="absolute inset-x-0 bottom-0 w-full">
-        <rect x="6" y="18" width="328" height="34" rx="17" fill="var(--brand-soft)" />
-        <rect x="6" y="18" width="328" height="34" rx="17" fill="none" stroke="var(--ink)" strokeWidth="3" />
-        <path d="M40 52 L34 106 M300 52 L306 106" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" />
-        {(n > 2 ? [80, 170, 260] : [115, 225]).slice(0, Math.max(n, 1)).map((x) => (
-          <g key={x}>
-            <ellipse cx={x} cy="30" rx="30" ry="8" fill="var(--surface-raised)" stroke="var(--ink)" strokeWidth="2.5" />
-            <ellipse cx={x} cy="28" rx="14" ry="4" fill="var(--vert-300, #a9dcc4)" />
-          </g>
-        ))}
+    <div className="affiche-table" aria-hidden>
+      <svg viewBox={VB} className="affiche-calque">
+        <g dangerouslySetInnerHTML={{ __html: MACARON }} />
+        <text x="787" y="648" textAnchor="middle" className="affiche-macaron">
+          <tspan x="787">À VOS</tspan><tspan x="787" dy="44">NOTES !</tspan>
+        </text>
       </svg>
+      {profils.slice(0, 3).map((p, i) => {
+        const pl = places[i];
+        return (
+          <div key={p.id} className="affiche-convive" style={{
+            left: `${((pl.x - LARGEUR / 2 - X0) / L) * 100}%`,
+            bottom: `${((Y0 + H - pl.y) / H) * 100}%`,
+            width: `${(LARGEUR / L) * 100}%`,
+            animationDelay: `${i * 140}ms`
+          }}>
+            <Mascotte humeur={p.avatar?.humeur ?? 'ravie'} accessoire={p.avatar?.accessoire} className="w-full! h-auto!" />
+          </div>
+        );
+      })}
+      <svg viewBox={VB} className="affiche-calque" dangerouslySetInnerHTML={{ __html: TABLE }} />
     </div>
   );
 }

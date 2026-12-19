@@ -417,3 +417,19 @@
 .table-convive { animation: convive-assis .5s cubic-bezier(.3,1.5,.5,1) both; }
 @keyframes convive-assis { from { opacity: 0; transform: translateY(40px); } }
 @media (prefers-reduced-motion: reduce) { .table-convive { animation: none; } }
+
+/* ─── Écran « À table » : affiche rouge, panneau crème, enseigne, table vue de dessus ─── */
+.affiche-ecran { min-height: 100dvh; display: flex; flex-direction: column; background: #d34b32;
+  padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); }
+.affiche-haut { position: relative; display: flex; justify-content: center; z-index: 2; }
+.affiche-haut .bouton-rond { position: absolute; top: 0; right: 0; background: #ffebc8; }
+.affiche-enseigne { width: min(76vw, 320px); aspect-ratio: 820 / 500; transform-origin: 49.9% 2.9%;
+  animation: enseigne-balance 3.2s ease-in-out infinite alternate; }
+.affiche-panneau { flex: 1; margin-top: -14%; display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-4);
+  padding: 22% var(--space-4) var(--space-4); border-radius: 28px; background: #ffebc8; }
+.affiche-table { position: relative; width: 100%; aspect-ratio: 860 / 830; }
+.affiche-calque { position: absolute; inset: 0; width: 100%; height: 100%; }
+.affiche-macaron { fill: #ffebc8; font: 900 37px var(--font-chiffre); }
+.affiche-convive { position: absolute; animation: convive-assis .5s cubic-bezier(.3,1.5,.5,1) both; }
+.affiche-convive .mm-mascotte { display: block; width: 100% !important; height: auto !important; }
+@media (prefers-reduced-motion: reduce) { .affiche-enseigne, .affiche-convive { animation: none; } }
