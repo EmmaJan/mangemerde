@@ -472,3 +472,8 @@ textarea.mm-input { min-height: 120px; resize: vertical; }
 .mm-cabine-nom { display: inline-flex; align-items: center; gap: 8px; font: 600 17px/22px var(--font-texte); white-space: nowrap; }
 .mm-cabine-pastille { display: block; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(20 53 33 / .25); }
 .mm-cabine-de { align-self: center; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--cible-min); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--surface-container); color: var(--ink); font: 600 15px/20px var(--font-texte); cursor: pointer; }
+
+/* Bouton « Noter un resto » : la crotte cligne des yeux de temps en temps. */
+.mm-cligne { transform-box: fill-box; transform-origin: 50% 50%; animation: mm-cligne 5.5s infinite; }
+@keyframes mm-cligne { 0%, 92%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } 96% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } 99% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .mm-cligne { animation: none; } }
