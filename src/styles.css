@@ -431,7 +431,7 @@
   font: 900 clamp(34px, 11vw, 48px)/1 var(--font-chiffre); letter-spacing: -0.01em;
   animation: titre-tombe .5s .1s cubic-bezier(.3,1.6,.5,1) both; }
 @keyframes titre-tombe { from { opacity: 0; transform: translateY(-24px) rotate(-4deg); } }
-.affiche-table { position: relative; width: 100%; max-width: 440px; margin: 0 auto; aspect-ratio: 860 / 830; }
+.affiche-table { position: relative; width: 100%; max-width: 440px; margin: 0 auto; aspect-ratio: 860 / 880; }
 .affiche-calque { position: absolute; inset: 0; width: 100%; height: 100%; }
 .affiche-macaron { fill: #ffebc8; font: 900 37px var(--font-chiffre); }
 .affiche-convive { position: absolute; transform-origin: 50% 100%; animation: convive-arrive .7s cubic-bezier(.3,1.6,.5,1) both; }
@@ -439,6 +439,9 @@
 /* Une fois assises, elles respirent : léger écrasement, comme une crotte qui attend son plat. */
 .affiche-respire { transform-origin: 50% 100%; animation: convive-respire 1.6s ease-in-out infinite alternate both; }
 @keyframes convive-respire { from { transform: scale(1, 1); } to { transform: scale(1.04, .95); } }
+.affiche-nom { fill: #00311f; font: 700 34px var(--font-texte); }
+.affiche-pattes { animation: pattes-arrivent .3s ease-out both; }
+@keyframes pattes-arrivent { from { opacity: 0; } }
 .affiche-table-svg { animation: table-pose .5s cubic-bezier(.3,1.4,.5,1) both; transform-origin: 50% 80%; }
 @keyframes table-pose { from { opacity: 0; transform: scale(.85); } }
 .affiche-macaron-g { transform-box: fill-box; transform-origin: center;
@@ -446,7 +449,7 @@
 @keyframes macaron-pop { from { transform: scale(0) rotate(-40deg); } }
 @keyframes macaron-tourne { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(8deg) scale(1.05); } }
 .affiche-convive .mm-mascotte { display: block; width: 100% !important; height: auto !important; }
-@media (prefers-reduced-motion: reduce) { .affiche-enseigne, .affiche-titre, .affiche-convive, .affiche-respire, .affiche-table-svg, .affiche-macaron-g { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .affiche-enseigne, .affiche-titre, .affiche-convive, .affiche-respire, .affiche-pattes, .affiche-table-svg, .affiche-macaron-g { animation: none; } }
 @media (max-height: 700px) {
   .affiche-enseigne { width: min(64vw, 260px); }
   .affiche-titre { font-size: 32px; }

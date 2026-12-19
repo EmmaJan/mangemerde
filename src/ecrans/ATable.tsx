@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { messageRecherche } from '../lib/erreurs';
 import type { Lieu, Regime, Resto } from '../data';
-import { aujourdhui, initiale, listePrenoms } from '../domain/regles';
+import { aujourdhui, initiale } from '../domain/regles';
 import { BasculeVue, Bouton, Icone, Message, RechercheResto, Tag, type ResultatPlace } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { TableIllustration } from './TableIllustration';
@@ -105,7 +105,7 @@ export function ATable() {
           <TableIllustration profils={profils} />
         </div>
         <div className="flex flex-col gap-(--space-3)">
-          <p className="corps text-center text-(--ink-muted)">Aujourd'hui, avec {listePrenoms(profils.map((p) => p.prenom))}</p>
+          <p className="corps text-center text-(--ink-muted)">Aujourd'hui</p>
           <Bouton pleineLargeur onClick={() => setEtape('choix')}>Commencer à noter</Bouton>
         </div>
       </section>

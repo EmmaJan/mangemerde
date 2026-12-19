@@ -3,12 +3,13 @@ import { Mascotte } from '../ds';
 import { MACARON, TABLE } from './tableLive';
 
 // Zone de l'affiche reprise (coordonnées du fichier source) : du macaron jusqu'aux pieds de la table.
-const X0 = 110, Y0 = 520, L = 860, H = 830;
+const X0 = 110, Y0 = 520, L = 860, H = 880;
 const VB = `${X0} ${Y0} ${L} ${H}`;
 // Place de chaque crotte dans l'affiche : centre horizontal, bas du corps.
-const PLACES3 = [{ x: 282, y: 1112 }, { x: 581, y: 978 }, { x: 878, y: 1112 }];
+const PLACES3 = [{ x: 262, y: 1222 }, { x: 581, y: 978 }, { x: 898, y: 1222 }];
 const PLACES2 = [PLACES3[0], PLACES3[2]];
 const LARGEUR = 272;
+const SOL = 1318;
 
 /** Affiche « À table » : les crottes de la bande autour de la table, vue de dessus, macaron « À vos notes ! ». */
 export function TableIllustration({ profils }: { profils: Profil[] }) {
@@ -22,6 +23,22 @@ export function TableIllustration({ profils }: { profils: Profil[] }) {
           <tspan x="787">À VOS</tspan><tspan x="787" dy="44">NOTES !</tspan>
         </text>
         </g>
+      </svg>
+      <svg viewBox={VB} className="affiche-calque">
+        {profils.slice(0, 3).map((p, i) => {
+          const { x, y } = places[i];
+          const centre = y < 1050;
+          const haut = y - 34, bas = centre ? y + 110 : SOL;
+          return (
+            <g key={p.id} className="affiche-pattes" style={{ animationDelay: `${300 + i * 160}ms` }}>
+              <g fill="none" stroke="#00311f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+                <path d={`M${x - 30} ${haut} L${x - 42} ${bas} l-20 0`} />
+                <path d={`M${x + 30} ${haut} L${x + 42} ${bas} l20 0`} />
+              </g>
+              <text x={centre ? 552 : x} y={SOL + 52} textAnchor="middle" className="affiche-nom">{p.prenom}</text>
+            </g>
+          );
+        })}
       </svg>
       {profils.slice(0, 3).map((p, i) => {
         const pl = places[i];
