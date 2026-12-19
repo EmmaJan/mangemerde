@@ -5,13 +5,14 @@ import { aujourdhui, initiale } from '../domain/regles';
 import { BasculeVue, Bouton, Icone, Message, RechercheResto, Tag, type ResultatPlace } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { Macaron, TableIllustration } from './TableIllustration';
+import { allerProfil } from './AvatarLien';
 import { ENSEIGNE } from './enseigne';
 
 type Choix = { type: 'liste'; resto: Resto } | { type: 'lieu'; lieu: Lieu; regime: Regime | null };
 
 /** Parcours B : on est au resto, on choisit où, la sortie du jour s'ouvre chez les 3. */
 export function ATable() {
-  const { store, profils, restos, sorties, recharger } = useApp();
+  const { store, moi, profils, restos, sorties, recharger } = useApp();
   const [texte, setTexte] = useState('');
   const [resultats, setResultats] = useState<Lieu[]>([]);
   const [choix, setChoix] = useState<Choix | null>(null);
@@ -102,7 +103,7 @@ export function ATable() {
       <section className="affiche-panneau">
         <Macaron />
         <div className="flex flex-1 flex-col justify-start gap-(--space-4)">
-          <TableIllustration profils={profils} />
+          <TableIllustration profils={profils} onToucher={(id) => allerProfil(id, moi.id)} />
           <h1 className="affiche-titre">À table !</h1>
         </div>
         <div className="flex flex-col gap-(--space-3)">

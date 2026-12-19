@@ -14,10 +14,10 @@ const SOL = 1318;
 const ENFONCE = 14;
 
 /** Affiche « À table » : les crottes de la bande autour de la table, vue de dessus, macaron « À vos notes ! ». */
-export function TableIllustration({ profils }: { profils: Profil[] }) {
+export function TableIllustration({ profils, onToucher }: { profils: Profil[]; onToucher?: (id: string) => void }) {
   const places = profils.length > 2 ? PLACES3 : PLACES2;
   return (
-    <div className="affiche-table" aria-hidden>
+    <div className="affiche-table">
       <svg viewBox={VB} className="affiche-calque">
         {profils.slice(0, 3).map((p, i) => {
           const { x, y } = places[i];
@@ -36,7 +36,7 @@ export function TableIllustration({ profils }: { profils: Profil[] }) {
       {profils.slice(0, 3).map((p, i) => {
         const pl = places[i];
         return (
-          <div key={p.id} className="affiche-convive" style={{
+          <button type="button" key={p.id} aria-label={`Voir le profil de ${p.prenom}`} onClick={() => onToucher?.(p.id)} className="affiche-convive" style={{
             left: `${((pl.x - LARGEUR / 2 - X0) / L) * 100}%`,
             bottom: `${((Y0 + H - pl.y - ENFONCE) / H) * 100}%`,
             width: `${(LARGEUR / L) * 100}%`,
@@ -45,7 +45,7 @@ export function TableIllustration({ profils }: { profils: Profil[] }) {
             <div className="affiche-respire" style={{ animationDelay: `${600 + i * 400}ms` }}>
               <Mascotte humeur={p.avatar?.humeur ?? 'ravie'} accessoire={p.avatar?.accessoire} className="w-full! h-auto!" />
             </div>
-          </div>
+          </button>
         );
       })}
       <svg viewBox={VB} className="affiche-calque affiche-table-svg" dangerouslySetInnerHTML={{ __html: TABLE }} />

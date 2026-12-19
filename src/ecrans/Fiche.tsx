@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { InfosGoogle, Resto, Sortie } from '../data';
 import { jourMois, peutChangerPourquoi, peutRetirer } from '../domain/regles';
-import { Avatar, BandeauHero, BasculeVue, Bouton, Champ, Icone, Message, NoteGoogle, Revelation, Tag, YAller, type NotePersonne } from '../ds';
+import { BandeauHero, BasculeVue, Bouton, Champ, Icone, Message, NoteGoogle, Revelation, Tag, YAller, type NotePersonne } from '../ds';
 import { aller, useApp } from '../lib/app';
+import { AvatarLien } from './AvatarLien';
 import { infosDe, useInfos } from '../lib/useInfos';
 import { useSortie } from '../lib/useSortie';
 import { Barre } from './Onglets';
@@ -132,7 +133,7 @@ function ATester({ resto, infos }: { resto: Resto; infos: InfosGoogle }) {
           <figure className="m-0 flex flex-col gap-(--space-3)">
             <blockquote className="titre-3 m-0">« {resto.pourquoi} »</blockquote>
             <figcaption className="flex items-center gap-(--space-2) legende text-(--ink-muted)">
-              <Avatar avatar={autrice.avatar} nom={autrice.prenom} taille={28} />
+              <AvatarLien p={autrice} taille={28} />
               Idée de {autrice.prenom}{autrice.surnom && <>, {autrice.surnom}</>}
             </figcaption>
           </figure>
@@ -178,7 +179,7 @@ function FicheTestee({ resto, sortie, infos }: { resto: Resto; sortie: Sortie; i
           <h2 className="titre-4">Ce que vous en avez dit</h2>
           {dits.map(({ p, texte }) => (
             <div key={p.id} className="flex items-start gap-(--space-3) rounded-(--radius-lg) bg-(--surface-container) px-(--space-4) py-(--space-3)">
-              <Avatar avatar={p.avatar} nom={p.prenom} taille={32} />
+              <AvatarLien p={p} taille={32} />
               <p className="corps"><span className="corps-fort">{p.prenom}</span> · {texte}</p>
             </div>
           ))}

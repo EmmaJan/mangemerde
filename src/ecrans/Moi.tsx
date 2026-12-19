@@ -1,5 +1,5 @@
 import { reinitialiserDemo } from '../data/demo';
-import { Avatar, Bouton, Filtres } from '../ds';
+import { Avatar, Bouton, Filtres, Icone } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { Invitations } from './Invitations';
 import { ProfilFun } from './ProfilFun';
@@ -9,7 +9,8 @@ type NomApp = keyof typeof APPS;
 
 /** Mon profil : une fiche à lire. L'avatar se change dans la cabine (« Personnaliser »). */
 export function Moi() {
-  const { moi, store, recharger, deconnecter } = useApp();
+  const { moi, profils, store, recharger, deconnecter } = useApp();
+  const autres = profils.filter((p) => p.id !== moi.id);
   const appActive = (Object.keys(APPS) as NomApp[]).find((k) => APPS[k] === moi.appVelo);
 
   async function changerApp(actifs: string[]) {
@@ -31,6 +32,24 @@ export function Moi() {
       </section>
 
       <ProfilFun />
+
+      {autres.length > 0 && (
+        <section className="bloc">
+          <h2 className="titre-4">La bande</h2>
+          {autres.map((p) => (
+            <button key={p.id} type="button" className="ligne-modif" onClick={() => aller(`copine/${p.id}`)}>
+              <span className="flex min-w-0 items-center gap-(--space-3)">
+                <Avatar avatar={p.avatar} nom={p.prenom} taille={40} />
+                <span className="flex min-w-0 flex-col items-start">
+                  <span className="corps-fort">{p.prenom}</span>
+                  {p.surnom && <span className="legende une-ligne text-(--ink-muted)">{p.surnom}</span>}
+                </span>
+              </span>
+              <Icone nom="caret-right" taille={20} />
+            </button>
+          ))}
+        </section>
+      )}
 
       <section className="bloc">
         <h2 className="titre-4">Y aller à vélo avec</h2>

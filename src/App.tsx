@@ -1,3 +1,4 @@
+import { Copine } from './ecrans/Copine';
 import { CabineProfil } from './ecrans/Cabine';
 import { useCallback, useEffect, useState } from 'react';
 import { store } from './data';
@@ -47,6 +48,7 @@ function Routes() {
     case 'sortie': return <SortieEcran key={r.id} id={r.id} />;
     case 'noter': return <Noter key={r.id} id={r.id} />;
     case 'cabine': return <CabineProfil />;
+    case 'copine': return <Copine key={r.id} id={r.id} />;
     default: return <Onglets onglet={r.onglet} />;
   }
 }

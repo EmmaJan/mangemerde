@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { Photo, Profil } from '../data';
 import { aujourdhui, dateDeSortiePossible, jourMois, listePrenoms, peutCorrigerSortie, peutSupprimerPhoto } from '../domain/regles';
 import {
-  asset, Avatar, Bouton, Champ, Icone, Mascotte, Message, Revelation, RevelerQuandMeme, StatutCopine,
+  asset, Bouton, Champ, Icone, Mascotte, Message, Revelation, RevelerQuandMeme, StatutCopine,
   type NotePersonne
 } from '../ds';
 import { aller, useApp } from '../lib/app';
+import { AvatarLien, LienProfil } from './AvatarLien';
 import { ajouterPhotos } from '../lib/photos';
 import { useEnLigne } from '../lib/useEnLigne';
 import { useSortie, type DonneesSortie } from '../lib/useSortie';
@@ -65,8 +66,10 @@ function Statuts({ d }: { d: DonneesSortie }) {
       {profils.map((p) => {
         const s = d.statuts.find((x) => x.userId === p.id);
         return (
-          <StatutCopine key={p.id} nom={p.prenom} avatar={p.avatar} moi={p.id === moi.id}
-            etat={s?.validee ? 'masquee' : 'attente'} criteres={s?.nbCriteres ?? 0} />
+          <LienProfil key={p.id} p={p}>
+            <StatutCopine nom={p.prenom} avatar={p.avatar} moi={p.id === moi.id}
+              etat={s?.validee ? 'masquee' : 'attente'} criteres={s?.nbCriteres ?? 0} />
+          </LienProfil>
         );
       })}
     </div>
@@ -451,7 +454,7 @@ function RevelationEcran({ d, recharger }: { d: DonneesSortie; recharger: () => 
               <h2 className="titre-4">Ce que vous en avez dit</h2>
               {dits.map(({ p, texte }) => (
                 <div key={p.id} className="flex items-start gap-(--space-3) rounded-(--radius-lg) bg-(--surface-container) px-(--space-4) py-(--space-3)">
-                  <Avatar avatar={p.avatar} nom={p.prenom} taille={32} />
+                  <AvatarLien p={p} taille={32} />
                   <p className="corps"><span className="corps-fort">{p.prenom}</span> · {texte}</p>
                 </div>
               ))}
