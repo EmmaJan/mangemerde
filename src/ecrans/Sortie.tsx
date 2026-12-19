@@ -295,17 +295,20 @@ function EnCours({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<
           <h1 className="titre-3">{d.resto.nom}</h1>
         </div>
         <HorsLigne />
-        <section className="flex flex-col gap-(--space-2)">
-          <h2 className="titre-4">Les plats arrivent</h2>
-          <BoutonPhoto sortieId={d.sortie.id} recharger={recharger} variante="grand" />
-          <Photos photos={d.photos} profils={profils} recharger={recharger} />
-        </section>
-        <section className="flex flex-col gap-(--space-2)">
-          <h2 className="titre-4">Un temps mort ?</h2>
+        {/* L'action principale de l'écran : noter. Les statuts juste au-dessus disent où en est la bande. */}
+        <section className="flex flex-col gap-(--space-3)">
           <Statuts d={d} />
-          <Bouton variante="secondaire" pleineLargeur onClick={() => aller(`sortie/${d.sortie.id}/noter`)}>
+          <Bouton pleineLargeur onClick={() => aller(`sortie/${d.sortie.id}/noter`)}>
             {mienne && mienne.nbCriteres > 0 ? 'Reprendre ma note' : 'Noter ce resto'}
           </Bouton>
+        </section>
+        {/* Secondaire : les photos des plats, à prendre quand ils arrivent. */}
+        <section className="flex flex-col gap-(--space-2)">
+          <div className="flex items-center justify-between gap-(--space-3)">
+            <h2 className="titre-4">Les plats arrivent</h2>
+            <BoutonPhoto sortieId={d.sortie.id} recharger={recharger} variante="discret" libelle="Photographier" />
+          </div>
+          <Photos photos={d.photos} profils={profils} recharger={recharger} />
         </section>
         <GererSortie d={d} recharger={recharger} />
       </main>
