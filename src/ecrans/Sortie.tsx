@@ -158,7 +158,7 @@ export function Photos({ photos, profils, inclinees, recharger, ajout, croix, en
   enCours?: number;
 }) {
   const { moi, store } = useApp();
-  const [ouverte, setOuverte] = useState<Photo | null>(null);
+  const [ouverte, setOuverte] = useState<number | null>(null);
   const [retrait, setRetrait] = useState<string | null>(null);
   if (photos.length === 0 && !ajout && enCours === 0) return null;
   async function retirer(id: string) {
@@ -179,15 +179,13 @@ export function Photos({ photos, profils, inclinees, recharger, ajout, croix, en
           const autrice = profils.find((x) => x.id === p.userId)?.prenom;
           const gerable = recharger && peutSupprimerPhoto(p, moi.id);
           const image = (
-            <img src={p.url} alt={autrice ? `Plat photographié par ${autrice}` : ''}
+            <img src={p.url} alt={autrice ? `Photo de ${autrice}` : ''}
               className={`h-26 w-28 rounded-(--radius-md) object-cover ${p.enAttente ? 'opacity-60' : ''}`} />
           );
           return (
             <figure key={p.id} className="relative m-0 flex-none snap-start"
               style={inclinees ? { transform: `rotate(${angles[i % 3]}deg)` } : undefined}>
-              {gerable && !croix
-                ? <button type="button" className="block" aria-label="Ouvrir ta photo" onClick={() => setOuverte(p)}>{image}</button>
-                : image}
+              <button type="button" className="block" aria-label="Voir en grand" onClick={() => setOuverte(i)}>{image}</button>
               {gerable && croix && (
                 <button type="button" aria-label="Retirer cette photo" disabled={retrait === p.id} onClick={() => void retirer(p.id)}
                   className="absolute -right-1.5 -top-1.5 grid size-8 place-items-center rounded-full border-2 border-(--surface-raised) bg-(--ink) text-(--surface-raised) disabled:opacity-50">
@@ -199,21 +197,46 @@ export function Photos({ photos, profils, inclinees, recharger, ajout, croix, en
           );
         })}
       </div>
-      {ouverte && recharger && <MaPhoto photo={ouverte} onFermer={() => setOuverte(null)} recharger={recharger} />}
+      {ouverte !== null && (
+        <Visionneuse photos={photos.filter((x) => !x.enAttente)} depart={photos[ouverte]?.id} profils={profils}
+          onFermer={() => setOuverte(null)} recharger={recharger} />
+      )}
     </>
   );
 }
 
-/** Une de mes photos en grand, avec « Supprimer » en deux temps. */
-function MaPhoto({ photo, onFermer, recharger }: { photo: Photo; onFermer: () => void; recharger: () => Promise<void> }) {
-  const { store } = useApp();
+/** Les photos en grand, une par écran, qu'on fait défiler du doigt. Sur les miennes : « Supprimer » en deux temps. */
+export function Visionneuse({ photos, depart, profils, onFermer, recharger, legende }: {
+  photos: Photo[]; depart?: string; profils: Profil[]; onFermer: () => void; recharger?: () => Promise<void>;
+  /** Ligne sous la photo (ex. le resto), en plus de l'autrice. */
+  legende?: (p: Photo) => string | undefined;
+}) {
+  const { moi, store } = useApp();
+  const [index, setIndex] = useState(() => Math.max(0, photos.findIndex((p) => p.id === depart)));
   const [confirmer, setConfirmer] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const rail = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const r = rail.current;
+    if (r) r.scrollLeft = index * r.clientWidth;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const fermer = (e: KeyboardEvent) => { if (e.key === 'Escape') onFermer(); };
+    window.addEventListener('keydown', fermer);
+    return () => window.removeEventListener('keydown', fermer);
+  }, [onFermer]);
+
+  const p = photos[index];
+  if (!p) return null;
+  const autrice = profils.find((x) => x.id === p.userId)?.prenom;
+  const mienne = Boolean(recharger) && peutSupprimerPhoto(p, moi.id);
 
   async function supprimer() {
     try {
-      await store.supprimerPhoto(photo.id);
-      await recharger();
+      await store.supprimerPhoto(p.id);
+      await recharger?.();
       onFermer();
     } catch {
       setErreur("La photo n'a pas pu être supprimée. Vérifie le réseau.");
@@ -221,21 +244,36 @@ function MaPhoto({ photo, onFermer, recharger }: { photo: Photo; onFermer: () =>
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Ta photo"
-      className="fixed inset-0 z-50 flex flex-col justify-center gap-(--space-3) bg-(--ink) px-(--space-4) pb-[env(safe-area-inset-bottom)]">
-      <img src={photo.url} alt="" className="max-h-[65vh] w-full rounded-(--radius-lg) object-contain" />
-      {erreur && <Message ton="erreur">{erreur}</Message>}
-      {confirmer ? (
-        <div className="grid grid-cols-2 gap-(--space-2)">
-          <Bouton variante="secondaire" pleineLargeur onClick={() => setConfirmer(false)}>Garder</Bouton>
-          <Bouton variante="principal" pleineLargeur onClick={() => void supprimer()}>Supprimer</Bouton>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-(--space-2)">
-          <Bouton variante="secondaire" pleineLargeur onClick={onFermer}>Fermer</Bouton>
-          <Bouton variante="secondaire" pleineLargeur onClick={() => setConfirmer(true)}>Supprimer</Bouton>
-        </div>
-      )}
+    <div role="dialog" aria-modal="true" aria-label="Photos"
+      className="fixed inset-0 z-50 flex flex-col bg-(--ink) pt-[env(safe-area-inset-top)] pb-[calc(var(--space-4)+env(safe-area-inset-bottom))]">
+      <div className="flex items-center justify-between px-(--space-4) py-(--space-3) text-(--surface-raised)">
+        <span className="legende">{photos.length > 1 ? `${index + 1} / ${photos.length}` : ''}</span>
+        <button type="button" aria-label="Fermer" className="bouton-rond bg-(--surface-raised)! text-(--ink)" onClick={onFermer}>
+          <Icone nom="x" taille={22} />
+        </button>
+      </div>
+      <div ref={rail} className="flex flex-1 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
+        onScroll={(e) => { const r = e.currentTarget; const i = Math.round(r.scrollLeft / r.clientWidth); if (i !== index) { setIndex(i); setConfirmer(false); } }}>
+        {photos.map((x) => (
+          <div key={x.id} className="grid w-full flex-none snap-center place-items-center px-(--space-3)">
+            <img src={x.url} alt={autrice ? `Photo de ${autrice}` : ''} className="max-h-full max-w-full rounded-(--radius-lg) object-contain" />
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-(--space-3) px-(--space-4) pt-(--space-3) text-(--surface-raised)">
+        <p className="corps text-center">
+          {autrice ? `Photo de ${p.userId === moi.id ? 'toi' : autrice}` : ''}{legende?.(p) ? ` · ${legende(p)}` : ''}
+        </p>
+        {erreur && <Message ton="erreur">{erreur}</Message>}
+        {mienne && (confirmer ? (
+          <div className="grid grid-cols-2 gap-(--space-2)">
+            <Bouton variante="secondaire" pleineLargeur onClick={() => setConfirmer(false)}>Garder</Bouton>
+            <Bouton variante="principal" pleineLargeur onClick={() => void supprimer()}>Supprimer</Bouton>
+          </div>
+        ) : (
+          <Bouton variante="secondaire" pleineLargeur onClick={() => setConfirmer(true)}>Supprimer ma photo</Bouton>
+        ))}
+      </div>
     </div>
   );
 }

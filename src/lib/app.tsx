@@ -15,12 +15,14 @@ export type Route =
   | { ecran: 'sortie'; id: string }
   | { ecran: 'noter'; id: string }
   | { ecran: 'cabine' }
-  | { ecran: 'copine'; id: string };
+  | { ecran: 'copine'; id: string }
+  | { ecran: 'album' };
 
 export function lireRoute(hash = location.hash): Route {
   const p = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (p[0] === 'a-table') return { ecran: 'a-table' };
   if (p[0] === 'cabine') return { ecran: 'cabine' };
+  if (p[0] === 'album') return { ecran: 'album' };
   if (p[0] === 'copine' && p[1]) return { ecran: 'copine', id: p[1] };
   if (p[0] === 'ajouter') return { ecran: 'ajouter' };
   if (p[0] === 'resto' && p[1]) return { ecran: 'resto', id: p[1] };

@@ -52,6 +52,13 @@ export function Moi() {
       )}
 
       <section className="bloc">
+        <button type="button" className="ligne-modif" onClick={() => aller('album')}>
+          <span className="flex items-center gap-(--space-3)"><Icone nom="camera" taille={22} /><span className="corps-fort">L'album de la bande</span></span>
+          <Icone nom="caret-right" taille={20} />
+        </button>
+      </section>
+
+      <section className="bloc">
         <h2 className="titre-4">Y aller à vélo avec</h2>
         <div className="py-(--space-2)">
           <Filtres key={appActive ?? 'aucune'} options={Object.keys(APPS)} actifs={appActive ? [appActive] : []}

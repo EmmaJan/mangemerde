@@ -184,7 +184,7 @@ function FicheTestee({ resto, sortie, infos }: { resto: Resto; sortie: Sortie; i
         </div>
       )}
       <section className="flex flex-col gap-(--space-2)">
-        <h2 className="titre-4">Vos plats</h2>
+        <h2 className="titre-4">Vos photos</h2>
         <Photos photos={d.photos} profils={profils} recharger={recharger} />
         <BoutonPhoto sortieId={sortie.id} recharger={recharger} variante="discret" libelle="Ajouter depuis la pellicule" />
       </section>
