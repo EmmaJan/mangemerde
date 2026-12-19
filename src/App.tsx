@@ -1,3 +1,4 @@
+import { CabineProfil } from './ecrans/Cabine';
 import { useCallback, useEffect, useState } from 'react';
 import { store } from './data';
 import { Accueil, Souvenirs } from './ecrans/Accueil';
@@ -45,6 +46,7 @@ function Routes() {
     case 'resto': return <Fiche key={r.id} id={r.id} />;
     case 'sortie': return <SortieEcran key={r.id} id={r.id} />;
     case 'noter': return <Noter key={r.id} id={r.id} />;
+    case 'cabine': return <CabineProfil />;
     default: return <Onglets onglet={r.onglet} />;
   }
 }

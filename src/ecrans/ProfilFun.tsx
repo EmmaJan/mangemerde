@@ -3,11 +3,35 @@ import { LIMITES_PROFIL, nettoyerSansMoi } from '../domain/regles';
 import { Champ, Icone, Message } from '../ds';
 import { useApp } from '../lib/app';
 
-/** Surnom, plat totem et « sans moi » : enregistrés en quittant le champ (ou à chaque ajout/retrait). */
+/** Une ligne à lire ; on la touche pour la modifier, et elle s'enregistre en quittant le champ. */
+function LigneModifiable({ libelle, valeur, exemple, max, onEnregistrer }: {
+  libelle: string; valeur: string | null; exemple: string; max: number; onEnregistrer: (v: string) => void;
+}) {
+  const [edition, setEdition] = useState(false);
+  const [texte, setTexte] = useState(valeur ?? '');
+  if (edition) {
+    return (
+      <form className="py-(--space-2)" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); }}>
+        <Champ libelle={libelle} placeholder={exemple} maxLength={max} value={texte} autoFocus enterKeyHint="done"
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTexte(e.target.value)}
+          onBlur={() => { setEdition(false); if (texte.trim() !== (valeur ?? '')) onEnregistrer(texte); }} />
+      </form>
+    );
+  }
+  return (
+    <button type="button" className="ligne-modif" onClick={() => { setTexte(valeur ?? ''); setEdition(true); }}>
+      <span className="flex min-w-0 flex-col">
+        <span className="legende text-(--ink-muted)">{libelle}</span>
+        <span className={`corps-fort une-ligne ${valeur ? '' : 'text-(--ink-muted)'}`}>{valeur || `Ex. : ${exemple}`}</span>
+      </span>
+      <Icone nom="caret-right" taille={18} className="flex-none text-(--ink-muted)" />
+    </button>
+  );
+}
+
+/** Surnom, plat totem et « sans moi », en deux blocs de la fiche Profil. */
 export function ProfilFun() {
   const { moi, store, recharger } = useApp();
-  const [surnom, setSurnom] = useState(moi.surnom ?? '');
-  const [plat, setPlat] = useState(moi.platTotem ?? '');
   const [mot, setMot] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -31,16 +55,15 @@ export function ProfilFun() {
 
   return (
     <>
-      <section className="flex flex-col gap-(--space-3)">
-        <Champ libelle="Surnom" placeholder="Reine du houmous" maxLength={LIMITES_PROFIL.surnom} value={surnom}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSurnom(e.target.value)}
-          onBlur={() => { if (surnom.trim() !== (moi.surnom ?? '')) void enregistrer({ surnom }); }} />
-        <Champ libelle="Plat totem" placeholder="Le mafé de patate douce" maxLength={LIMITES_PROFIL.platTotem} value={plat}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPlat(e.target.value)}
-          onBlur={() => { if (plat.trim() !== (moi.platTotem ?? '')) void enregistrer({ platTotem: plat }); }} />
+      <section className="bloc">
+        <h2 className="titre-4">Moi à table</h2>
+        <LigneModifiable libelle="Surnom" valeur={moi.surnom} exemple="Reine du houmous" max={LIMITES_PROFIL.surnom}
+          onEnregistrer={(v) => void enregistrer({ surnom: v })} />
+        <LigneModifiable libelle="Plat totem" valeur={moi.platTotem} exemple="Le mafé de patate douce" max={LIMITES_PROFIL.platTotem}
+          onEnregistrer={(v) => void enregistrer({ platTotem: v })} />
       </section>
 
-      <section className="flex flex-col gap-(--space-2)">
+      <section className="bloc gap-(--space-2)">
         <h2 className="titre-4">Sans moi</h2>
         {moi.sansMoi.length > 0 && (
           <ul className="flex flex-wrap gap-(--space-2)">

@@ -2,12 +2,13 @@ import { useState } from 'react';
 import type { Profil } from '../data';
 import { aujourdhui, pastilleDate } from '../domain/regles';
 import {
-  Avatar, BandeauHero, BasculeVue, Bouton, CarteSortie, ChoixAvatar, Critere, Distinction, Icone, LigneResto, Mascotte,
+  Avatar, BasculeVue, Bouton, CarteSortie, Critere, Distinction, Icone, LigneResto, Mascotte,
   Message, NoteChiffre, StatutCopine, type AvatarValeur
 } from '../ds';
 import { PREPARATION, SECRET, VISITE, phraseSalut, roleDe, type Role } from '../contenu/accueils';
 import { aller, useApp } from '../lib/app';
 import { Barre } from './Onglets';
+import { Cabine } from './Cabine';
 
 /**
  * Première ouverture, différente pour chacune (voir src/contenu/accueils.ts) :
@@ -64,21 +65,11 @@ type Ecran = 'salut' | 'preparation' | 'secret' | 1 | 2 | 3;
 function Salut({ avatar, phrase, onAvatar, onContinuer }: {
   avatar: AvatarValeur; phrase: string; onAvatar: (a: AvatarValeur) => void; onContinuer: () => void;
 }) {
-  const { moi, profils } = useApp();
-  const prises = Object.fromEntries(profils.filter((p) => p.id !== moi.id).map((p) => [p.avatar.couleur, p.prenom]));
+  const { moi } = useApp();
+  // La même cabine que « Personnaliser », avec un mot d'accueil en haut.
   return (
-    <main className="flex min-h-dvh flex-col gap-(--space-4) pb-[calc(var(--space-5)+env(safe-area-inset-bottom))]">
-      <BandeauHero titre={`Salut ${moi.prenom}`} degrade="four">
-        <Avatar avatar={avatar} nom={moi.prenom} taille={88} />
-      </BandeauHero>
-      <div className="flex flex-col gap-(--space-4) px-(--space-4)">
-        <p className="corps-l">{phrase}</p>
-        <ChoixAvatar nom={moi.prenom} valeur={avatar} prises={prises} apercu={false} onChange={onAvatar} />
-      </div>
-      <div className="sticky bottom-0 mt-auto bg-(--surface) px-(--space-4) pt-(--space-3)">
-        <Bouton pleineLargeur onClick={onContinuer}>Continuer</Bouton>
-      </div>
-    </main>
+    <Cabine valeur={avatar} onChange={onAvatar} action="Continuer" onAction={onContinuer}
+      haut={<div className="cabine-salut"><h1 className="titre-1">Salut {moi.prenom}</h1><p className="corps">{phrase}</p></div>} />
   );
 }
 

@@ -390,3 +390,25 @@
   max-width: calc(var(--largeur-ecran) - 2 * var(--space-4)); margin: 0 auto;
 }
 .action-flottante .mm-btn { box-shadow: 0 6px 18px rgb(20 53 33 / .18); }
+
+/* ─── Cabine d'essayage (personnalisation de l'avatar) ───────────────────── */
+.cabine { min-height: 100dvh; display: flex; flex-direction: column; background: var(--surface); }
+.cabine-scene { position: relative; flex: none; height: max(300px, 46dvh); display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 34px; transition: background .35s ease; overflow: hidden; }
+.cabine-haut { position: absolute; top: calc(var(--space-4) + env(safe-area-inset-top)); left: var(--space-4); right: var(--space-4); }
+.cabine-annuler { min-height: 40px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: rgb(255 255 255 / .7); color: var(--ink); font: 600 15px/20px var(--font-texte); }
+.cabine-salut { margin: 0; color: var(--ink); }
+.cabine-salut p { margin: var(--space-2) 0 0; max-width: 32ch; }
+.cabine-reglages { position: relative; flex: 1; margin-top: -24px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--surface);
+  padding: var(--space-5) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--space-3); }
+.cabine-reglages .mm-choixav { max-width: none; }
+@media (max-height: 700px) { .cabine-scene { height: 46dvh; padding-bottom: 30px; } .cabine-scene > .mm-mascotte { margin: -90px -45px 0; transform: scale(.62); transform-origin: 50% 100%; animation: none; } }
+
+/* ─── Profil : une fiche à lire, en blocs ─────────────────────────────────── */
+.fiche-id { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-5) var(--space-4) var(--space-4);
+  border-radius: var(--radius-xl); background: var(--surface-raised); text-align: center; }
+.bloc { display: flex; flex-direction: column; padding: var(--space-3) var(--space-4); border-radius: var(--radius-xl); background: var(--surface-raised); }
+.bloc > h2 { margin: var(--space-1) 0 var(--space-1); }
+.ligne-modif { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) 0;
+  border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.bloc > h2 + .ligne-modif, .bloc > h2 + form .ligne-modif { border-top: 0; }
