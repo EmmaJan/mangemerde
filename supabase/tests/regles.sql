@@ -190,3 +190,20 @@ update profiles set couleur = 'menthe' where id = auth.uid();   -- 1 ligne
 update profiles set couleur = 'fuchsia' where id = auth.uid();  -- ERREUR attendue (couleur inconnue)
 reset role;
 reset request.jwt.claim.sub;
+-- 0016 révélation manuelle : les 3 valident, rien ne se voit tant que personne n'appuie
+set role authenticated;
+set request.jwt.claim.sub = :E;
+insert into restaurants (nom, regime) values ('Manuel', 'Végé');
+insert into visits (restaurant_id, date) select id, current_date from restaurants where nom = 'Manuel';
+insert into ratings (restaurant_id, plats, originalite, ambiance, service, prix, validee_le) select id, 8,8,8,8,8, now() from restaurants where nom = 'Manuel';
+set request.jwt.claim.sub = :M;
+insert into ratings (restaurant_id, plats, originalite, ambiance, service, prix, validee_le) select id, 7,7,7,7,7, now() from restaurants where nom = 'Manuel';
+set request.jwt.claim.sub = :D;
+insert into ratings (restaurant_id, plats, originalite, ambiance, service, prix, validee_le) select id, 6,6,6,6,6, now() from restaurants where nom = 'Manuel';
+select count(*) as dd_voit_manuel_avant from ratings r join restaurants x on x.id = r.restaurant_id where x.nom = 'Manuel';  -- 1 (la sienne)
+update ratings set plats = 9 where user_id = auth.uid() and restaurant_id = (select id from restaurants where nom = 'Manuel');  -- 1 ligne (encore modifiable)
+select reveler_quand_meme((select v.id from visits v join restaurants x on x.id = v.restaurant_id where x.nom = 'Manuel'));  -- ok
+select count(*) as dd_voit_manuel_apres from ratings r join restaurants x on x.id = r.restaurant_id where x.nom = 'Manuel';  -- 3
+update ratings set plats = 2 where user_id = auth.uid() and restaurant_id = (select id from restaurants where nom = 'Manuel');  -- ERREUR attendue (révélée)
+reset role;
+reset request.jwt.claim.sub;

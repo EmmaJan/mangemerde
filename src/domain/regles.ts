@@ -96,17 +96,17 @@ export interface EtatRevelation {
   complete: boolean;
   /** Ce que je vois : les notes sont révélées pour moi. */
   revelee: boolean;
-  /** Le bouton « Révéler quand même » est proposé. */
+  /** Le bouton de révélation est proposé (« Révéler les notes », ou « quand même » s'il en manque une). */
   peutRevelerQuandMeme: boolean;
   /** Celles qui n'ont pas encore validé. */
   manquantes: string[];
-  /** Ma note validée se modifie encore : la sortie n'est pas révélée. Même règle en base (0015). */
+  /** Ma note validée se modifie encore : la sortie n'est pas révélée. Même règle en base (0015, 0016). */
   peutModifierMaNote: boolean;
 }
 
 /**
- * Révélation : tout reste caché jusqu'à ce que les 3 aient validé.
- * « Révéler quand même » : dès que 2 sur 3 ont validé, l'une d'elles peut révéler.
+ * Révélation : jamais automatique, même quand les 3 ont validé. Une qui a validé appuie sur le bouton,
+ * dès que 2 sur 3 ont validé (« Révéler quand même » s'il en manque une). Même règle en base (0016).
  * Celle qui n'a pas noté ne voit rien tant qu'elle n'a pas validé.
  */
 export function etatRevelation(
@@ -121,10 +121,10 @@ export function etatRevelation(
   const moiValidee = validees.has(moi);
   return {
     complete,
-    revelee: moiValidee && (complete || reveleeLe !== null),
-    peutRevelerQuandMeme: moiValidee && !complete && reveleeLe === null && validees.size >= membres.length - 1,
+    revelee: moiValidee && reveleeLe !== null,
+    peutRevelerQuandMeme: moiValidee && reveleeLe === null && validees.size >= membres.length - 1,
     manquantes,
-    peutModifierMaNote: moiValidee && !complete && reveleeLe === null
+    peutModifierMaNote: moiValidee && reveleeLe === null
   };
 }
 

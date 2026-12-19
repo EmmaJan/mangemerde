@@ -70,7 +70,6 @@ describe('révélation', () => {
     const deux = [s('emma', true), s('mel', true), s('dd', false)];
     expect(etatRevelation('emma', membres, deux, null).peutModifierMaNote).toBe(true);
     expect(etatRevelation('emma', membres, deux, '2026-12-19T20:00:00Z').peutModifierMaNote).toBe(false);
-    expect(etatRevelation('emma', membres, [s('emma', true), s('mel', true), s('dd', true)], null).peutModifierMaNote).toBe(false);
     expect(etatRevelation('dd', membres, deux, null).peutModifierMaNote).toBe(false);
   });
 
@@ -83,9 +82,11 @@ describe('révélation', () => {
     expect(etatRevelation('dd', membres, [...st.slice(0, 2), s('dd', true)], le).revelee).toBe(true);
   });
 
-  it('les 3 ont validé', () => {
+  it('les 3 ont validé : rien de révélé tant que personne n\'appuie', () => {
     const e = etatRevelation('mel', membres, membres.map((m) => s(m, true)), null);
-    expect(e).toMatchObject({ revelee: true, complete: true, peutRevelerQuandMeme: false });
+    expect(e).toMatchObject({ revelee: false, complete: true, peutRevelerQuandMeme: true, peutModifierMaNote: true });
+    const apres = etatRevelation('mel', membres, membres.map((m) => s(m, true)), '2026-12-19T21:00:00Z');
+    expect(apres).toMatchObject({ revelee: true, peutRevelerQuandMeme: false, peutModifierMaNote: false });
   });
 });
 

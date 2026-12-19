@@ -323,17 +323,24 @@ function EnCours({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<
           <div className="flex items-center gap-(--space-3)">
             <Mascotte humeur="blase" taille={88} />
             <div className="flex flex-col gap-(--space-1)">
-              <h1 className={manquantes.length > 1 ? 'titre-3' : 'titre-2'}>Plus que {listePrenoms(manquantes.map((p) => p.prenom))}</h1>
+              <h1 className={manquantes.length > 1 ? 'titre-3' : 'titre-2'}>
+                {manquantes.length ? `Plus que ${listePrenoms(manquantes.map((p) => p.prenom))}` : 'Les 3 ont noté'}
+              </h1>
               <p className="corps text-(--ink-muted)">{nbValidees > 1 ? 'Vos notes restent cachées.' : "C'est dans la boîte."}</p>
             </div>
           </div>
           <Statuts d={d} />
-          {d.etat.peutModifierMaNote && (
-            <Bouton variante="secondaire" pleineLargeur onClick={() => aller(`sortie/${d.sortie.id}/noter`)}>Modifier ma note</Bouton>
+          {d.etat.peutRevelerQuandMeme && !manquantes.length && (
+            <Bouton pleineLargeur onClick={() => void store.revelerQuandMeme(d.sortie.id).then(() => { store.signaler(d.sortie.id); return recharger(); })}>
+              Révéler les notes
+            </Bouton>
           )}
           {d.etat.peutRevelerQuandMeme && manquantes[0] && (
             <RevelerQuandMeme manquante={{ nom: manquantes[0].prenom, avatar: manquantes[0].avatar }}
               onReveler={() => void store.revelerQuandMeme(d.sortie.id).then(() => { store.signaler(d.sortie.id); return recharger(); })} />
+          )}
+          {d.etat.peutModifierMaNote && (
+            <Bouton variante="secondaire" pleineLargeur onClick={() => aller(`sortie/${d.sortie.id}/noter`)}>Modifier ma note</Bouton>
           )}
           <Photos photos={d.photos} profils={profils} recharger={recharger} />
           <BoutonPhoto sortieId={d.sortie.id} recharger={recharger} variante="discret" />
