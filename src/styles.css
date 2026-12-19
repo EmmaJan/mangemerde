@@ -458,3 +458,7 @@
   .affiche-macaron-svg { width: 128px; }
   .affiche-panneau { gap: var(--space-3); }
 }
+
+/* Sélecteur d'onglets sur toute la largeur (Verdicts). */
+.bascule-pleine .mm-bascule { display: flex; width: 100%; box-sizing: border-box; }
+.bascule-pleine .mm-bascule-btn { flex: 1; }

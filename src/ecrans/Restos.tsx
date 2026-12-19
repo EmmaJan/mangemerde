@@ -50,8 +50,10 @@ export function Restos() {
   return (
     <>
       <h1 className="titre-1">Verdicts</h1>
+      <div className="bascule-pleine">
       <BasculeVue valeur={onglet} onChange={(v) => setOnglet(v as 'classement' | 'en-cours')} label="Verdicts"
         options={[['classement', 'Classement'], ['en-cours', aNoter.length ? `En cours · ${aNoter.length}` : 'En cours']]} />
+      </div>
       {onglet === 'en-cours' ? (
         <>
           <ANoter />
