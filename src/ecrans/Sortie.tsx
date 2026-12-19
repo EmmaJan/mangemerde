@@ -74,26 +74,46 @@ function Statuts({ d }: { d: DonneesSortie }) {
 }
 
 export function BoutonPhoto({ sortieId, recharger, variante, libelle = 'Ajouter une photo' }: {
-  sortieId: string; recharger: () => Promise<void>; variante: 'grand' | 'discret'; libelle?: string;
+  sortieId: string; recharger: () => Promise<void>; variante: 'grand' | 'discret' | 'zone'; libelle?: string;
 }) {
   const { store } = useApp();
   const [envoi, setEnvoi] = useState(false);
+  const [survol, setSurvol] = useState(false);
 
-  async function surFichiers(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files;
-    if (!f?.length) return;
+  async function envoyer(f: FileList | null) {
+    const images = f ? Array.from(f).filter((x) => x.type.startsWith('image/')) : [];
+    if (!images.length) return;
     setEnvoi(true);
     try {
-      await ajouterPhotos(store, sortieId, f);
+      await ajouterPhotos(store, sortieId, images);
       store.signaler(sortieId);
     } finally {
-      e.target.value = '';
       setEnvoi(false);
       void recharger();
     }
   }
+  async function surFichiers(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files;
+    await envoyer(f);
+    e.target.value = '';
+  }
 
   const input = <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => void surFichiers(e)} disabled={envoi} />;
+  if (variante === 'zone') {
+    // Zone de dépôt : un tap ouvre l'appareil photo ou la galerie, et sur ordinateur on peut y glisser des images.
+    return (
+      <label
+        onDragOver={(e) => { e.preventDefault(); setSurvol(true); }}
+        onDragLeave={() => setSurvol(false)}
+        onDrop={(e) => { e.preventDefault(); setSurvol(false); void envoyer(e.dataTransfer.files); }}
+        className={`flex cursor-pointer flex-col items-center justify-center gap-(--space-1) rounded-(--radius-lg) border-2 border-dashed px-(--space-4) py-(--space-4) text-center transition-colors has-focus-visible:outline-3 has-focus-visible:outline-(--focus-ring) ${survol ? 'border-(--brand) bg-(--surface-container)' : 'border-(--line-strong) bg-(--surface)'}`}>
+        {input}
+        <Icone nom="camera" taille={28} className="text-(--brand)" />
+        <span className="corps-fort">{envoi ? 'Envoi…' : libelle}</span>
+        <span className="legende text-(--ink-muted)">Plats, déco, vos têtes… Facultatif.</span>
+      </label>
+    );
+  }
   if (variante === 'grand') {
     return (
       <label className="flex h-18 cursor-pointer items-center justify-center gap-(--space-3) rounded-(--radius-lg) bg-(--brand) text-(--on-action) has-focus-visible:outline-3 has-focus-visible:outline-(--focus-ring)">

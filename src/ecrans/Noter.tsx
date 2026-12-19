@@ -141,13 +141,10 @@ export function Noter({ id }: { id: string }) {
               <NoteChiffre valeur={noteIndividuelle(b.criteres) ?? 0} taille="m" />
             </div>
             <p className="corps">Une fois validée, elle ne pourra plus changer.</p>
-            {/* Étape facultative, juste avant de valider : la photo du plat. */}
+            {/* Étape facultative, juste avant de valider : des photos de la sortie. */}
             {d && (
-              <section className="flex flex-col gap-(--space-2)">
-                <div className="flex items-center justify-between gap-(--space-3)">
-                  <h3 className="corps-fort">Une photo du plat ?</h3>
-                  <BoutonPhoto sortieId={d.sortie.id} recharger={rechargerSortie} variante="discret" libelle="Photographier" />
-                </div>
+              <section className="flex flex-col gap-(--space-2)" aria-label="Photos de la sortie">
+                <BoutonPhoto sortieId={d.sortie.id} recharger={rechargerSortie} variante="zone" libelle="Ajouter des photos" />
                 {d.photos.length > 0 && <Photos photos={d.photos} profils={profils} recharger={rechargerSortie} />}
               </section>
             )}
