@@ -302,14 +302,8 @@ function EnCours({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<
             {mienne && mienne.nbCriteres > 0 ? 'Reprendre ma note' : 'Noter ce resto'}
           </Bouton>
         </section>
-        {/* Secondaire : les photos des plats, à prendre quand ils arrivent. */}
-        <section className="flex flex-col gap-(--space-2)">
-          <div className="flex items-center justify-between gap-(--space-3)">
-            <h2 className="titre-4">Les plats arrivent</h2>
-            <BoutonPhoto sortieId={d.sortie.id} recharger={recharger} variante="discret" libelle="Photographier" />
-          </div>
-          <Photos photos={d.photos} profils={profils} recharger={recharger} />
-        </section>
+        {/* Les photos se prennent au moment de valider sa note ; on voit ici celles des autres. */}
+        {d.photos.length > 0 && <Photos photos={d.photos} profils={profils} recharger={recharger} />}
         <GererSortie d={d} recharger={recharger} />
       </main>
       <Barre />

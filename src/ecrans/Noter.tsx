@@ -3,6 +3,7 @@ import { CRITERES, FACULTATIFS, criteresRemplis, noteIndividuelle, peutValider, 
 import { Bouton, Champ, Critere, Icone, Message, NoteChiffre, Mascotte } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { useSortie } from '../lib/useSortie';
+import { BoutonPhoto, Photos } from './Sortie';
 
 interface Brouillon { criteres: Criteres; commentaire: string | null; maj: number }
 
@@ -17,8 +18,8 @@ function lireLocal(resto: string, moi: string): Brouillon | null {
  * (le réseau est souvent faible au resto), puis envoyé. Valider est définitif.
  */
 export function Noter({ id }: { id: string }) {
-  const { store, moi, recharger: rechargerApp } = useApp();
-  const { d } = useSortie(id);
+  const { store, moi, profils, recharger: rechargerApp } = useApp();
+  const { d, recharger: rechargerSortie } = useSortie(id);
   const [b, setB] = useState<Brouillon | null>(null);
   const [mot, setMot] = useState(false);
   const [confirmer, setConfirmer] = useState(false);
@@ -140,6 +141,16 @@ export function Noter({ id }: { id: string }) {
               <NoteChiffre valeur={noteIndividuelle(b.criteres) ?? 0} taille="m" />
             </div>
             <p className="corps">Une fois validée, elle ne pourra plus changer.</p>
+            {/* Étape facultative, juste avant de valider : la photo du plat. */}
+            {d && (
+              <section className="flex flex-col gap-(--space-2)">
+                <div className="flex items-center justify-between gap-(--space-3)">
+                  <h3 className="corps-fort">Une photo du plat ?</h3>
+                  <BoutonPhoto sortieId={d.sortie.id} recharger={rechargerSortie} variante="discret" libelle="Photographier" />
+                </div>
+                {d.photos.length > 0 && <Photos photos={d.photos} profils={profils} recharger={rechargerSortie} />}
+              </section>
+            )}
             <div className="flex flex-col gap-(--space-2)">
               <Bouton pleineLargeur disabled={occupee} onClick={() => void valider()}>Valider</Bouton>
               <Bouton variante="discret" pleineLargeur onClick={() => setConfirmer(false)}>Revoir</Bouton>
