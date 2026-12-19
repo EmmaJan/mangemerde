@@ -31,7 +31,7 @@ export function TableIllustration({ profils }: { profils: Profil[] }) {
           const haut = y - 34, bas = centre ? y + 110 : SOL;
           return (
             <g key={p.id} className="affiche-pattes" style={{ animationDelay: `${300 + i * 160}ms` }}>
-              <g fill="none" stroke="#00311f" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+              <g fill="none" stroke="#d34b32" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
                 <path d={`M${x - 30} ${haut} L${x - 42} ${bas} l-20 0`} />
                 <path d={`M${x + 30} ${haut} L${x + 42} ${bas} l20 0`} />
               </g>

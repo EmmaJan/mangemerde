@@ -105,7 +105,6 @@ export function ATable() {
           <TableIllustration profils={profils} />
         </div>
         <div className="flex flex-col gap-(--space-3)">
-          <p className="corps text-center text-(--ink-muted)">Aujourd'hui</p>
           <Bouton pleineLargeur onClick={() => setEtape('choix')}>Commencer à noter</Bouton>
         </div>
       </section>
