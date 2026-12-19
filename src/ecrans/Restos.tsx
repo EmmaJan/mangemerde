@@ -16,13 +16,13 @@ export function Restos() {
   if (sorties.length === 0) {
     return (
       <>
-        <h1 className="titre-1">Nos restos</h1>
+        <h1 className="titre-1">Verdicts</h1>
         <EtatVide titre="Rien au menu" texte="Votre premier resto noté à trois arrivera ici, classé." image="merde-en-attente" />
         <BoutonSouvenir />
       </>
     );
   }
-  if (!notes) return <h1 className="titre-1">Nos restos</h1>;
+  if (!notes) return <h1 className="titre-1">Verdicts</h1>;
 
   const aNoterIds = new Set(aNoter.map((s) => s.restaurantId));
   const testes = sorties.flatMap((s) => {
@@ -44,7 +44,7 @@ export function Restos() {
 
   return (
     <>
-      <h1 className="titre-1">Nos restos</h1>
+      <h1 className="titre-1">Verdicts</h1>
       <ANoter />
       {enAttente.length > 0 && (
         <section className="flex flex-col gap-(--space-2)">
