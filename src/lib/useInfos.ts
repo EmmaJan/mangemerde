@@ -1,3 +1,4 @@
+import { coordsRetenues, retenirCoords } from './coordonnees';
 import { useEffect, useState } from 'react';
 import type { InfosGoogle, Resto } from '../data';
 import { useApp } from './app';
@@ -15,6 +16,7 @@ export function useInfos(restos: Resto[]): { infos: Record<string, InfosGoogle>;
     let actif = true;
     const ids = cles ? cles.split('|') : [];
     void Promise.all(ids.map(async (id) => [id, await store.infos(id).catch(() => null)] as const)).then((paires) => {
+      for (const [id, i] of paires) if (i?.lat != null && i.lng != null) retenirCoords(id, i.lat, i.lng);
       if (!actif) return;
       setEtat({ cles, infos: Object.fromEntries(paires.filter(([, i]) => i !== null)) as Record<string, InfosGoogle> });
     });
@@ -25,5 +27,9 @@ export function useInfos(restos: Resto[]): { infos: Record<string, InfosGoogle>;
 }
 
 /** Infos d'un resto, ou rien s'il n'a pas de place_id. */
-export const infosDe = (infos: Record<string, InfosGoogle>, r: Resto): InfosGoogle =>
-  (r.googlePlaceId && infos[r.googlePlaceId]) || {};
+export const infosDe = (infos: Record<string, InfosGoogle>, r: Resto): InfosGoogle => {
+  const i = (r.googlePlaceId && infos[r.googlePlaceId]) || {};
+  if (i.lat != null) return i;
+  // Google n'a pas répondu (quota, réseau) : on se rabat sur les coordonnées retenues.
+  return { ...i, ...(coordsRetenues(r.googlePlaceId) ?? {}) };
+};
