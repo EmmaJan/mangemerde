@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { messageRecherche } from '../lib/erreurs';
 import type { Lieu, Regime, Resto } from '../data';
-import { aujourdhui, initiale, jourSemaine, listePrenoms, pastilleDate } from '../domain/regles';
+import { aujourdhui, initiale, listePrenoms } from '../domain/regles';
 import { Avatar, BasculeVue, Bouton, Icone, Message, RechercheResto, Tag, type ResultatPlace } from '../ds';
 import { aller, useApp } from '../lib/app';
 
@@ -19,7 +19,6 @@ export function ATable() {
   const [cleRecherche, setCleRecherche] = useState(0);
 
   const date = aujourdhui();
-  const { jour, mois } = pastilleDate(date);
   const testes = new Set(sorties.map((s) => s.restaurantId));
   const aTester = restos.filter((r) => !testes.has(r.id));
 
@@ -84,31 +83,20 @@ export function ATable() {
     <>
       <main className="ecran avec-action">
         <div className="flex items-center justify-between">
-          <h1 className="titre-1 text-(--brand)">À table !</h1>
+          <h1 className="titre-1 text-(--brand)">On est où ?</h1>
           <button type="button" aria-label="Fermer" className="bouton-rond" onClick={() => history.length > 1 ? history.back() : aller('')}>
             <Icone nom="x" taille={22} />
           </button>
         </div>
-
-        <div className="flex items-center gap-(--space-3) rounded-(--radius-lg) bg-(--surface-raised) px-(--space-4) py-(--space-3)">
-          <div className="flex h-14 w-13 flex-none flex-col items-center justify-center rounded-(--radius-md) bg-(--brand-soft) text-(--brand)">
-            <span className="font-(family-name:--font-chiffre) text-[26px] leading-[26px]">{jour}</span>
-            <span className="micro uppercase">{mois}</span>
+        <div className="-mt-(--space-2) flex items-center gap-(--space-2)">
+          <div className="flex">
+            {profils.map((p, i) => (
+              <div key={p.id} className={i ? '-ml-1.5' : ''}><Avatar avatar={p.avatar} nom={p.prenom} taille={28} /></div>
+            ))}
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-(--space-1)">
-            <span className="corps-fort">Sortie du {jourSemaine(date)}</span>
-            <div className="flex items-center gap-(--space-2)">
-              <div className="flex">
-                {profils.map((p, i) => (
-                  <div key={p.id} className={i ? '-ml-1.5' : ''}><Avatar avatar={p.avatar} nom={p.prenom} taille={28} /></div>
-                ))}
-              </div>
-              <span className="legende une-ligne text-(--ink-muted)">{listePrenoms(profils.map((p) => p.prenom))}</span>
-            </div>
-          </div>
+          <span className="legende une-ligne text-(--ink-muted)">Aujourd'hui, avec {listePrenoms(profils.map((p) => p.prenom))}</span>
         </div>
 
-        <h2 className="titre-3 mt-(--space-1)">On est où ?</h2>
         <RechercheResto key={cleRecherche} valeur={texte} resultats={affiches}
           onRecherche={setTexte} onChoix={choisirLieu} />
 
@@ -143,7 +131,12 @@ export function ATable() {
       </main>
 
       <div className="barre-action">
-        <Bouton pleineLargeur icone="check" disabled={!pret || occupee} onClick={() => void cEstIci()}>C'est ici</Bouton>
+        <p className="legende une-ligne mb-(--space-2) text-center text-(--ink-muted)">
+          {choix ? `Chez ${choix.type === 'liste' ? choix.resto.nom : choix.lieu.nom}` : 'Choisis un resto'}
+        </p>
+        <Bouton pleineLargeur icone="check" disabled={!pret || occupee} onClick={() => void cEstIci()}>
+          C'est ici
+        </Bouton>
       </div>
     </>
   );
@@ -154,7 +147,7 @@ function LigneChoix({ nom, detail, regime, choisi, onClick }: {
 }) {
   return (
     <button type="button" aria-pressed={choisi} onClick={onClick}
-      className={`flex w-full items-center gap-(--space-3) rounded-(--radius-lg) px-(--space-4) py-(--space-3) text-left ${choisi ? 'bg-(--brand-soft)' : 'bg-(--surface-raised)'}`}>
+      className={`flex w-full items-center gap-(--space-3) rounded-(--radius-lg) px-(--space-4) py-(--space-3) text-left ${choisi ? 'bg-(--surface-raised) ring-2 ring-(--ink)' : 'bg-(--surface-raised)'}`}>
       <span className={`grid size-12 flex-none place-items-center rounded-(--radius-md) font-(family-name:--font-titre) text-[26px] font-black ${choisi ? 'bg-(--brand) text-(--on-action)' : 'bg-(--surface-container) text-(--brand)'}`}>
         {initiale(nom)}
       </span>
