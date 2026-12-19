@@ -42,7 +42,7 @@ export function Cabine({ valeur, onChange, haut, action, onAction, occupee, erre
   );
 }
 
-/** « Personnaliser » depuis le Profil : rien n'est enregistré avant « C'est moi ». */
+/** « Personnaliser » depuis le Profil : rien n'est enregistré avant « Valider ce flow ». */
 export function CabineProfil() {
   const { moi, store, recharger } = useApp();
   const [v, setV] = useState<AvatarValeur>(moi.avatar);
@@ -63,7 +63,7 @@ export function CabineProfil() {
   }
 
   return (
-    <Cabine valeur={v} onChange={setV} action="C'est moi" onAction={() => void valider()} occupee={occupee} erreur={erreur}
+    <Cabine valeur={v} onChange={setV} action="Valider ce flow" onAction={() => void valider()} occupee={occupee} erreur={erreur}
       haut={<button type="button" className="cabine-annuler" onClick={() => aller('moi', true)}>Annuler</button>} />
   );
 }
