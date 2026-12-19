@@ -221,7 +221,7 @@ function coul(k){var c=(COULEURS[k]||COULEURS.sable)[0];return c.charAt(0)==='#'
 var avId=0;
 function Avatar(p){var a=p.avatar||{}, acc=ACCES[a.accessoire]!=null?a.accessoire:'classique', hu=HUMEURS[a.humeur]!=null?a.humeur:'neutre', c=COULEURS[a.couleur]||COULEURS.sable, t=p.taille||44, id='mmav'+(++avId);
   if(!p.avatar&&p.nom) return h('span',{className:cx('mm-avatar mm-avatar-init',p.className),style:{width:t,height:t,fontSize:Math.round(t*0.42)},role:'img','aria-label':p.nom},p.nom.charAt(0));
-  var svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='15 0 320 320' width='"+t+"' height='"+t+"'><defs><clipPath id='"+id+"'><circle cx='175' cy='160' r='160'/></clipPath></defs><circle cx='175' cy='160' r='160' fill='"+coul(a.couleur)+"'/><g clip-path='url(#"+id+")'><g transform='translate(0 22)'>"+CORPS+HUMEURS[hu]+ACCES[acc]+"</g></g></svg>";
+  var svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='15 0 320 320' width='"+t+"' height='"+t+"'><defs><clipPath id='"+id+"'><circle cx='175' cy='160' r='160'/></clipPath></defs><circle cx='175' cy='160' r='160' fill='"+coul(a.couleur)+"'/><g clip-path='url(#"+id+")'><g transform='translate(0 40)'>"+CORPS+HUMEURS[hu]+ACCES[acc]+"</g></g></svg>";
   var desc=ACC_NOMS[acc].toLowerCase()+(hu!=='neutre'?', '+HUM_NOMS[hu].toLowerCase():'');
   return h('span',{className:cx('mm-avatar',p.className),style:{width:t,height:t},role:'img','aria-label':p.nom?(p.nom+', avatar '+desc):'Avatar '+desc,dangerouslySetInnerHTML:{__html:svg}});}
 // Cabine d'essayage : l'avatar en grand, et pour chaque réglage des flèches ‹ › qui font défiler les choix.
