@@ -477,3 +477,7 @@ textarea.mm-input { min-height: 120px; resize: vertical; }
 .mm-cligne { transform-box: fill-box; transform-origin: 50% 50%; animation: mm-cligne 5.5s infinite; }
 @keyframes mm-cligne { 0%, 92%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.1); } 96% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } 99% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .mm-cligne { animation: none; } }
+/* … et mâche : trois coups de mâchoire, puis une pause. */
+.mm-mache { transform-box: fill-box; transform-origin: 50% 50%; animation: mm-mache 3.2s infinite; }
+@keyframes mm-mache { 0%, 54%, 100% { transform: scale(1, .35); } 9%, 27%, 45% { transform: scale(.9, 1.05); } 18%, 36% { transform: scale(1.05, .3); } }
+@media (prefers-reduced-motion: reduce) { .mm-mache { animation: none; } }
