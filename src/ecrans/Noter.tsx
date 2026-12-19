@@ -148,9 +148,9 @@ export function Noter({ id }: { id: string }) {
                 {d.photos.length > 0 && <Photos photos={d.photos} profils={profils} recharger={rechargerSortie} />}
               </section>
             )}
-            <div className="flex flex-col gap-(--space-2)">
+            <div className="grid grid-cols-2 gap-(--space-2)">
+              <Bouton variante="secondaire" pleineLargeur onClick={() => setConfirmer(false)}>Retour</Bouton>
               <Bouton pleineLargeur disabled={occupee} onClick={() => void valider()}>Valider</Bouton>
-              <Bouton variante="discret" pleineLargeur onClick={() => setConfirmer(false)}>Revoir</Bouton>
             </div>
           </div>
         </>
