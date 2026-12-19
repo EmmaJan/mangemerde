@@ -60,7 +60,6 @@ export function Macaron() {
       <g className="affiche-macaron-g">
         <g transform="rotate(-10 797.7 656.2)">
           <g dangerouslySetInnerHTML={{ __html: MACARON }} />
-          <circle cx="797.7" cy="656.2" r="100" fill="none" stroke="#ffebc8" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" />
           <text x="797.7" textAnchor="middle" className="affiche-macaron">
             <tspan x="797.7" y="650">À VOS</tspan>
             <tspan x="797.7" y="689">NOTES !</tspan>
