@@ -24,7 +24,7 @@ function useCompte(cible,actif){var st=R.useState(actif&&!calme()?0:cible),v=st[
   R.useEffect(function(){if(!actif||calme()||cible==null){set(cible);return;}var d=900,t0=null,raf;function pas(ts){if(t0==null)t0=ts;var k=Math.min(1,(ts-t0)/d),e=1-Math.pow(1-k,3);set(cible*e);if(k<1)raf=requestAnimationFrame(pas);}raf=requestAnimationFrame(pas);return function(){cancelAnimationFrame(raf);};},[cible,actif]);return v;}
 function NoteChiffre(p){var t=p.taille||'l', vv=useCompte(p.valeur,!!p.compte);
   return h('div',{className:cx('mm-note-chiffre','mm-note-'+t)},h('span',{className:'note-'+t,'aria-label':p.compte?fmt(p.valeur):undefined},fmt(p.compte?Math.round(vv*10)/10:p.valeur)),p.surDix!==false?h('span',{className:'mm-sur'},'/10'):null,p.libelle?h('span',{className:'mm-note-lib'},p.libelle):null);}
-var CRIT={plats:['Plats','critere-plats'],originalite:['Originalité',null],ambiance:['Ambiance','critere-ambiance'],service:['Service','critere-service'],localisation:['Localisation','critere-localisation'],prix:['Prix','critere-prix']};
+var CRIT={plats:['Plats','critere-plats'],originalite:['Originalité',null],ambiance:['Ambiance','critere-ambiance'],service:['Service','critere-service'],localisation:['Localisation','critere-localisation'],prix:['Rapport qualité/prix','critere-prix']};
 function crotteHumeur(hu){return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='45 50 260 262' width='100%' height='100%'>"+CORPS+HUMEURS[hu]+"</svg>";}
 function Crottes(p){var v=p.valeur||0, lab=p.label, ref=R.useRef(null), drag=R.useRef(false), geste=R.useRef({mode:null}), t=p.taille||52;
   function at(x){var r=ref.current.getBoundingClientRect(); return Math.max(1,Math.min(10,Math.ceil((x-r.left)/r.width*10)));}
@@ -177,7 +177,7 @@ function YAller(p){var s=R.useState(!!p.ouvert),open=s[0],setOpen=s[1];
         app===k?h(Icone,{nom:'check',taille:20,label:'App actuelle'}):h(Icone,{nom:'caret-right',taille:20}));}),
       h('p',{className:'legende mm-muted mm-feuille-note'},'On retient ton choix pour la prochaine fois.'),
       h(Bouton,{variante:'discret',pleineLargeur:true,onClick:function(){setOpen(false);}},'Annuler')):null);}
-var CRITS=[['plats','Plats'],['originalite','Originalité'],['ambiance','Ambiance'],['service','Service'],['localisation','Localisation'],['prix','Prix']];
+var CRITS=[['plats','Plats'],['originalite','Originalité'],['ambiance','Ambiance'],['service','Service'],['localisation','Localisation'],['prix','Rapport qualité/prix']];
 function moyenne(n){var v=CRITS.map(function(c){return n[c[0]];}).filter(function(x){return x!=null;});return v.length?v.reduce(function(a,b){return a+b;},0)/v.length:null;}
 function Revelation(p){var notes=p.notes||[], ind=notes.map(function(n){return n.criteres?moyenne(n.criteres):null;}), ok=ind.filter(function(v){return v!=null;}), manque=notes.filter(function(n){return !n.criteres;}), resto=ok.length?ok.reduce(function(a,b){return a+b;},0)/ok.length:null, d=distinctionPour(resto);
   return h('section',{className:'mm-revel','aria-label':'Révélation des notes'},

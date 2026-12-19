@@ -14,7 +14,7 @@ describe('notes', () => {
 
   it('dit ce qui manque', () => {
     expect(phraseManquants({ ...complete, service: null })).toBe('Il manque le service');
-    expect(phraseManquants({ plats: 9, originalite: 7, ambiance: 8 })).toBe('Il manque le service et le prix');
+    expect(phraseManquants({ plats: 9, originalite: 7, ambiance: 8 })).toBe('Il manque le service et le rapport qualité/prix');
     expect(phraseManquants({ plats: 9 })).toBe('Il manque 4 critères');
     expect(phraseManquants(complete)).toBeNull();
   });

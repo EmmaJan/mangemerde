@@ -149,7 +149,7 @@ export function Noter({ id }: { id: string }) {
       </main>
 
       <div className="barre-action relevee">
-        <div className="flex items-center justify-between gap-(--space-3)">
+        <div className="flex flex-col gap-0.5">
           <span className="corps-fort whitespace-nowrap">{faits} critère{faits > 1 ? 's' : ''} sur 6</span>
           {manque && <span className="legende une-ligne text-(--ink-muted)">{manque}</span>}
         </div>

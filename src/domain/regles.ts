@@ -12,7 +12,7 @@ export const LIBELLES: Record<CritereNom, string> = {
   ambiance: "l'ambiance",
   service: 'le service',
   localisation: 'la localisation',
-  prix: 'le prix'
+  prix: 'le rapport qualité/prix'
 };
 
 export type Criteres = Partial<Record<CritereNom, number | null>>;
@@ -32,7 +32,7 @@ export function criteresManquants(c: Criteres): CritereNom[] {
 
 export const peutValider = (c: Criteres) => criteresManquants(c).length === 0;
 
-/** « Il manque le service », « Il manque le service et le prix », « Il manque 3 critères ». */
+/** « Il manque le service », « Il manque le service et le rapport qualité/prix », « Il manque 3 critères ». */
 export function phraseManquants(c: Criteres): string | null {
   const m = criteresManquants(c).map((k) => LIBELLES[k]);
   if (m.length === 0) return null;
