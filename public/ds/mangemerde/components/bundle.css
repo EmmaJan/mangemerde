@@ -481,3 +481,11 @@ textarea.mm-input { min-height: 120px; resize: vertical; }
 .mm-mache { transform-box: fill-box; transform-origin: 50% 50%; animation: mm-mache 3.2s infinite; }
 @keyframes mm-mache { 0%, 54%, 100% { transform: scale(1, .35); } 9%, 27%, 45% { transform: scale(.9, 1.05); } 18%, 36% { transform: scale(1.05, .3); } }
 @media (prefers-reduced-motion: reduce) { .mm-mache { animation: none; } }
+/* … et perd des miettes à chaque coup de mâchoire. */
+.mm-miette { opacity: 0; animation: mm-miette 3.2s infinite ease-in; }
+.mm-miette-2 { animation-delay: .58s; }
+.mm-miette-3 { animation-delay: 1.15s; }
+@keyframes mm-miette { 0%, 8% { opacity: 0; transform: translate(0, 0); } 10% { opacity: 1; } 30% { opacity: 1; transform: translate(8px, 62px); } 36%, 100% { opacity: 0; transform: translate(10px, 72px); } }
+.mm-miette-2 { animation-name: mm-miette-g; }
+@keyframes mm-miette-g { 0%, 8% { opacity: 0; transform: translate(0, 0); } 10% { opacity: 1; } 30% { opacity: 1; transform: translate(-10px, 58px); } 36%, 100% { opacity: 0; transform: translate(-12px, 68px); } }
+@media (prefers-reduced-motion: reduce) { .mm-miette { display: none; } }
