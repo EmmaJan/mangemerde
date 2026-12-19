@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { messageRecherche } from '../lib/erreurs';
 import type { Lieu, Regime, Resto } from '../data';
-import { aujourdhui, initiale } from '../domain/regles';
-import { Avatar, BasculeVue, Bouton, Icone, Message, RechercheResto, Tag, type ResultatPlace } from '../ds';
+import { aujourdhui, initiale, listePrenoms } from '../domain/regles';
+import { BasculeVue, Bouton, Icone, Message, RechercheResto, Tag, type ResultatPlace } from '../ds';
 import { aller, useApp } from '../lib/app';
+import { TableIllustration } from './TableIllustration';
 
 type Choix = { type: 'liste'; resto: Resto } | { type: 'lieu'; lieu: Lieu; regime: Regime | null };
 
@@ -18,6 +19,7 @@ export function ATable() {
   const requete = useRef(0);
   const [cleRecherche, setCleRecherche] = useState(0);
   const [chercher, setChercher] = useState(false);
+  const [etape, setEtape] = useState<'intro' | 'choix'>('intro');
   const zoneRecherche = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!chercher) return;
@@ -85,26 +87,43 @@ export function ATable() {
   const choisiId = choix?.type === 'liste' ? choix.resto.id : null;
   const pret = choix !== null && (choix.type === 'liste' || choix.regime !== null);
 
+  const fermer = () => (history.length > 1 ? history.back() : aller(''));
+
+  if (etape === 'intro') return (
+    <>
+      <main className="ecran avec-action justify-center">
+        <div className="flex justify-end">
+          <button type="button" aria-label="Fermer" className="bouton-rond" onClick={fermer}>
+            <Icone nom="x" taille={22} />
+          </button>
+        </div>
+        <div className="flex flex-1 flex-col justify-center gap-(--space-5)">
+          <TableIllustration profils={profils} />
+          <div className="flex flex-col items-center gap-(--space-2) text-center">
+            <h1 className="titre-1 text-(--brand)">À table !</h1>
+            <p className="corps text-(--ink-muted)">Aujourd'hui, avec {listePrenoms(profils.map((p) => p.prenom))}</p>
+          </div>
+        </div>
+      </main>
+      <div className="barre-action">
+        <Bouton pleineLargeur onClick={() => setEtape('choix')}>Commencer à noter</Bouton>
+      </div>
+    </>
+  );
+
   return (
     <>
       <main className="ecran avec-action pb-40!">
         <div className="flex items-center justify-between">
-          <h1 className="titre-1 text-(--brand)">À table !</h1>
-          <button type="button" aria-label="Fermer" className="bouton-rond" onClick={() => history.length > 1 ? history.back() : aller('')}>
+          <button type="button" aria-label="Retour" className="bouton-rond" onClick={() => setEtape('intro')}>
+            <Icone nom="arrow-left" taille={22} />
+          </button>
+          <button type="button" aria-label="Fermer" className="bouton-rond" onClick={fermer}>
             <Icone nom="x" taille={22} />
           </button>
         </div>
-        <div className="flex items-center gap-(--space-3)">
-          <div className="flex flex-none">
-            {profils.map((p, i) => (
-              <div key={p.id} className={i ? '-ml-3' : ''}><Avatar avatar={p.avatar} nom={p.prenom} taille={52} /></div>
-            ))}
-          </div>
-          <div className="flex min-w-0 flex-col">
-            <h2 className="titre-3">On note où ?</h2>
-            <span className="legende une-ligne text-(--ink-muted)">Aujourd'hui</span>
-          </div>
-        </div>
+        <h1 className="titre-2">On note où ?</h1>
+
         {aTester.length > 0 && !chercher && (
           <>
             <h2 className="titre-4">Dans votre liste « À tester »</h2>

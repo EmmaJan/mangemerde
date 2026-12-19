@@ -412,3 +412,8 @@
 .ligne-modif { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) 0;
   border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); text-align: left; cursor: pointer; }
 .bloc > h2 + .ligne-modif, .bloc > h2 + form .ligne-modif { border-top: 0; }
+
+/* Illustration « À table » : les crottes s'assoient l'une après l'autre. */
+.table-convive { animation: convive-assis .5s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes convive-assis { from { opacity: 0; transform: translateY(40px); } }
+@media (prefers-reduced-motion: reduce) { .table-convive { animation: none; } }
