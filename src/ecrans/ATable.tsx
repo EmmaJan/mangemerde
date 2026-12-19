@@ -4,7 +4,7 @@ import type { Lieu, Regime, Resto } from '../data';
 import { aujourdhui, initiale } from '../domain/regles';
 import { BasculeVue, Bouton, Icone, Message, RechercheResto, Tag, type ResultatPlace } from '../ds';
 import { aller, useApp } from '../lib/app';
-import { TableIllustration } from './TableIllustration';
+import { Macaron, TableIllustration } from './TableIllustration';
 import { ENSEIGNE } from './enseigne';
 
 type Choix = { type: 'liste'; resto: Resto } | { type: 'lieu'; lieu: Lieu; regime: Regime | null };
@@ -100,9 +100,10 @@ export function ATable() {
         </button>
       </div>
       <section className="affiche-panneau">
-        <div className="flex flex-1 flex-col justify-evenly gap-(--space-3)">
-          <h1 className="affiche-titre">À table !</h1>
+        <Macaron />
+        <div className="flex flex-1 flex-col justify-center gap-(--space-4)">
           <TableIllustration profils={profils} />
+          <h1 className="affiche-titre">À table !</h1>
         </div>
         <div className="flex flex-col gap-(--space-3)">
           <Bouton pleineLargeur onClick={() => setEtape('choix')}>Commencer à noter</Bouton>

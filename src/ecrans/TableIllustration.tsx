@@ -3,10 +3,10 @@ import { Mascotte } from '../ds';
 import { MACARON, TABLE } from './tableLive';
 
 // Zone de l'affiche reprise (coordonnées du fichier source) : du macaron jusqu'aux pieds de la table.
-const X0 = 110, Y0 = 520, L = 860, H = 880;
+const X0 = 116, Y0 = 680, L = 892, H = 720;
 const VB = `${X0} ${Y0} ${L} ${H}`;
 // Place de chaque crotte dans l'affiche : centre horizontal, bas du corps.
-const PLACES3 = [{ x: 262, y: 1222 }, { x: 581, y: 978 }, { x: 898, y: 1222 }];
+const PLACES3 = [{ x: 262, y: 1180 }, { x: 581, y: 990 }, { x: 898, y: 1180 }];
 const PLACES2 = [PLACES3[0], PLACES3[2]];
 const LARGEUR = 272;
 const SOL = 1318;
@@ -17,23 +17,14 @@ export function TableIllustration({ profils }: { profils: Profil[] }) {
   return (
     <div className="affiche-table" aria-hidden>
       <svg viewBox={VB} className="affiche-calque">
-        <g className="affiche-macaron-g">
-        <g dangerouslySetInnerHTML={{ __html: MACARON }} />
-        <text x="787" y="648" textAnchor="middle" className="affiche-macaron">
-          <tspan x="787">À VOS</tspan><tspan x="787" dy="44">NOTES !</tspan>
-        </text>
-        </g>
-      </svg>
-      <svg viewBox={VB} className="affiche-calque">
         {profils.slice(0, 3).map((p, i) => {
           const { x, y } = places[i];
           const centre = y < 1050;
-          const haut = y - 34, bas = centre ? y + 110 : SOL;
-          return (
-            <g key={p.id} className="affiche-pattes" style={{ animationDelay: `${300 + i * 160}ms` }}>
-              <g fill="none" stroke="#d34b32" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
-                <path d={`M${x - 30} ${haut} L${x - 42} ${bas} l-20 0`} />
-                <path d={`M${x + 30} ${haut} L${x + 42} ${bas} l20 0`} />
+                    return (
+            <g key={p.id} className="affiche-pattes" style={{ animationDelay: `${200 + i * 160}ms` }}>
+              <g fill="#ffebc8" stroke="#d34b32" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+                <path fill="none" d={`M${x - 62} ${y - 6} L${x - 76} ${SOL} M${x + 62} ${y - 6} L${x + 76} ${SOL} M${x - 70} ${(y + SOL) / 2 + 14} L${x + 70} ${(y + SOL) / 2 + 14}`} />
+                <rect x={x - 96} y={y - 38} width="192" height="34" rx="14" />
               </g>
               <text x={centre ? 552 : x} y={SOL + 52} textAnchor="middle" className="affiche-nom">{p.prenom}</text>
             </g>
@@ -57,5 +48,19 @@ export function TableIllustration({ profils }: { profils: Profil[] }) {
       })}
       <svg viewBox={VB} className="affiche-calque affiche-table-svg" dangerouslySetInnerHTML={{ __html: TABLE }} />
     </div>
+  );
+}
+
+/** Macaron « À vos notes ! », repris de l'affiche. */
+export function Macaron() {
+  return (
+    <svg viewBox="628 512 320 292" className="affiche-macaron-svg" aria-hidden>
+      <g className="affiche-macaron-g">
+        <g dangerouslySetInnerHTML={{ __html: MACARON }} />
+        <text x="787" y="648" textAnchor="middle" className="affiche-macaron">
+          <tspan x="787">À VOS</tspan><tspan x="787" dy="44">NOTES !</tspan>
+        </text>
+      </g>
+    </svg>
   );
 }
