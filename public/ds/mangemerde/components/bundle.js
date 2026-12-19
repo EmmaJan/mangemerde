@@ -96,7 +96,11 @@ function BarreOnglets(p){var a=p.actif||'carte';
     h('nav',{className:'mm-onglets','aria-label':'Navigation principale'},ONG.map(function(o){var on=o[0]===a;
       return h('button',{key:o[0],type:'button',className:cx('mm-onglet',on&&'mm-onglet-actif'),'aria-current':on?'page':undefined,onClick:function(){p.onChange&&p.onChange(o[0]);}},
         h(Icone,{nom:o[2],taille:24}),h('span',{className:'mm-onglet-lib'},o[1]));})),
-    h('button',{type:'button',className:'mm-noter','aria-label':'Noter un resto'+(p.aNoter?' (une note t’attend)':''),onClick:function(){p.onTable&&p.onTable();}},h(Icone,{nom:'ardoise',taille:32}),p.aNoter?h('span',{className:'mm-noter-pastille','aria-hidden':true}):null));}
+    h('button',{type:'button',className:'mm-noter','aria-label':'Noter un resto'+(p.aNoter?' (une note t’attend)':''),onClick:function(){p.onTable&&p.onTable();}},
+      h('span',{className:'mm-noter-crotte','aria-hidden':true,dangerouslySetInnerHTML:{__html:crotteLive()}}),
+      // Le badge « en direct » : son point pulse quand une note t'attend (c'est l'unique rappel de l'app).
+      h('span',{className:cx('mm-noter-live',p.aNoter&&'mm-noter-live-attente'),'aria-hidden':true},h('i',{className:'mm-noter-point'}),h('span',{className:'mm-noter-mot'},'LIVE'))));}
+function crotteLive(){return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='45 50 260 262' width='100%' height='100%'>"+CORPS.replace(/#d34b32/g,'var(--on-action)')+HUMEURS.neutre.replace(/#fff/g,'var(--action)').replace(/#d34b32/g,'var(--on-action)')+"</svg>";}
 var ETAT={attente:'En train de noter',masquee:'A noté',revelee:'Note révélée'};
 function arc(cx,cy,r,a0,a1){var p0=[cx+r*Math.cos(a0),cy+r*Math.sin(a0)],p1=[cx+r*Math.cos(a1),cy+r*Math.sin(a1)];return 'M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A'+r+' '+r+' 0 0 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2);}
 function Anneau(p){var n=p.total||6,f=p.faits||0,segs=[],g=0.22,step=2*Math.PI/n;

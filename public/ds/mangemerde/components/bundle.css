@@ -440,3 +440,17 @@ textarea.mm-input { min-height: 120px; resize: vertical; }
 .mm-mascotte { transform-origin: 50% 90%; animation: mm-mascotte-pop 420ms var(--courbe-rebond, cubic-bezier(.34,1.56,.64,1)) both; }
 @keyframes mm-mascotte-pop { 0% { transform: scale(.85, 1.12); } 55% { transform: scale(1.08, .92); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .mm-mascotte { animation: none; } }
+
+/* Bouton central : la crotte en direct. Le badge LIVE chevauche le bord haut du rond. */
+.mm-noter { position: relative; overflow: visible; }
+.mm-noter-crotte { display: block; width: 40px; height: 40px; margin-top: 4px; }
+.mm-noter-live { position: absolute; left: 50%; top: 0; transform: translate(-50%, -45%);
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  height: 17px; padding: 0 6.5px 0 6px; box-sizing: border-box; border-radius: 999px;
+  background: var(--on-action); border: 2px solid var(--action); color: var(--action); }
+.mm-noter-point { display: block; flex: none; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+/* Texte centré au pixel : hauteur de ligne = taille de police, approche finale compensée. */
+.mm-noter-mot { display: block; font: 800 9px/9px var(--font-texte); letter-spacing: .06em; margin-right: -.06em; padding-top: .75px; }
+.mm-noter-live-attente .mm-noter-point { animation: mm-live-pouls 1.4s ease-in-out infinite; }
+@keyframes mm-live-pouls { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .mm-noter-live-attente .mm-noter-point { animation: none; } }
