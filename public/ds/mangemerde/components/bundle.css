@@ -40,7 +40,7 @@ body { margin: 0; background: var(--surface); color: var(--ink); font-family: va
 .mm-crit-nom { flex: 1; color: var(--ink); }
 .mm-facult { color: var(--ink-muted); }
 .mm-crit-val { color: var(--brand); min-width: 1.5em; text-align: right; }
-.mm-crottes { display: flex; justify-content: space-between; gap: var(--space-1); width: 100%; max-width: 320px; touch-action: none; cursor: pointer; border-radius: var(--radius-md); user-select: none; -webkit-user-select: none; }
+.mm-crottes { display: flex; justify-content: space-between; gap: var(--space-1); width: 100%; max-width: 320px; touch-action: pan-y; cursor: pointer; border-radius: var(--radius-md); user-select: none; -webkit-user-select: none; }
 .mm-crotte { display: grid; place-items: center; flex: none; }
 .mm-crotte img { width: 100%; height: auto; display: block; pointer-events: none; transition: transform var(--duree-rapide) var(--courbe-rebond); }
 .mm-crotte-pleine img, .mm-crotte-moitie img { transform: scale(1.06); }
@@ -454,3 +454,6 @@ textarea.mm-input { min-height: 120px; resize: vertical; }
 .mm-noter-live-attente .mm-noter-point { animation: mm-live-pouls 1.4s ease-in-out infinite; }
 @keyframes mm-live-pouls { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .mm-noter-live-attente .mm-noter-point { animation: none; } }
+
+.mm-crotte-humeur { position: absolute; inset: 0; display: block; }
+.mm-crotte > img { position: absolute; inset: 0; width: 100%; height: 100%; }

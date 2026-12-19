@@ -144,8 +144,11 @@ export function Noter({ id }: { id: string }) {
             {/* Étape facultative, juste avant de valider : des photos de la sortie. */}
             {d && (
               <section className="flex flex-col gap-(--space-2)" aria-label="Photos de la sortie">
-                <BoutonPhoto sortieId={d.sortie.id} recharger={rechargerSortie} variante="zone" libelle="Ajouter des photos" />
-                {d.photos.length > 0 && <Photos photos={d.photos} profils={profils} recharger={rechargerSortie} />}
+                {/* Sans photo : une grande zone. Dès la première, une rangée qui défile, avec « Ajouter » en tête. */}
+                {d.photos.length === 0
+                  ? <BoutonPhoto sortieId={d.sortie.id} recharger={rechargerSortie} variante="zone" libelle="Ajouter des photos" />
+                  : <Photos photos={d.photos} profils={profils} recharger={rechargerSortie} croix
+                      ajout={<BoutonPhoto sortieId={d.sortie.id} recharger={rechargerSortie} variante="tuile" />} />}
               </section>
             )}
             <div className="grid grid-cols-2 gap-(--space-2)">

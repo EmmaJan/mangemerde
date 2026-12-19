@@ -53,7 +53,7 @@ export declare function CodeConnexion(props: CodeConnexionProps): React.ReactEle
 export declare function InstallerApp(): React.ReactElement;
 export interface CarteSortieProps { jour?: string; mois?: string; nom: string; note?: number; aNoter?: boolean }
 export declare function CarteSortie(props: CarteSortieProps): React.ReactElement;
-export interface AvatarValeur { accessoire: 'classique' | 'toque' | 'casquette' | 'casque' | 'couronne' | 'magicien' | 'sorcier' | 'tricorne' | 'viking'; couleur: 'rose' | 'orange' | 'sauge' | 'sable' | 'foret'; /** Absente : neutre. */ humeur?: 'neutre' | 'reflexion' | 'blase' | 'stupide' | 'choque' | 'inquiet' | 'triste' | 'colere' | 'mort' }
+export interface AvatarValeur { accessoire: 'classique' | 'toque' | 'casquette' | 'casque' | 'couronne' | 'magicien' | 'sorcier' | 'tricorne' | 'viking'; couleur: 'rose' | 'orange' | 'sauge' | 'sable' | 'foret'; /** Absente : neutre. */ humeur?: 'neutre' | 'ravie' | 'reflexion' | 'blase' | 'stupide' | 'choque' | 'inquiet' | 'triste' | 'colere' | 'mort' }
 export interface AvatarProps { avatar?: AvatarValeur; nom?: string; taille?: number; className?: string }
 export declare function Avatar(props: AvatarProps): React.ReactElement;
 export interface ChoixAvatarProps { /** false : sans le grand aperçu (quand l'écran montre déjà l'avatar). */ apercu?: boolean; nom?: string; valeur?: AvatarValeur; prises?: Partial<Record<AvatarValeur['couleur'], string>>; onChange?: (v: AvatarValeur) => void }

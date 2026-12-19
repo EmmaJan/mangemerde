@@ -74,7 +74,7 @@ function Statuts({ d }: { d: DonneesSortie }) {
 }
 
 export function BoutonPhoto({ sortieId, recharger, variante, libelle = 'Ajouter une photo' }: {
-  sortieId: string; recharger: () => Promise<void>; variante: 'grand' | 'discret' | 'zone'; libelle?: string;
+  sortieId: string; recharger: () => Promise<void>; variante: 'grand' | 'discret' | 'zone' | 'tuile'; libelle?: string;
 }) {
   const { store } = useApp();
   const [envoi, setEnvoi] = useState(false);
@@ -99,6 +99,15 @@ export function BoutonPhoto({ sortieId, recharger, variante, libelle = 'Ajouter 
   }
 
   const input = <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => void surFichiers(e)} disabled={envoi} />;
+  if (variante === 'tuile') {
+    return (
+      <label className="flex h-26 w-28 cursor-pointer flex-col items-center justify-center gap-(--space-1) rounded-(--radius-md) border-2 border-dashed border-(--line-strong) bg-(--surface) text-(--brand) has-focus-visible:outline-3 has-focus-visible:outline-(--focus-ring)">
+        {input}
+        <Icone nom={envoi ? 'camera' : 'plus'} taille={24} />
+        <span className="legende text-(--ink)">{envoi ? 'Envoi…' : 'Ajouter'}</span>
+      </label>
+    );
+  }
   if (variante === 'zone') {
     // Zone de dépôt : un tap ouvre l'appareil photo ou la galerie, et sur ordinateur on peut y glisser des images.
     return (
@@ -132,18 +141,28 @@ export function BoutonPhoto({ sortieId, recharger, variante, libelle = 'Ajouter 
   );
 }
 
-export function Photos({ photos, profils, inclinees, recharger }: {
+export function Photos({ photos, profils, inclinees, recharger, ajout, croix }: {
   photos: Photo[]; profils: Profil[]; inclinees?: boolean;
   /** Donné quand l'écran permet de gérer ses photos : toucher une de ses photos l'ouvre, avec « Supprimer ». */
   recharger?: () => Promise<void>;
+  /** Tuile placée en tête de rangée (ex. « Ajouter »), de la taille d'une photo. */
+  ajout?: React.ReactNode;
+  /** Une croix sur mes photos pour les retirer d'un geste. */
+  croix?: boolean;
 }) {
-  const { moi } = useApp();
+  const { moi, store } = useApp();
   const [ouverte, setOuverte] = useState<Photo | null>(null);
-  if (photos.length === 0) return null;
+  const [retrait, setRetrait] = useState<string | null>(null);
+  if (photos.length === 0 && !ajout) return null;
+  async function retirer(id: string) {
+    setRetrait(id);
+    try { await store.supprimerPhoto(id); } finally { setRetrait(null); void recharger?.(); }
+  }
   const angles = [-3, 2, -2];
   return (
     <>
-      <div className="-mx-(--space-4) flex snap-x gap-(--space-2) overflow-x-auto px-(--space-4) py-(--space-1)">
+      <div className="-mx-(--space-4) flex snap-x gap-(--space-2) overflow-x-auto px-(--space-4) py-(--space-2)">
+        {ajout && <div className="flex-none snap-start">{ajout}</div>}
         {photos.map((p, i) => {
           const autrice = profils.find((x) => x.id === p.userId)?.prenom;
           const gerable = recharger && peutSupprimerPhoto(p, moi.id);
@@ -154,9 +173,15 @@ export function Photos({ photos, profils, inclinees, recharger }: {
           return (
             <figure key={p.id} className="relative m-0 flex-none snap-start"
               style={inclinees ? { transform: `rotate(${angles[i % 3]}deg)` } : undefined}>
-              {gerable
+              {gerable && !croix
                 ? <button type="button" className="block" aria-label="Ouvrir ta photo" onClick={() => setOuverte(p)}>{image}</button>
                 : image}
+              {gerable && croix && (
+                <button type="button" aria-label="Retirer cette photo" disabled={retrait === p.id} onClick={() => void retirer(p.id)}
+                  className="absolute -right-1.5 -top-1.5 grid size-8 place-items-center rounded-full border-2 border-(--surface-raised) bg-(--ink) text-(--surface-raised) disabled:opacity-50">
+                  <Icone nom="x" taille={14} />
+                </button>
+              )}
               {p.enAttente && <figcaption className="micro absolute inset-x-0 bottom-1 text-center">Envoi…</figcaption>}
             </figure>
           );

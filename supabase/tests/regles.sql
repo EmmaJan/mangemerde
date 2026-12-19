@@ -169,7 +169,14 @@ set role authenticated;
 set request.jwt.claim.sub = :M;
 update profiles set avatar = 'viking', humeur = 'blase' where id = auth.uid(); -- 1 ligne
 update profiles set avatar = 'beret' where id = auth.uid();                   -- ERREUR attendue (accessoire retiré)
-update profiles set humeur = 'ravie' where id = auth.uid();                   -- ERREUR attendue (humeur inconnue)
+update profiles set humeur = 'hilare' where id = auth.uid();                   -- ERREUR attendue (humeur inconnue)
 update profiles set humeur = 'mort' where id <> auth.uid();                   -- 0 ligne (le profil des autres)
+reset role;
+reset request.jwt.claim.sub;
+-- 0013 humeur ravie
+set role authenticated;
+set request.jwt.claim.sub = :M;
+update profiles set humeur = 'ravie' where id = auth.uid();   -- 1 ligne
+update profiles set humeur = 'extase' where id = auth.uid();  -- ERREUR attendue (humeur inconnue)
 reset role;
 reset request.jwt.claim.sub;
