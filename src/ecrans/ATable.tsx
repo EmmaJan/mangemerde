@@ -17,6 +17,12 @@ export function ATable() {
   const [occupee, setOccupee] = useState(false);
   const requete = useRef(0);
   const [cleRecherche, setCleRecherche] = useState(0);
+  const [chercher, setChercher] = useState(false);
+  const zoneRecherche = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!chercher) return;
+    zoneRecherche.current?.querySelector('input')?.focus({ preventScroll: true });
+  }, [chercher]);
 
   const date = aujourdhui();
   const testes = new Set(sorties.map((s) => s.restaurantId));
@@ -81,7 +87,7 @@ export function ATable() {
 
   return (
     <>
-      <main className="ecran avec-action">
+      <main className="ecran avec-action pb-40!">
         <div className="flex items-center justify-between">
           <h1 className="titre-1 text-(--brand)">À table !</h1>
           <button type="button" aria-label="Fermer" className="bouton-rond" onClick={() => history.length > 1 ? history.back() : aller('')}>
@@ -99,23 +105,7 @@ export function ATable() {
             <span className="legende une-ligne text-(--ink-muted)">Aujourd'hui</span>
           </div>
         </div>
-        <RechercheResto key={cleRecherche} valeur={texte} resultats={affiches}
-          onRecherche={setTexte} onChoix={choisirLieu} />
-
-        {erreur && <Message ton="erreur">{erreur}</Message>}
-
-        {choix?.type === 'lieu' && (
-          <div className="flex flex-col gap-(--space-3)">
-            <LigneChoix nom={choix.lieu.nom} detail={choix.lieu.quartier ?? choix.lieu.adresse} regime={choix.regime} choisi onClick={() => setChoix(null)} />
-            {!choix.lieu.regime && (
-              <BasculeVue label="Végé ou vegan ?" valeur={choix.regime ?? ''}
-                options={[['Végé', 'Végé'], ['Vegan', 'Vegan']]}
-                onChange={(v) => setChoix({ ...choix, regime: v as Regime })} />
-            )}
-          </div>
-        )}
-
-        {aTester.length > 0 && (
+        {aTester.length > 0 && !chercher && (
           <>
             <h2 className="titre-4">Dans votre liste « À tester »</h2>
             <div className="flex flex-col gap-(--space-2)">
@@ -129,6 +119,30 @@ export function ATable() {
               })}
             </div>
           </>
+        )}
+        {aTester.length > 0 && !chercher ? (
+          <Bouton variante="secondaire" pleineLargeur icone="search" onClick={() => setChercher(true)}>Pas dans la liste</Bouton>
+        ) : (
+          <div ref={zoneRecherche} className="flex flex-col gap-(--space-3)">
+            {aTester.length > 0 && (
+              <button type="button" className="legende self-start text-(--ink-muted) underline" onClick={() => setChercher(false)}>Revenir à la liste</button>
+            )}
+          <RechercheResto key={cleRecherche} valeur={texte} resultats={affiches}
+            onRecherche={setTexte} onChoix={choisirLieu} />
+
+          {erreur && <Message ton="erreur">{erreur}</Message>}
+
+          {choix?.type === 'lieu' && (
+            <div className="flex flex-col gap-(--space-3)">
+              <LigneChoix nom={choix.lieu.nom} detail={choix.lieu.quartier ?? choix.lieu.adresse} regime={choix.regime} choisi onClick={() => setChoix(null)} />
+              {!choix.lieu.regime && (
+                <BasculeVue label="Végé ou vegan ?" valeur={choix.regime ?? ''}
+                  options={[['Végé', 'Végé'], ['Vegan', 'Vegan']]}
+                  onChange={(v) => setChoix({ ...choix, regime: v as Regime })} />
+              )}
+            </div>
+          )}
+          </div>
         )}
       </main>
 
