@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { messageRecherche } from '../lib/erreurs';
 import type { Lieu, Regime, Resto } from '../data';
-import { aujourdhui, initiale, listePrenoms } from '../domain/regles';
+import { aujourdhui, initiale } from '../domain/regles';
 import { Avatar, BasculeVue, Bouton, Icone, Message, RechercheResto, Tag, type ResultatPlace } from '../ds';
 import { aller, useApp } from '../lib/app';
 
@@ -83,20 +83,22 @@ export function ATable() {
     <>
       <main className="ecran avec-action">
         <div className="flex items-center justify-between">
-          <h1 className="titre-1 text-(--brand)">On est où ?</h1>
+          <h1 className="titre-1 text-(--brand)">À table !</h1>
           <button type="button" aria-label="Fermer" className="bouton-rond" onClick={() => history.length > 1 ? history.back() : aller('')}>
             <Icone nom="x" taille={22} />
           </button>
         </div>
-        <div className="-mt-(--space-2) flex items-center gap-(--space-2)">
-          <div className="flex">
+        <div className="flex items-center gap-(--space-3)">
+          <div className="flex flex-none">
             {profils.map((p, i) => (
-              <div key={p.id} className={i ? '-ml-1.5' : ''}><Avatar avatar={p.avatar} nom={p.prenom} taille={28} /></div>
+              <div key={p.id} className={i ? '-ml-3' : ''}><Avatar avatar={p.avatar} nom={p.prenom} taille={52} /></div>
             ))}
           </div>
-          <span className="legende une-ligne text-(--ink-muted)">Aujourd'hui, avec {listePrenoms(profils.map((p) => p.prenom))}</span>
+          <div className="flex min-w-0 flex-col">
+            <h2 className="titre-3">On note où ?</h2>
+            <span className="legende une-ligne text-(--ink-muted)">Aujourd'hui</span>
+          </div>
         </div>
-
         <RechercheResto key={cleRecherche} valeur={texte} resultats={affiches}
           onRecherche={setTexte} onChoix={choisirLieu} />
 
