@@ -26,6 +26,8 @@ export function Noter({ id }: { id: string }) {
   const [envoiPhotos, setEnvoiPhotos] = useState(0);
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupee, setOccupee] = useState(false);
+  /** Note déjà validée, retouchée avant la révélation : on enregistre, sans repasser par la validation. */
+  const [retouche, setRetouche] = useState(false);
   const minuteur = useRef<ReturnType<typeof setTimeout>>(undefined);
   const restoId = d?.resto.id;
 
@@ -33,7 +35,13 @@ export function Noter({ id }: { id: string }) {
   useEffect(() => {
     if (!restoId || b) return;
     void store.monBrouillon(restoId).then((serveur) => {
-      if (serveur?.valideeLe) { aller(`sortie/${id}`, true); return; }
+      if (serveur?.valideeLe) {
+        if (!d?.etat.peutModifierMaNote) { aller(`sortie/${id}`, true); return; }
+        setRetouche(true);
+        setB({ criteres: serveur.criteres, commentaire: serveur.commentaire, maj: 0 });
+        setMot(Boolean(serveur.commentaire));
+        return;
+      }
       const local = lireLocal(restoId, moi.id);
       const choisi = local ?? { criteres: serveur?.criteres ?? {}, commentaire: serveur?.commentaire ?? null, maj: 0 };
       setB(choisi);
@@ -42,7 +50,7 @@ export function Noter({ id }: { id: string }) {
       const local = lireLocal(restoId, moi.id);
       setB(local ?? { criteres: {}, commentaire: null, maj: 0 });
     });
-  }, [restoId, store, moi.id, id, b]);
+  }, [restoId, store, moi.id, id, b, d?.etat.peutModifierMaNote]);
 
   const envoyer = useCallback(async (br: Brouillon) => {
     if (!restoId) return;
@@ -56,6 +64,7 @@ export function Noter({ id }: { id: string }) {
     if (!b || !restoId) return;
     const nouveau = { ...b, ...maj, maj: Date.now() };
     setB(nouveau);
+    if (retouche) return;
     localStorage.setItem(cle(restoId, moi.id), JSON.stringify(nouveau));
     clearTimeout(minuteur.current);
     minuteur.current = setTimeout(() => void envoyer(nouveau).catch(() => { /* gardé sur le téléphone */ }), 600);
@@ -82,6 +91,20 @@ export function Noter({ id }: { id: string }) {
     } catch {
       setErreur("Pas de réseau : ta note est gardée sur le téléphone. Valide-la quand le réseau revient.");
       setConfirmer(false);
+      setOccupee(false);
+    }
+  }
+
+  async function enregistrerRetouche() {
+    if (!b) return;
+    setOccupee(true);
+    setErreur(null);
+    try {
+      await envoyer(b);
+      await rechargerApp();
+      aller(`sortie/${id}`, true);
+    } catch {
+      setErreur("La note n'a pas pu changer : soit pas de réseau, soit les notes viennent d'être révélées.");
       setOccupee(false);
     }
   }
@@ -130,7 +153,9 @@ export function Noter({ id }: { id: string }) {
           <span className="corps-fort whitespace-nowrap">{faits} critère{faits > 1 ? 's' : ''} sur 6</span>
           {manque && <span className="legende une-ligne text-(--ink-muted)">{manque}</span>}
         </div>
-        <Bouton pleineLargeur disabled={!pret} onClick={() => setConfirmer(true)}>Valider ma note</Bouton>
+        {retouche
+          ? <Bouton pleineLargeur disabled={!pret || occupee} onClick={() => void enregistrerRetouche()}>Enregistrer</Bouton>
+          : <Bouton pleineLargeur disabled={!pret} onClick={() => setConfirmer(true)}>Valider ma note</Bouton>}
       </div>
 
       {confirmer && (
@@ -141,7 +166,7 @@ export function Noter({ id }: { id: string }) {
               <h2 id="valider-titre" className="titre-3">Valider ta note ?</h2>
               <NoteChiffre valeur={noteIndividuelle(b.criteres) ?? 0} taille="m" />
             </div>
-            <p className="corps">Une fois validée, elle ne pourra plus changer.</p>
+            <p className="corps">Tu pourras encore la retoucher jusqu'à la révélation.</p>
             {/* Étape facultative, juste avant de valider : des photos de la sortie. */}
             {d && (
               <section className="flex flex-col gap-(--space-2)" aria-label="Photos de la sortie">

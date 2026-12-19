@@ -100,6 +100,8 @@ export interface EtatRevelation {
   peutRevelerQuandMeme: boolean;
   /** Celles qui n'ont pas encore validé. */
   manquantes: string[];
+  /** Ma note validée se modifie encore : la sortie n'est pas révélée. Même règle en base (0015). */
+  peutModifierMaNote: boolean;
 }
 
 /**
@@ -121,7 +123,8 @@ export function etatRevelation(
     complete,
     revelee: moiValidee && (complete || reveleeLe !== null),
     peutRevelerQuandMeme: moiValidee && !complete && reveleeLe === null && validees.size >= membres.length - 1,
-    manquantes
+    manquantes,
+    peutModifierMaNote: moiValidee && !complete && reveleeLe === null
   };
 }
 

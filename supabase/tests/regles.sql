@@ -23,7 +23,9 @@ set request.jwt.claim.sub = :E;
 update ratings set validee_le = now() where user_id = auth.uid();
 select count(*) as emma_voit from ratings;                          -- 1
 select * from statuts_notes((select id from restaurants));
-update ratings set plats = 3 where user_id = auth.uid();            -- ERREUR attendue (définitive)
+update ratings set plats = 8 where user_id = auth.uid();            -- 1 ligne (pas encore révélée : 0015)
+update ratings set validee_le = null where user_id = auth.uid();    -- ERREUR attendue (ne se dévalide pas)
+update ratings set plats = null where user_id = auth.uid();         -- ERREUR attendue (incomplete)
 select reveler_quand_meme((select id from visits));                 -- ERREUR attendue (2 sur 3)
 -- Mel complète et valide
 set request.jwt.claim.sub = :M;
@@ -31,6 +33,7 @@ update ratings set originalite=9, ambiance=8, service=9, prix=8, validee_le = no
 select count(*) as mel_voit_avant_revel from ratings;               -- 1
 select reveler_quand_meme((select id from visits));                 -- ok
 select count(*) as mel_voit_apres_revel from ratings;               -- 2
+update ratings set plats = 5 where user_id = auth.uid();            -- ERREUR attendue (révélée : définitive)
 set request.jwt.claim.sub = :D;
 select count(*) as dd_voit from ratings;                            -- 0
 insert into ratings (restaurant_id, plats, originalite, ambiance, service, prix, validee_le) select id, 9,5,9,9,9, now() from restaurants;

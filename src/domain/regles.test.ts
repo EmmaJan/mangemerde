@@ -66,6 +66,14 @@ describe('révélation', () => {
     expect(etatRevelation('emma', membres, st, null).peutRevelerQuandMeme).toBe(true);
     expect(etatRevelation('dd', membres, st, null).peutRevelerQuandMeme).toBe(false);
   });
+  it('ma note validée se modifie jusqu\'à la révélation', () => {
+    const deux = [s('emma', true), s('mel', true), s('dd', false)];
+    expect(etatRevelation('emma', membres, deux, null).peutModifierMaNote).toBe(true);
+    expect(etatRevelation('emma', membres, deux, '2026-12-19T20:00:00Z').peutModifierMaNote).toBe(false);
+    expect(etatRevelation('emma', membres, [s('emma', true), s('mel', true), s('dd', true)], null).peutModifierMaNote).toBe(false);
+    expect(etatRevelation('dd', membres, deux, null).peutModifierMaNote).toBe(false);
+  });
+
 
   it('après « Révéler quand même », celle qui n’a pas noté ne voit rien', () => {
     const st = [s('emma', true), s('mel', true), s('dd', false)];

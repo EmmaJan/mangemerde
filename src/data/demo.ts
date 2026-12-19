@@ -209,7 +209,11 @@ export function creerStoreDemo(): Store {
       const moi = moiOuErreur();
       ecrire((b) => {
         const n = maNote(b, restaurantId, moi);
-        if (n?.valideeLe) throw new Error('Note déjà validée');
+        if (n?.valideeLe) {
+          const sortie = b.sorties.find((x) => x.restaurantId === restaurantId);
+          if (!etatRevelation(moi, b.profils.map((p) => p.id), statutsDe(b, restaurantId), sortie?.reveleeLe ?? null).peutModifierMaNote
+            || !peutValider(criteres)) throw new Error('Note révélée : définitive');
+        }
         if (n) Object.assign(n, { criteres, commentaire });
         else b.notes.push({ restaurantId, userId: moi, criteres, commentaire, valideeLe: null });
       });

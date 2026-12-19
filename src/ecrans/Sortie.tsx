@@ -324,10 +324,13 @@ function EnCours({ d, recharger }: { d: DonneesSortie; recharger: () => Promise<
             <Mascotte humeur="blase" taille={88} />
             <div className="flex flex-col gap-(--space-1)">
               <h1 className={manquantes.length > 1 ? 'titre-3' : 'titre-2'}>Plus que {listePrenoms(manquantes.map((p) => p.prenom))}</h1>
-              <p className="corps text-(--ink-muted)">{nbValidees > 1 ? 'Vos notes restent cachées.' : "C'est dans la boîte, plus moyen de la recracher."}</p>
+              <p className="corps text-(--ink-muted)">{nbValidees > 1 ? 'Vos notes restent cachées.' : "C'est dans la boîte."}</p>
             </div>
           </div>
           <Statuts d={d} />
+          {d.etat.peutModifierMaNote && (
+            <Bouton variante="secondaire" pleineLargeur onClick={() => aller(`sortie/${d.sortie.id}/noter`)}>Modifier ma note</Bouton>
+          )}
           {d.etat.peutRevelerQuandMeme && manquantes[0] && (
             <RevelerQuandMeme manquante={{ nom: manquantes[0].prenom, avatar: manquantes[0].avatar }}
               onReveler={() => void store.revelerQuandMeme(d.sortie.id).then(() => { store.signaler(d.sortie.id); return recharger(); })} />
