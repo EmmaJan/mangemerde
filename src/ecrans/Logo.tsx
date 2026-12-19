@@ -4,7 +4,7 @@ import { asset } from '../ds';
 export function Logo() {
   return (
     <header className="flex justify-center pt-(--space-2)">
-      <img src={asset('principal-rouge')} alt="MangeMerde" className="h-9 w-auto" />
+      <img src={asset('principal-rouge')} alt="MangeMerde" className="h-12 w-auto" />
     </header>
   );
 }

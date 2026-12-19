@@ -127,7 +127,7 @@ function CarteGoogleMaps() {
       <div className="absolute inset-x-0 top-0 flex flex-col items-start gap-(--space-2) px-(--space-4) pt-[calc(var(--space-4)+env(safe-area-inset-top))]">
         {/* Sur la carte plein écran, le logo est posé sur une pastille pour rester lisible. */}
         <span className="rounded-(--radius-pill) bg-(--surface-raised) px-(--space-3) py-(--space-2) shadow-(--shadow-2)">
-          <img src={asset('principal-rouge')} alt="MangeMerde" className="h-6 w-auto" />
+          <img src={asset('principal-rouge')} alt="MangeMerde" className="h-8 w-auto" />
         </span>
         <Filtres options={[TESTES, A_TESTER, OUVERT]} actifs={actifs} onChange={setActifs} />
       </div>
