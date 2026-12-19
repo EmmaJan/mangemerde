@@ -10,6 +10,8 @@ const PLACES3 = [{ x: 262, y: 1180 }, { x: 581, y: 990 }, { x: 898, y: 1180 }];
 const PLACES2 = [PLACES3[0], PLACES3[2]];
 const LARGEUR = 272;
 const SOL = 1318;
+// La crotte s'enfonce un peu dans l'assise : le bas de l'image a une marge sous le corps.
+const ENFONCE = 14;
 
 /** Affiche « À table » : les crottes de la bande autour de la table, vue de dessus, macaron « À vos notes ! ». */
 export function TableIllustration({ profils }: { profils: Profil[] }) {
@@ -36,7 +38,7 @@ export function TableIllustration({ profils }: { profils: Profil[] }) {
         return (
           <div key={p.id} className="affiche-convive" style={{
             left: `${((pl.x - LARGEUR / 2 - X0) / L) * 100}%`,
-            bottom: `${((Y0 + H - pl.y) / H) * 100}%`,
+            bottom: `${((Y0 + H - pl.y - ENFONCE) / H) * 100}%`,
             width: `${(LARGEUR / L) * 100}%`,
             animationDelay: `${300 + i * 160}ms`
           }}>
