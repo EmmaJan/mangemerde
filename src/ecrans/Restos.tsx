@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { classer, estCoupDeCoeur, pastilleDate } from '../domain/regles';
-import { Bouton, CarteSortie, EtatVide, Filtres, LigneResto } from '../ds';
+import { BasculeVue, Bouton, CarteSortie, EtatVide, Filtres, LigneResto } from '../ds';
 import { aller, useApp } from '../lib/app';
 import { useNotesGroupe } from '../lib/useNotesGroupe';
 import { placesPodium } from '../lib/usePodium';
@@ -13,6 +13,7 @@ export function Restos() {
   const { sorties, restos, aNoter } = useApp();
   const notes = useNotesGroupe();
   const [actifs, setActifs] = useState<string[]>([]);
+  const [onglet, setOnglet] = useState<'classement' | 'en-cours'>('classement');
 
   if (sorties.length === 0) {
     return (
@@ -44,26 +45,35 @@ export function Restos() {
     (regimesActifs.length === 0 || regimesActifs.includes(t.resto.regime)) &&
     (!actifs.includes(COUP_DE_COEUR) || estCoupDeCoeur(t.note)));
 
+  const nbEnCours = aNoter.length + enAttente.length;
+
   return (
     <>
       <h1 className="titre-1">Verdicts</h1>
-      <ANoter />
-      {enAttente.length > 0 && (
-        <section className="flex flex-col gap-(--space-2)">
-          <h2 className="titre-4">Les autres digèrent encore</h2>
-          {enAttente.map((s) => {
-            const { jour, mois } = pastilleDate(s.date);
-            return (
-              <SortieSupprimable key={s.id} sortie={s} nom={restos.find((r) => r.id === s.restaurantId)?.nom ?? ''}>
-                <button type="button" className="w-full text-left" onClick={() => aller(`sortie/${s.id}`)}>
-                  <CarteSortie jour={jour} mois={mois} nom={restos.find((r) => r.id === s.restaurantId)?.nom ?? ''} />
-                </button>
-              </SortieSupprimable>
-            );
-          })}
-        </section>
-      )}
-      {testes.length > 0 && (
+      <BasculeVue valeur={onglet} onChange={(v) => setOnglet(v as 'classement' | 'en-cours')} label="Verdicts"
+        options={[['classement', 'Classement'], ['en-cours', aNoter.length ? `En cours · ${aNoter.length}` : 'En cours']]} />
+      {onglet === 'en-cours' ? (
+        <>
+          <ANoter />
+          {enAttente.length > 0 && (
+            <section className="flex flex-col gap-(--space-2)">
+              <h2 className="titre-4">Les autres digèrent encore</h2>
+              {enAttente.map((s) => {
+                const { jour, mois } = pastilleDate(s.date);
+                return (
+                  <SortieSupprimable key={s.id} sortie={s} nom={restos.find((r) => r.id === s.restaurantId)?.nom ?? ''}>
+                    <button type="button" className="w-full text-left" onClick={() => aller(`sortie/${s.id}`)}>
+                      <CarteSortie jour={jour} mois={mois} nom={restos.find((r) => r.id === s.restaurantId)?.nom ?? ''} />
+                    </button>
+                  </SortieSupprimable>
+                );
+              })}
+            </section>
+          )}
+          {nbEnCours === 0 && <EtatVide titre="Rien sur le feu" texte="Toutes vos sorties sont révélées." />}
+          <BoutonSouvenir />
+        </>
+      ) : testes.length > 0 ? (
         <>
           <Filtres options={options} actifs={actifs} onChange={setActifs} />
           <p className="legende text-(--ink-muted)">
@@ -77,8 +87,9 @@ export function Restos() {
             ))}
           </div>
         </>
+      ) : (
+        <EtatVide titre="Rien de révélé" texte="Le classement arrive avec la première révélation." image="merde-en-attente" />
       )}
-      <BoutonSouvenir />
     </>
   );
 }
