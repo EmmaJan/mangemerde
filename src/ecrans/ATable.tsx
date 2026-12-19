@@ -101,7 +101,7 @@ export function ATable() {
       </div>
       <section className="affiche-panneau">
         <Macaron />
-        <div className="flex flex-1 flex-col justify-center gap-(--space-4)">
+        <div className="flex flex-1 flex-col justify-start gap-(--space-4)">
           <TableIllustration profils={profils} />
           <h1 className="affiche-titre">À table !</h1>
         </div>
