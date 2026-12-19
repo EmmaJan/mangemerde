@@ -56,12 +56,16 @@ export function TableIllustration({ profils }: { profils: Profil[] }) {
 /** Macaron « À vos notes ! », repris de l'affiche. */
 export function Macaron() {
   return (
-    <svg viewBox="628 512 320 292" className="affiche-macaron-svg" aria-hidden>
+    <svg viewBox="636 496 324 320" className="affiche-macaron-svg" aria-hidden>
       <g className="affiche-macaron-g">
-        <g dangerouslySetInnerHTML={{ __html: MACARON }} />
-        <text x="787" y="648" textAnchor="middle" className="affiche-macaron">
-          <tspan x="787">À VOS</tspan><tspan x="787" dy="44">NOTES !</tspan>
-        </text>
+        <g transform="rotate(-10 797.7 656.2)">
+          <g dangerouslySetInnerHTML={{ __html: MACARON }} />
+          <circle cx="797.7" cy="656.2" r="100" fill="none" stroke="#ffebc8" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" />
+          <text x="797.7" textAnchor="middle" className="affiche-macaron">
+            <tspan x="797.7" y="650">À VOS</tspan>
+            <tspan x="797.7" y="689">NOTES !</tspan>
+          </text>
+        </g>
       </g>
     </svg>
   );
