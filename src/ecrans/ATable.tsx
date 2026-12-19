@@ -100,8 +100,10 @@ export function ATable() {
         </button>
       </div>
       <section className="affiche-panneau">
-        <h1 className="sr-only">À table !</h1>
-        <div className="flex flex-1 items-center"><TableIllustration profils={profils} /></div>
+        <div className="flex flex-1 flex-col justify-evenly gap-(--space-3)">
+          <h1 className="affiche-titre">À table !</h1>
+          <TableIllustration profils={profils} />
+        </div>
         <div className="flex flex-col gap-(--space-3)">
           <p className="corps text-center text-(--ink-muted)">Aujourd'hui, avec {listePrenoms(profils.map((p) => p.prenom))}</p>
           <Bouton pleineLargeur onClick={() => setEtape('choix')}>Commencer à noter</Bouton>
