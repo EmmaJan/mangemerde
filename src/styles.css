@@ -282,9 +282,10 @@
 .mm-google { font-size: 0; text-align: center; }
 .mm-google::after { content: 'Google Maps'; font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.02em; }
 
-/* Le contenu des écrans remplit la largeur : les filtres se partagent la ligne (ils défilent encore s'ils sont trop nombreux). */
+/* Les filtres sont des pastilles à leur taille, alignées à gauche : ils ne doivent pas ressembler aux onglets. */
 .ecran .mm-filtres { max-width: none; }
-.ecran .mm-filtres > .mm-filtre { flex: 1 0 auto; justify-content: center; }
+.ecran .mm-filtre { min-height: 36px; padding: 0 var(--space-3); background: transparent; border: 1.5px solid var(--line-strong); font-size: 14px; }
+.ecran .mm-filtre-on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 
 /* Le contenu des écrans va d'un bord à l'autre (moins la marge de l'écran), quelle que soit la largeur du téléphone.
    Le design system plafonne ces composants à 358 ou 390 px : dans l'app, on lève ce plafond. */
@@ -380,3 +381,12 @@
 }
 @keyframes squelette { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .squelette { animation: none; } }
+
+/* Action principale d'un onglet : flottante, juste au-dessus de la barre d'onglets. */
+.action-flottante {
+  position: fixed; z-index: 19;
+  left: var(--space-4); right: var(--space-4);
+  bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + 80px);
+  max-width: calc(var(--largeur-ecran) - 2 * var(--space-4)); margin: 0 auto;
+}
+.action-flottante .mm-btn { box-shadow: 0 6px 18px rgb(20 53 33 / .18); }

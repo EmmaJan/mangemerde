@@ -94,7 +94,6 @@ function Liste({ liste }: { liste: Resto[] }) {
       )}
       {erreur && <Message ton="erreur">{erreur}</Message>}
       {options.length > 0 && <Filtres options={options} actifs={actifs} onChange={setActifs} />}
-      <Bouton variante="secondaire" icone="plus" pleineLargeur onClick={() => aller('ajouter')}>Ajouter un resto</Bouton>
       <div className="flex flex-col gap-(--space-2)">
         {affiches.map((r) => {
           const i = infosDe(infos, r);
@@ -108,6 +107,11 @@ function Liste({ liste }: { liste: Resto[] }) {
           );
         })}
         {affiches.length === 0 && <p className="corps text-(--ink-muted)">Rien ne mijote avec ces filtres.</p>}
+      </div>
+      {/* L'action principale de l'onglet, posée juste au-dessus de la barre d'onglets. */}
+      <div className="h-16 flex-none" aria-hidden />
+      <div className="action-flottante">
+        <Bouton icone="plus" pleineLargeur onClick={() => aller('ajouter')}>Ajouter un resto</Bouton>
       </div>
     </>
   );
