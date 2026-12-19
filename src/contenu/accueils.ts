@@ -16,7 +16,8 @@ const normaliser = (prenom: string) => prenom.normalize('NFD').replace(/[̀-ͯ]/
 export const roleDe = (p: Pick<Profil, 'prenom'>): Role => ROLES[normaliser(p.prenom)] ?? 'surprise';
 
 const COULEURS: Record<AvatarValeur['couleur'], string> = {
-  rose: 'le rose', orange: "l'orange", sauge: 'le vert sauge', sable: 'le sable', foret: 'le vert forêt'
+  rose: 'le rose', orange: "l'orange", sauge: 'le vert sauge', sable: 'le sable', foret: 'le vert forêt',
+  ciel: 'le bleu ciel', lavande: 'le lavande', moutarde: 'le moutarde', corail: 'le corail', menthe: 'le vert menthe'
 };
 const ACCESSOIRES: Record<AvatarValeur['accessoire'], string> = {
   classique: 'la merde classique', toque: 'une toque', casquette: 'une casquette', casque: 'un casque de vélo',

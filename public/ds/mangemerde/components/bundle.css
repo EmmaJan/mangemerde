@@ -457,3 +457,18 @@ textarea.mm-input { min-height: 120px; resize: vertical; }
 
 .mm-crotte-humeur { position: absolute; inset: 0; display: block; }
 .mm-crotte > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Cabine d'essayage */
+.mm-cabine { gap: var(--space-3); }
+.mm-cabine .mm-choixav-apercu { margin-bottom: var(--space-2); }
+.mm-cabine-pop { display: inline-block; transform-origin: 50% 90%; animation: mm-mascotte-pop 380ms cubic-bezier(.34,1.56,.64,1) both; }
+.mm-cabine-ligne { display: grid; grid-template-columns: 48px minmax(0,1fr) 48px; align-items: center; gap: var(--space-2); }
+.mm-cabine-fl { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--surface-raised); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: 0 1px 3px rgb(20 53 33 / .12); }
+.mm-cabine-fl:active { transform: scale(.92); }
+.mm-cabine-fl:focus-visible, .mm-cabine-de:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-gap), 0 0 0 calc(2px + var(--focus-largeur)) var(--focus-ring); }
+.mm-cabine-gauche { transform: scaleX(-1); }
+.mm-cabine-val { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--ink); }
+.mm-cabine-val .micro { color: var(--ink-muted); }
+.mm-cabine-nom { display: inline-flex; align-items: center; gap: 8px; font: 600 17px/22px var(--font-texte); white-space: nowrap; }
+.mm-cabine-pastille { display: block; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgb(20 53 33 / .25); }
+.mm-cabine-de { align-self: center; display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--cible-min); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--surface-container); color: var(--ink); font: 600 15px/20px var(--font-texte); cursor: pointer; }

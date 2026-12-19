@@ -180,3 +180,10 @@ update profiles set humeur = 'ravie' where id = auth.uid();   -- 1 ligne
 update profiles set humeur = 'extase' where id = auth.uid();  -- ERREUR attendue (humeur inconnue)
 reset role;
 reset request.jwt.claim.sub;
+-- 0014 couleurs en plus
+set role authenticated;
+set request.jwt.claim.sub = :M;
+update profiles set couleur = 'menthe' where id = auth.uid();   -- 1 ligne
+update profiles set couleur = 'fuchsia' where id = auth.uid();  -- ERREUR attendue (couleur inconnue)
+reset role;
+reset request.jwt.claim.sub;
