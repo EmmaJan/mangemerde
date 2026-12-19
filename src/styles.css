@@ -372,3 +372,11 @@
   .damier-carte { margin-top: var(--space-3); padding: var(--space-3); gap: var(--space-3); }
   .damier-sol > .damier { height: calc(2 * var(--case) + env(safe-area-inset-bottom)); }
 }
+
+/* Squelette : place d'une photo en cours d'envoi, qui scintille doucement. */
+.squelette {
+  background: linear-gradient(100deg, var(--surface-container) 30%, var(--surface-raised) 50%, var(--surface-container) 70%) 0 0 / 220% 100%;
+  animation: squelette 1.3s ease-in-out infinite;
+}
+@keyframes squelette { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .squelette { animation: none; } }

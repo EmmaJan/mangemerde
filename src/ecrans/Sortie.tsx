@@ -73,8 +73,10 @@ function Statuts({ d }: { d: DonneesSortie }) {
   );
 }
 
-export function BoutonPhoto({ sortieId, recharger, variante, libelle = 'Ajouter une photo' }: {
+export function BoutonPhoto({ sortieId, recharger, variante, libelle = 'Ajouter une photo', onEnvoi }: {
   sortieId: string; recharger: () => Promise<void>; variante: 'grand' | 'discret' | 'zone' | 'tuile'; libelle?: string;
+  /** Nombre de photos en cours d'envoi (0 à la fin), pour afficher des squelettes à leur place. */
+  onEnvoi?: (n: number) => void;
 }) {
   const { store } = useApp();
   const [envoi, setEnvoi] = useState(false);
@@ -83,13 +85,13 @@ export function BoutonPhoto({ sortieId, recharger, variante, libelle = 'Ajouter 
   async function envoyer(f: FileList | null) {
     const images = f ? Array.from(f).filter((x) => x.type.startsWith('image/')) : [];
     if (!images.length) return;
-    setEnvoi(true);
+    setEnvoi(true); onEnvoi?.(Math.min(images.length, 10));
     try {
       await ajouterPhotos(store, sortieId, images);
       store.signaler(sortieId);
     } finally {
-      setEnvoi(false);
-      void recharger();
+      await recharger();
+      setEnvoi(false); onEnvoi?.(0);
     }
   }
   async function surFichiers(e: React.ChangeEvent<HTMLInputElement>) {
@@ -141,7 +143,7 @@ export function BoutonPhoto({ sortieId, recharger, variante, libelle = 'Ajouter 
   );
 }
 
-export function Photos({ photos, profils, inclinees, recharger, ajout, croix }: {
+export function Photos({ photos, profils, inclinees, recharger, ajout, croix, enCours = 0 }: {
   photos: Photo[]; profils: Profil[]; inclinees?: boolean;
   /** Donné quand l'écran permet de gérer ses photos : toucher une de ses photos l'ouvre, avec « Supprimer ». */
   recharger?: () => Promise<void>;
@@ -149,11 +151,13 @@ export function Photos({ photos, profils, inclinees, recharger, ajout, croix }: 
   ajout?: React.ReactNode;
   /** Une croix sur mes photos pour les retirer d'un geste. */
   croix?: boolean;
+  /** Photos en cours d'envoi : autant de squelettes après la tuile d'ajout. */
+  enCours?: number;
 }) {
   const { moi, store } = useApp();
   const [ouverte, setOuverte] = useState<Photo | null>(null);
   const [retrait, setRetrait] = useState<string | null>(null);
-  if (photos.length === 0 && !ajout) return null;
+  if (photos.length === 0 && !ajout && enCours === 0) return null;
   async function retirer(id: string) {
     setRetrait(id);
     try { await store.supprimerPhoto(id); } finally { setRetrait(null); void recharger?.(); }
@@ -163,7 +167,12 @@ export function Photos({ photos, profils, inclinees, recharger, ajout, croix }: 
     <>
       <div className="-mx-(--space-4) flex snap-x gap-(--space-2) overflow-x-auto px-(--space-4) py-(--space-2)">
         {ajout && <div className="flex-none snap-start">{ajout}</div>}
+        {Array.from({ length: enCours }, (_, i) => (
+          <div key={`envoi-${i}`} className="squelette h-26 w-28 flex-none snap-start rounded-(--radius-md)" aria-hidden />
+        ))}
+        {enCours > 0 && <span className="sr-only" role="status">Envoi des photos en cours</span>}
         {photos.map((p, i) => {
+          if (p.enAttente) return <div key={p.id} className="squelette h-26 w-28 flex-none snap-start rounded-(--radius-md)" aria-hidden />;
           const autrice = profils.find((x) => x.id === p.userId)?.prenom;
           const gerable = recharger && peutSupprimerPhoto(p, moi.id);
           const image = (

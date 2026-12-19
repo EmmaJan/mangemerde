@@ -23,6 +23,7 @@ export function Noter({ id }: { id: string }) {
   const [b, setB] = useState<Brouillon | null>(null);
   const [mot, setMot] = useState(false);
   const [confirmer, setConfirmer] = useState(false);
+  const [envoiPhotos, setEnvoiPhotos] = useState(0);
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupee, setOccupee] = useState(false);
   const minuteur = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -145,10 +146,10 @@ export function Noter({ id }: { id: string }) {
             {d && (
               <section className="flex flex-col gap-(--space-2)" aria-label="Photos de la sortie">
                 {/* Sans photo : une grande zone. Dès la première, une rangée qui défile, avec « Ajouter » en tête. */}
-                {d.photos.length === 0
-                  ? <BoutonPhoto sortieId={d.sortie.id} recharger={rechargerSortie} variante="zone" libelle="Ajouter des photos" />
-                  : <Photos photos={d.photos} profils={profils} recharger={rechargerSortie} croix
-                      ajout={<BoutonPhoto sortieId={d.sortie.id} recharger={rechargerSortie} variante="tuile" />} />}
+                {d.photos.length === 0 && envoiPhotos === 0
+                  ? <BoutonPhoto sortieId={d.sortie.id} recharger={rechargerSortie} variante="zone" libelle="Ajouter des photos" onEnvoi={setEnvoiPhotos} />
+                  : <Photos photos={d.photos} profils={profils} recharger={rechargerSortie} croix enCours={envoiPhotos}
+                      ajout={<BoutonPhoto sortieId={d.sortie.id} recharger={rechargerSortie} variante="tuile" onEnvoi={setEnvoiPhotos} />} />}
               </section>
             )}
             <div className="grid grid-cols-2 gap-(--space-2)">
