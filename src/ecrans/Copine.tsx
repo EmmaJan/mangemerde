@@ -64,7 +64,10 @@ export function Copine({ id }: { id: string }) {
           : verdicts.map((v) => (
             <button key={v.resto.id} type="button" className="ligne-modif" onClick={() => aller(`resto/${v.resto.id}`)}>
               <span className="corps-fort une-ligne min-w-0">{v.resto.nom}</span>
-              <NoteMerdes valeur={v.note} taille={16} />
+              <span className="flex flex-none items-center gap-(--space-2)">
+                <NoteMerdes valeur={v.note} taille={16} />
+                <span className="corps-fort tabular-nums">{v.note.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}</span>
+              </span>
             </button>
           ))}
       </section>
