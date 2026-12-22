@@ -2,8 +2,6 @@
 
 On note ce qu'on mange, en crottes. Chacun note en secret, et les notes n'apparaissent qu'au moment où on les révèle ensemble, à table.
 
-<p align="center"><img src="docs/images/apercu.gif" alt="Aperçu animé : on glisse le doigt sur les crottes pour noter, puis les notes sont révélées" width="720"></p>
-
 ![Cinq écrans de MangeMerde : l'écran « À table », la notation, la révélation, le classement et la personnalisation de la mascotte](docs/images/banniere.png)
 
 MangeMerde est une PWA privée, réservée à un petit groupe sur invitation. On l'installe sur l'écran d'accueil de l'iPhone. Elle tourne sur React, TypeScript, Supabase et Google Places, avec son propre design system.
