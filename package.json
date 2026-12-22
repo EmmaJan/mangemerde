@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "sync-ds": "node scripts/sync-ds.mjs"
+    "sync-ds": "node scripts/sync-ds.mjs",
+    "sql": "node scripts/tout-en-un.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
@@ -38,5 +39,6 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "description": "PWA pour noter les restos en crottes, à l'aveugle, puis révéler les notes ensemble."
 }

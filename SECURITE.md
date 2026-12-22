@@ -16,8 +16,8 @@ Audit du 13 décembre 2026, sur le code de ce dépôt et sur le projet Supabase 
 - Toutes les tables ont des règles d'accès (RLS). Elles sont réservées aux 3 profils du groupe.
 - Les notes des autres ne quittent pas le serveur avant la révélation.
 - Les droits sont donnés colonne par colonne : on ne peut écrire que ce que l'app écrit. Sans compte (rôle `anon`), aucune table n'est accessible.
-- Une note validée est définitive : elle ne change ni de valeurs, ni de resto, ni d'autrice. L'heure de validation est celle du serveur.
-- La date d'une sortie n'est jamais dans le futur. « Révéler quand même » passe par une fonction qui vérifie les 2 notes sur 3.
+- Une note validée ne change ni de resto ni d'autrice, et ne revient jamais en brouillon. Ses valeurs se modifient tant que personne n'a révélé la sortie, puis elles sont définitives. L'heure de validation est celle du serveur.
+- La date d'une sortie n'est jamais dans le futur. La révélation n'est jamais automatique : elle passe par une fonction qui vérifie que celle qui révèle a noté et qu'au moins 2 notes sur 3 sont validées.
 - Les textes ont une longueur maximale, aussi bien en base que dans les champs :
 
   | Champ | Longueur max |

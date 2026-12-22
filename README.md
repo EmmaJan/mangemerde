@@ -1,111 +1,139 @@
 # MangeMerde
 
-L'app privée d'Emma, Mélanie et DD pour noter les restos végé et vegan où elles vont ensemble.
-PWA en React, TypeScript et Vite, avec Supabase pour les données. Le design system vient de l'artefact « MangeMerde — Design System », thème Brique.
+On note ce qu'on mange, en crottes. Chacun note en secret, et les notes n'apparaissent qu'au moment où on les révèle ensemble, à table.
 
-## Où on en est
+![Cinq écrans de MangeMerde : l'écran « À table », la notation, la révélation, le classement et la personnalisation de la mascotte](docs/images/banniere.png)
 
-**Les 4 lots du MVP** : le parcours À table, la liste « À tester » avec « On va où ? », la fiche, le classement, la carte, le profil, et l'arrivée de DD le jour de la surprise.
+MangeMerde est une PWA privée, réservée à un petit groupe sur invitation. On l'installe sur l'écran d'accueil de l'iPhone. Elle tourne sur React, TypeScript, Supabase et Google Places, avec son propre design system.
 
-| Écran | Ce qui marche |
+[Essayer la démo en local](#essayer-la-démo) · [Mise en place](docs/INSTALLATION.md) · [Sécurité](SECURITE.md)
+
+## L'idée
+
+Une note sur cinq étoiles ne dit pas grand-chose d'un dîner. Ici, l'unité est la crotte. L'échelle va d'« Immangeable » à « Merde, c'était bon », et elle donne son nom à l'app.
+
+Le plus important est ailleurs. Quand on note un resto à plusieurs, la première note entendue influence les suivantes. Alors personne ne voit celle des autres avant la révélation. On note chacun de son côté, puis quelqu'un touche « Révéler les notes » et tout le monde découvre le verdict en même temps.
+
+## Le parcours
+
+| | |
 |---|---|
-| Connexion | Code à 6 chiffres par e-mail (OTP Supabase). En démo, on choisit son prénom. |
-| Rond « À table » | Ouvre la sortie du jour s'il y en a une, sinon l'écran « À table ! ». Une pastille s'affiche quand une note t'attend. |
-| À table ! | Sortie du jour avec les 3, recherche Google Places, liste « À tester », choix Végé/Vegan quand Google ne classe pas le lieu. « C'est ici » crée la sortie. |
-| Sortie en cours | Photos (compressées à 1600 px et envoyées par une file qui réessaie), avancée de chacune, « Noter ce resto ». |
-| Noter | 6 critères (localisation facultative), un mot facultatif, ce qui manque, confirmation avant validation. Le brouillon est gardé sur le téléphone puis envoyé. |
-| Attente | « Plus que DD », notes cachées, « Révéler quand même » dès 2 notes sur 3. |
-| Révélation | Bascule en direct chez les 3 (compte à rebours, « Voir tout de suite »), notes côte à côte, distinction, commentaires. Celle qui rouvre la sortie plus tard voit aussi le compte à rebours. |
-| À tester, vue Liste | Note Google, prix et ouverture rechargés depuis Google, idée de qui, filtres par ville et « Ouvert maintenant ». « À noter » en tête. |
-| À tester, vue Cartes | « On va où ? » : votre liste d'abord, puis des suggestions Google végé ou vegan de la ville. La pile est refaite à chaque ouverture. Une suggestion choisie entre dans « À tester ». |
-| Ajouter un resto | Recherche Google (« Déjà là », « Rien trouvé »), puis régime Végé/Vegan obligatoire, cuisine et « Pourquoi le tester ? » facultatifs. |
-| Hors ligne | Pendant une sortie, « Pas de réseau » : la note et les photos partent dès qu'il revient. |
-| Nos restos | Classement du meilleur au pire, filtres ville, Végé, Vegan et Coup de cœur. Les sorties en attente des autres à part. |
-| Fiche | Y aller à vélo (Google Maps ou Plans, retenu dans le profil), vos notes, vos plats, vos mots ; pour un resto à tester, l'idée et le « pourquoi ». Infos Google. |
-| Fermé définitivement | Google le dit fermé : « Retirer » ou « Garder ». Un resto déjà testé ne se retire jamais. |
-| Carte | Repères des restos testés (avec la note) et à tester, filtres, fiche courte et itinéraire vélo. Il faut la clé Google Maps : en démo, la carte ne s'affiche pas. |
-| Moi | Avatar (une couleur par amie) et app pour le vélo. |
-| Installer | Sur iPhone dans Safari : les 3 étapes pour mettre l'app sur l'écran d'accueil, ou « Continuer dans Safari ». |
-| Connexion | Page animée (la mascotte sort de son assiette et fait coucou). On entre son **code d'invitation** (8 caractères, ou le QR code), puis « Plus de code » propose Face ID ou Touch ID selon l'iPhone. Aucun e-mail n'est envoyé. |
-| Codes d'invitation | Emma (admin) crée le code de chacune dans Moi > Codes d'invitation, avec un QR code à faire scanner. Un code sert une fois ; en créer un nouveau désactive l'ancien. Le compte se crée tout seul à la première connexion. |
-| Accueil | Une fois, et différent pour chacune. Emma : son avatar, puis « Avant le jour J » (compte de DD prêt, Mélanie passée ou non, souvenirs ajoutés). Mélanie : l'avatar qu'Emma lui a gardé, « Motus » pour garder le secret, puis la visite guidée. DD : l'avatar qu'on lui a gardé, la visite guidée, ses souvenirs et la sortie du jour. Les textes sont dans `src/contenu/accueils.ts`. |
-| Souvenirs | Emma ajoute les restos faits avant l'app (Nos restos > Ajouter un souvenir, avec la date). À la fin de l'accueil, « Vos souvenirs » les liste à noter et ouvre la sortie du jour. Une sortie n'est jamais dans le futur. |
+| **À table** | Un bouton au centre de la barre ouvre la sortie du jour. On choisit le resto dans sa liste « À tester » ou par une recherche Google. |
+| **Noter** | Six critères, de 1 à 5 crottes. On glisse le doigt sur les crottes, la mascotte change d'humeur avec la note. Des photos s'ajoutent juste avant de valider. |
+| **Attendre** | On voit qui a noté, jamais ce qu'elle a mis. Tant que les notes ne sont pas révélées, on peut encore modifier la sienne. |
+| **Révéler** | Rien ne se révèle tout seul. Quand au moins deux notes sur trois sont validées, quelqu'un lance la révélation, en direct sur tous les téléphones. |
+| **Garder** | Le classement met en avant les trois meilleurs restos, avec un podium. On y trouve aussi une carte, un album photo et le profil de chacun. |
 
-## Le jour de la surprise
+<table>
+  <tr>
+    <td><img src="docs/images/noter.png" alt="Notation en crottes, critère par critère" width="240"></td>
+    <td><img src="docs/images/attente.png" alt="Les trois ont noté, les notes restent cachées" width="240"></td>
+    <td><img src="docs/images/revelation.png" alt="La révélation : la note du groupe et le détail par critère" width="240"></td>
+  </tr>
+</table>
 
-1. Avant : créer les 3 comptes (sans e-mail d'invitation), lancer `supabase/profils.sql`, mettre l'app en ligne.
-2. Emma et Mélanie se connectent, passent l'accueil et choisissent leur avatar. Emma ajoute les souvenirs.
-3. Au resto : Emma touche le rond « À table » et choisit le resto ; la sortie du jour est créée.
-4. Emma ouvre Moi > Codes d'invitation > DD > Nouveau code. DD scanne le QR code, installe l'app, tape son code (il s'affiche aussi sur l'écran d'installation), choisit Face ID ou Touch ID et arrive sur « Salut DD ».
+## Choix de conception
 
-En démo, les restos sont inventés (Le Comptoir des Pois, Feuille de Chou…) : la démo ne prête ni note ni horaires à de vrais restos.
+**Le secret est tenu par la base, pas par l'interface.** Postgres n'envoie pas au téléphone la note d'une autre personne avant la révélation. Même en lisant le trafic réseau, on ne peut pas tricher. C'est aussi la base qui vérifie qu'une note révélée ne bouge plus.
 
-## Version en ligne et mode démo
+**Chaque règle produit est écrite deux fois.** Une fois en TypeScript dans `src/domain/regles.ts`, pour l'interface, testée avec Vitest. Une fois en SQL dans `supabase/migrations`, pour le serveur, avec des tests qui tournent sur un Postgres local (`supabase/tests/regles.sql`).
 
-L'app utilise toujours la vraie base Supabase, en ligne comme sur ton ordinateur (`npm run dev`).
+**Pas de compte, pas de mot de passe.** On entre avec un code d'invitation à usage unique, puis Face ID ou Touch ID (passkey). La base ne garde que l'empreinte des codes.
 
-Pour essayer sans toucher la vraie base, lance le mode démo : les données restent dans le navigateur. Il ne marche qu'en local, jamais sur la version en ligne.
+**Google sert à l'affichage, pas au stockage.** Seul l'identifiant du lieu (`place_id`) est enregistré. La note Google, les horaires et les photos se rechargent à chaque visite. Seule exception : les coordonnées restent 30 jours sur le téléphone, pour que la carte tienne si le quota Google est atteint.
+
+**Pensée pour un vieil iPhone.** Tout est conçu pour 390 px de large et tient à 375 px (iPhone X, iOS 16.4 et plus). La note est gardée sur le téléphone tant que le réseau ne revient pas, et les photos partent dans une file qui réessaie.
+
+**Ni notification, ni pub, ni classement entre personnes.** Le seul classement porte sur les restos.
+
+## Design system
+
+L'interface utilise uniquement le design system MangeMerde, thème Brique. Il comprend les couleurs, la typo (Asphalt, Fraunces, Rubik), les composants et la mascotte. Celle-ci a dix humeurs, huit chapeaux et dix couleurs, et chacun compose la sienne dans une « cabine d'essayage ».
+
+Le design system est servi depuis `public/ds/mangemerde` et typé dans `src/ds/`. On ne le modifie pas à la main : `npm run sync-ds -- /chemin/vers/project` recopie la version publiée.
+
+<table>
+  <tr>
+    <td><img src="docs/images/a-table.png" alt="Écran « À table » : les mascottes autour de la table" width="240"></td>
+    <td><img src="docs/images/verdicts.png" alt="Classement avec le podium des trois meilleurs restos" width="240"></td>
+    <td><img src="docs/images/cabine.png" alt="Cabine d'essayage de la mascotte : chapeau, tête, couleur" width="240"></td>
+  </tr>
+</table>
+
+## Architecture
+
+```mermaid
+flowchart LR
+  T[PWA React<br/>iPhone] -- notes, photos, sorties --> S[(Supabase<br/>Postgres + RLS)]
+  T -- recherche, infos des lieux --> G[Google Places]
+  T -- code d'invitation --> F[Fonction<br/>connexion-invitation]
+  F --> S
+  S -- révélation en direct --> T
+```
+
+| Couche | Outils |
+|---|---|
+| Interface | React 18, TypeScript, Vite 8, Tailwind 4, vite-plugin-pwa |
+| Données | Supabase : Postgres avec règles d'accès par ligne et par colonne, stockage des photos, temps réel |
+| Connexion | Fonction Supabase (Deno) pour les codes d'invitation, passkeys |
+| Lieux | Google Maps JavaScript API et Places API (New) |
+| Tests | Vitest pour les règles et les utilitaires, tests SQL sur Postgres local |
+| Mise en ligne | Vercel, avec un workflow GitHub qui garde la base éveillée |
+
+## Essayer la démo
+
+Le mode démo garde toutes les données dans le navigateur, avec des restos inventés. Il ne touche jamais à la vraie base et ne fonctionne qu'en local.
 
 ```sh
 npm install
 npm run demo
 ```
 
-Ouvre trois onglets sur l'adresse affichée et choisis une amie par onglet. Les onglets se préviennent entre eux : on peut jouer une sortie complète, révélation en direct comprise. « Moi » permet de changer d'amie ou de remettre la démo à zéro.
-
-## Brancher Supabase
-
-1. Crée un projet Supabase (offre gratuite).
-2. Dans l'éditeur SQL, colle et exécute `supabase/tout-en-un.sql` (toutes les migrations d'un coup).
-3. Authentication > Sign In / Providers : désactive les inscriptions publiques. Aucun réglage d'e-mail n'est nécessaire : la connexion passe par les codes d'invitation.
-4. Authentication > Configuration > Passkeys : active les passkeys (bêta) et renseigne le domaine de l'app. Sans ça, la création échoue et l'app reste au code par e-mail sur ce téléphone.
-5. Remplace les 3 adresses dans `supabase/profils.sql` et exécute-le. Les comptes se créent à la première connexion ; l'adresse ne sert qu'à les identifier, aucun e-mail n'est envoyé.
-6. Déploie la fonction `supabase/functions/connexion-invitation` (sans vérification JWT), marque l'admin (`update profiles set admin = true where prenom = 'Emma'`), puis crée les codes : `select nouveau_code_invitation('Emma');`.
-7. Copie `.env.example` en `.env` et renseigne l'URL et la clé `anon` du projet (Project Settings > API).
-
-Les règles produit sont appliquées par Postgres, pas seulement par l'app :
-
-- une note des autres n'est envoyée au téléphone qu'une fois révélée pour toi ;
-- une note validée ne change plus (seul un commentaire peut s'ajouter s'il n'y en avait pas) ;
-- « Révéler quand même » passe par une fonction qui vérifie les 2 notes sur 3 ;
-- tout est réservé aux 3 profils du groupe.
-
-`supabase/tests/lancer.sh` rejoue ces règles sur un Postgres local.
-
-## Brancher Google Places
-
-Dans Google Cloud, active « Maps JavaScript API » et « Places API (New) » (recherche, détails, photos et suggestions passent par là), crée une clé restreinte à ton domaine (et à `localhost` pour le développement), pose une alerte de budget, puis renseigne `VITE_GOOGLE_MAPS_KEY` ou `GOOGLE_MAPS_KEY` (les deux noms marchent). Après tout changement de variable dans Vercel, il faut redéployer. Sans clé, la recherche le dit ; seul le mode démo local a une liste fictive. Seul le `place_id` est stocké.
-
-## Mettre en ligne
-
-Vercel ou Netlify : importe le dépôt, commande `npm run build`, dossier `dist`, et les variables de `.env` dans les réglages du projet.
-
-Le workflow `.github/workflows/garder-supabase-eveille.yml` appelle la base une fois par jour pour qu'elle ne soit pas mise en pause. Il lui faut les secrets `SUPABASE_URL` et `SUPABASE_ANON_KEY` dans le dépôt.
-
-## Sécurité
-
-Voir [SECURITE.md](SECURITE.md) : ce qui protège l'app, l'audit du 13 décembre 2026 et les réglages à faire à la main.
-
-## Organisation du code
-
-```
-public/ds/mangemerde/   le design system tel que publié (tokens, bundle, assets, polices)
-src/ds/                 chargement du bundle et composants typés
-src/domain/regles.ts    règles du cadrage (moyennes, distinctions, révélation), testées
-src/data/               accès aux données : demo.ts (navigateur), supabase.ts, places.ts
-src/lib/                navigation, contexte de l'app, sortie en direct, photos
-src/ecrans/             un fichier par écran
-supabase/               schéma, règles d'accès, profils, tests SQL
-```
-
-Mettre à jour le design system : exporte le dossier `project/` de l'artefact, puis `npm run sync-ds -- /chemin/vers/project`.
+Ouvre trois onglets sur l'adresse affichée et choisis une personne par onglet. Les onglets communiquent entre eux : on peut jouer une sortie complète, révélation en direct comprise. La carte et la recherche Google demandent une clé et ne s'affichent pas en démo.
 
 ## Commandes
 
 ```sh
 npm run dev        # serveur de développement, sur la vraie base
 npm run demo       # serveur de développement en mode démo
-npm test           # tests des règles
+npm test           # tests Vitest
 npm run typecheck  # TypeScript
 npm run build      # version de production (PWA)
+npm run sql        # regroupe les migrations dans supabase/tout-en-un.sql
+npm run sync-ds    # met à jour le design system
 ```
+
+Les règles côté serveur se testent sur un Postgres local :
+
+```sh
+PSQL="psql -h localhost -U postgres" sh supabase/tests/lancer.sh
+```
+
+Les lignes marquées `-- ERREUR attendue` doivent échouer, et seulement elles.
+
+## Organisation du code
+
+```
+src/
+  ecrans/          un fichier par écran
+  domain/          règles produit, testées (regles.ts)
+  data/            accès aux données : demo.ts (navigateur), supabase.ts, places.ts
+  lib/             navigation, contexte de l'app, sortie en direct, photos, hooks
+  ds/              chargement du design system et composants typés
+  contenu/         textes d'accueil
+public/ds/         design system publié (tokens, composants, assets, polices)
+supabase/
+  migrations/      schéma, règles d'accès et fonctions, dans l'ordre
+  functions/       fonction de connexion par code d'invitation
+  tests/           tests SQL des règles
+docs/              mise en place et images du README
+```
+
+## Mise en place et sécurité
+
+- [docs/INSTALLATION.md](docs/INSTALLATION.md) : brancher Supabase et Google, mettre en ligne.
+- [SECURITE.md](SECURITE.md) : ce qui protège l'app et les réglages à faire à la main.
+
+---
+
+Conçue, designée et développée par [Emma Jan](https://emma-loves-users.com).
