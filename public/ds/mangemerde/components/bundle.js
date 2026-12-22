@@ -307,7 +307,7 @@ function Mouvement(p){var k=R.useState(0),cle=k[0],setCle=k[1], cr=R.useState(7)
     ['Compter','La note monte de 0 à sa valeur.',h(NoteChiffre,{key:cle,valeur:8.6,taille:'l',compte:true})],
     ['Sauter','La mascotte saute quand la note tombe.',h(Mascotte,{key:cle,note:8.6,taille:96,className:'mm-saut'})],
     ['Arriver en cascade','Les lignes arrivent l’une après l’autre.',h('div',{key:cle,className:'mm-mvt-cascade'},['Plats','Ambiance','Service'].map(function(t,i){return h('div',{key:t,className:'mm-mvt-ligne mm-cascade corps-fort',style:{animationDelay:'calc('+i+' * var(--duree-decalage))'}},t);}))],
-    ['Valider','Le badge d’une copine qui a noté.',h(StatutCopine,{key:cle,nom:'DD',etat:'masquee',avatar:{accessoire:'beret',couleur:'orange'}})],
+    ['Valider','Le badge d’une copine qui a noté.',h(StatutCopine,{key:cle,nom:'Zoé',etat:'masquee',avatar:{accessoire:'beret',couleur:'orange'}})],
     ['Secouer','Un code faux ou une erreur.',h(Message,{key:cle,ton:'erreur',titre:'Ce code ne marche pas.'})],
     ['Poser une photo','La photo se pose avec un léger tour.',h('div',{key:cle,className:'mm-mvt-photo mm-pose',style:{'--rot':'-3deg'}})]];
   return h('div',{className:'mm-mvt'},

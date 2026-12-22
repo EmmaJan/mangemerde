@@ -3,8 +3,8 @@
 -- Remplace les adresses, puis exécute dans l'éditeur SQL.
 insert into public.invitations (email, prenom, avatar, couleur) values
   ('ADRESSE_EMMA', 'Emma', 'lunettes', 'rose'),
-  ('ADRESSE_MELANIE', 'Mélanie', 'toque', 'sauge'),
-  ('ADRESSE_DD', 'DD', 'beret', 'orange')
+  ('ADRESSE_LOU', 'Lou', 'toque', 'sauge'),
+  ('ADRESSE_DD', 'Zoé', 'beret', 'orange')
 on conflict (email) do nothing;
 
 -- Comptes déjà créés avant cette étape.

@@ -1,18 +1,18 @@
 // L'accueil de chacune. Les textes sont ici, en un seul endroit, pour être réécrits facilement.
 // Chacune a un rôle, qui décide des écrans qu'elle voit :
 // - creatrice (Emma) : elle a fait l'app, elle prépare le jour J. Pas de visite guidée.
-// - complice (Mélanie) : elle est dans la confidence. Visite guidée, et la consigne de garder le secret.
-// - surprise (DD) : elle découvre tout au resto. Visite guidée, puis ses souvenirs et la sortie du jour.
+// - complice (Lou) : elle est dans la confidence. Visite guidée, et la consigne de garder le secret.
+// - surprise (Zoé) : elle découvre tout au resto. Visite guidée, puis ses souvenirs et la sortie du jour.
 import type { AvatarValeur } from '../ds';
 import type { Profil } from '../data';
 
 export type Role = 'creatrice' | 'complice' | 'surprise';
 
-const ROLES: Record<string, Role> = { emma: 'creatrice', melanie: 'complice', mel: 'complice', dd: 'surprise', audrey: 'surprise' };
+const ROLES: Record<string, Role> = { emma: 'creatrice', lou: 'complice', zoe: 'surprise' };
 
 const normaliser = (prenom: string) => prenom.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
-/** Rôle d'après le prénom ; une inconnue est accueillie comme DD. */
+/** Rôle d'après le prénom ; une inconnue est accueillie comme Zoé. */
 export const roleDe = (p: Pick<Profil, 'prenom'>): Role => ROLES[normaliser(p.prenom)] ?? 'surprise';
 
 const COULEURS: Record<AvatarValeur['couleur'], string> = {

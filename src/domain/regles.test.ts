@@ -53,39 +53,39 @@ describe('distinctions et humeur', () => {
 });
 
 describe('révélation', () => {
-  const membres = ['emma', 'mel', 'dd'];
+  const membres = ['emma', 'lou', 'zoe'];
   const s = (userId: string, validee: boolean) => ({ userId, validee, nbCriteres: validee ? 5 : 2 });
 
   it('rien tant que les 3 n’ont pas validé', () => {
-    const e = etatRevelation('emma', membres, [s('emma', true), s('mel', false), s('dd', false)], null);
-    expect(e).toMatchObject({ revelee: false, complete: false, peutRevelerQuandMeme: false, manquantes: ['mel', 'dd'] });
+    const e = etatRevelation('emma', membres, [s('emma', true), s('lou', false), s('zoe', false)], null);
+    expect(e).toMatchObject({ revelee: false, complete: false, peutRevelerQuandMeme: false, manquantes: ['lou', 'zoe'] });
   });
 
   it('révéler quand même dès 2 sur 3', () => {
-    const st = [s('emma', true), s('mel', true), s('dd', false)];
+    const st = [s('emma', true), s('lou', true), s('zoe', false)];
     expect(etatRevelation('emma', membres, st, null).peutRevelerQuandMeme).toBe(true);
-    expect(etatRevelation('dd', membres, st, null).peutRevelerQuandMeme).toBe(false);
+    expect(etatRevelation('zoe', membres, st, null).peutRevelerQuandMeme).toBe(false);
   });
   it('ma note validée se modifie jusqu\'à la révélation', () => {
-    const deux = [s('emma', true), s('mel', true), s('dd', false)];
+    const deux = [s('emma', true), s('lou', true), s('zoe', false)];
     expect(etatRevelation('emma', membres, deux, null).peutModifierMaNote).toBe(true);
     expect(etatRevelation('emma', membres, deux, '2026-12-19T20:00:00Z').peutModifierMaNote).toBe(false);
-    expect(etatRevelation('dd', membres, deux, null).peutModifierMaNote).toBe(false);
+    expect(etatRevelation('zoe', membres, deux, null).peutModifierMaNote).toBe(false);
   });
 
 
   it('après « Révéler quand même », celle qui n’a pas noté ne voit rien', () => {
-    const st = [s('emma', true), s('mel', true), s('dd', false)];
+    const st = [s('emma', true), s('lou', true), s('zoe', false)];
     const le = '2026-12-13T20:00:00Z';
     expect(etatRevelation('emma', membres, st, le).revelee).toBe(true);
-    expect(etatRevelation('dd', membres, st, le).revelee).toBe(false);
-    expect(etatRevelation('dd', membres, [...st.slice(0, 2), s('dd', true)], le).revelee).toBe(true);
+    expect(etatRevelation('zoe', membres, st, le).revelee).toBe(false);
+    expect(etatRevelation('zoe', membres, [...st.slice(0, 2), s('zoe', true)], le).revelee).toBe(true);
   });
 
   it('les 3 ont validé : rien de révélé tant que personne n\'appuie', () => {
-    const e = etatRevelation('mel', membres, membres.map((m) => s(m, true)), null);
+    const e = etatRevelation('lou', membres, membres.map((m) => s(m, true)), null);
     expect(e).toMatchObject({ revelee: false, complete: true, peutRevelerQuandMeme: true, peutModifierMaNote: true });
-    const apres = etatRevelation('mel', membres, membres.map((m) => s(m, true)), '2026-12-19T21:00:00Z');
+    const apres = etatRevelation('lou', membres, membres.map((m) => s(m, true)), '2026-12-19T21:00:00Z');
     expect(apres).toMatchObject({ revelee: true, peutRevelerQuandMeme: false, peutModifierMaNote: false });
   });
 });
@@ -99,7 +99,7 @@ describe('dates et textes', () => {
   });
 
   it('prénoms et initiales', () => {
-    expect(listePrenoms(['Emma', 'Mélanie', 'DD'])).toBe('Emma, Mélanie et DD');
+    expect(listePrenoms(['Emma', 'Lou', 'Zoé'])).toBe('Emma, Lou et Zoé');
     expect(initiale('Le Potager de Charlotte')).toBe('P');
     expect(initiale("L'Abattoir")).toBe('A');
   });
@@ -146,11 +146,11 @@ describe('gestion', () => {
   });
   it('le pourquoi appartient à celle qui a proposé le resto', () => {
     expect(peutChangerPourquoi({ ajoutePar: 'emma' }, 'emma')).toBe(true);
-    expect(peutChangerPourquoi({ ajoutePar: 'emma' }, 'dd')).toBe(false);
+    expect(peutChangerPourquoi({ ajoutePar: 'emma' }, 'zoe')).toBe(false);
   });
   it('on ne supprime que ses photos déjà envoyées', () => {
     expect(peutSupprimerPhoto({ userId: 'emma' }, 'emma')).toBe(true);
-    expect(peutSupprimerPhoto({ userId: 'mel' }, 'emma')).toBe(false);
+    expect(peutSupprimerPhoto({ userId: 'lou' }, 'emma')).toBe(false);
     expect(peutSupprimerPhoto({ userId: 'emma', enAttente: true }, 'emma')).toBe(false);
   });
 });

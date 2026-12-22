@@ -48,15 +48,15 @@ function base0(): Base {
     version: 7,
     profils: [
       { id: 'emma', prenom: 'Emma', avatar: { accessoire: 'couronne', couleur: 'rose' }, appVelo: null, accueillie: false, admin: true, surnom: null, platTotem: null, sansMoi: [] },
-      { id: 'mel', prenom: 'Mélanie', avatar: { accessoire: 'toque', couleur: 'sauge' }, appVelo: null, accueillie: false, admin: false, surnom: null, platTotem: null, sansMoi: [] },
-      { id: 'dd', prenom: 'DD', avatar: { accessoire: 'viking', couleur: 'orange' }, appVelo: null, accueillie: false, admin: false, surnom: null, platTotem: null, sansMoi: [] }
+      { id: 'lou', prenom: 'Lou', avatar: { accessoire: 'toque', couleur: 'sauge' }, appVelo: null, accueillie: false, admin: false, surnom: null, platTotem: null, sansMoi: [] },
+      { id: 'zoe', prenom: 'Zoé', avatar: { accessoire: 'viking', couleur: 'orange' }, appVelo: null, accueillie: false, admin: false, surnom: null, platTotem: null, sansMoi: [] }
     ],
     restos: [
-      r('demo-pois', 'mel'),
+      r('demo-pois', 'lou'),
       r('demo-haricot', 'emma'),
-      r('demo-lentille', 'dd'),
-      r('demo-radis', 'dd', 'Leur brunch du dimanche a l’air fou.'),
-      r('demo-ancien', 'mel')
+      r('demo-lentille', 'zoe'),
+      r('demo-radis', 'zoe', 'Leur brunch du dimanche a l’air fou.'),
+      r('demo-ancien', 'lou')
     ],
     sorties: [],
     notes: [],

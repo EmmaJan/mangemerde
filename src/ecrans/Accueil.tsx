@@ -12,7 +12,7 @@ import { Cabine } from './Cabine';
 
 /**
  * Première ouverture, différente pour chacune (voir src/contenu/accueils.ts) :
- * Emma prépare le jour J, Mélanie garde le secret, DD découvre tout au resto.
+ * Emma prépare le jour J, Lou garde le secret, Zoé découvre tout au resto.
  * Vu une seule fois.
  */
 export function Accueil() {
@@ -55,7 +55,7 @@ export function Accueil() {
       onSouvenir={() => void terminer('souvenir')} onTerminer={() => void terminer()} />;
   }
   if (ecran === 'secret') {
-    return <Secret surprise={parNom('surprise')?.prenom ?? 'DD'} createrice={parNom('creatrice')?.prenom ?? 'Emma'} onContinuer={suivant} />;
+    return <Secret surprise={parNom('surprise')?.prenom ?? 'Zoé'} createrice={parNom('creatrice')?.prenom ?? 'Emma'} onContinuer={suivant} />;
   }
   return <Tuto etape={ecran} onSuivant={suivant} onPasser={() => void terminer()} erreur={erreur} />;
 }
@@ -110,7 +110,7 @@ function Preparation({ surprise, complice, erreur, onSouvenir, onTerminer }: {
   );
 }
 
-/** Mélanie : garder le secret jusqu'au resto. */
+/** Lou : garder le secret jusqu'au resto. */
 function Secret({ surprise, createrice, onContinuer }: { surprise: string; createrice: string; onContinuer: () => void }) {
   return (
     <main className="ecran">

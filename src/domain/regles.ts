@@ -152,7 +152,7 @@ export function pastilleDate(iso: string) {
   };
 }
 
-/** « Emma, Mélanie et DD » */
+/** « Emma, Lou et Zoé » */
 export function listePrenoms(prenoms: string[]): string {
   if (prenoms.length <= 1) return prenoms.join('');
   return `${prenoms.slice(0, -1).join(', ')} et ${prenoms[prenoms.length - 1]}`;

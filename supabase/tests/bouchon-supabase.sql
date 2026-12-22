@@ -14,8 +14,8 @@ grant usage on schema public to authenticated;
 alter default privileges in schema public grant all on tables to authenticated;
 insert into auth.users values
  ('00000000-0000-0000-0000-00000000000e','emma@x.fr'),
- ('00000000-0000-0000-0000-00000000000a','mel@x.fr'),
- ('00000000-0000-0000-0000-00000000000d','dd@x.fr'),
+ ('00000000-0000-0000-0000-00000000000a','lou@x.fr'),
+ ('00000000-0000-0000-0000-00000000000d','zoe@x.fr'),
  ('00000000-0000-0000-0000-0000000000ff','intrus@x.fr');
 
 -- Ce que Storage et Realtime fournissent, en version minimale.

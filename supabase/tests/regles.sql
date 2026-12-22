@@ -1,4 +1,4 @@
--- Scénario : Emma, Mélanie et DD notent Jah Jah. Les commentaires donnent le résultat attendu.
+-- Scénario : Emma, Lou et Zoé notent Jah Jah. Les commentaires donnent le résultat attendu.
 \set ON_ERROR_STOP 0
 \set E '\'00000000-0000-0000-0000-00000000000e\''
 \set M '\'00000000-0000-0000-0000-00000000000a\''
@@ -13,7 +13,7 @@ set request.jwt.claim.sub = :E;
 insert into restaurants (nom, regime) values ('Jah Jah', 'Vegan') returning nom;
 insert into visits (restaurant_id, date) select id, current_date from restaurants returning depuis_liste;
 insert into ratings (restaurant_id, plats, originalite, ambiance, service, prix) select id, 9,7,8,8,7 from restaurants;
--- valider incomplet doit échouer pour Mel
+-- valider incomplet doit échouer pour Lou
 set request.jwt.claim.sub = :M;
 insert into ratings (restaurant_id, plats) select id, 9 from restaurants;
 update ratings set validee_le = now() where user_id = auth.uid();   -- ERREUR attendue (incomplete)
@@ -27,7 +27,7 @@ update ratings set plats = 8 where user_id = auth.uid();            -- 1 ligne (
 update ratings set validee_le = null where user_id = auth.uid();    -- ERREUR attendue (ne se dévalide pas)
 update ratings set plats = null where user_id = auth.uid();         -- ERREUR attendue (incomplete)
 select reveler_quand_meme((select id from visits));                 -- ERREUR attendue (2 sur 3)
--- Mel complète et valide
+-- Lou complète et valide
 set request.jwt.claim.sub = :M;
 update ratings set originalite=9, ambiance=8, service=9, prix=8, validee_le = now() where user_id = auth.uid();
 select count(*) as mel_voit_avant_revel from ratings;               -- 1
@@ -74,20 +74,20 @@ select prenom, couleur from profiles where id = '00000000-0000-0000-0000-0000000
 -- codes d'invitation
 reset role;
 reset request.jwt.claim.sub;
-select length(public.nouveau_code_invitation('DD')) as longueur_code;          -- 9 (XXXX-XXXX), depuis l'éditeur SQL
-select code_hash is not null as empreinte, code_utilise_le is null as neuf from invitations where prenom = 'DD';
+select length(public.nouveau_code_invitation('Zoé')) as longueur_code;          -- 9 (XXXX-XXXX), depuis l'éditeur SQL
+select code_hash is not null as empreinte, code_utilise_le is null as neuf from invitations where prenom = 'Zoé';
 set role authenticated;
 set request.jwt.claim.sub = :M;
-select public.nouveau_code_invitation('DD');                                    -- ERREUR attendue (Mélanie n'est pas admin)
+select public.nouveau_code_invitation('Zoé');                                    -- ERREUR attendue (Lou n'est pas admin)
 select count(*) as mel_voit_invitations from public.etat_invitations();         -- 0
 reset role;
 update profiles set admin = true where prenom = 'Emma';
 set role authenticated;
 set request.jwt.claim.sub = :E;
-select length(public.nouveau_code_invitation('Mélanie')) as code_par_emma;     -- 9
+select length(public.nouveau_code_invitation('Lou')) as code_par_emma;     -- 9
 select prenom, a_un_code from public.etat_invitations();                         -- 4 lignes
 set role anon;
-select public.nouveau_code_invitation('DD');                                    -- ERREUR attendue (anon)
+select public.nouveau_code_invitation('Zoé');                                    -- ERREUR attendue (anon)
 reset role;
 
 -- une amie ne peut pas se donner le statut d'admin
@@ -127,11 +127,11 @@ select length(public.nouveau_code_invitation('Emma')) as code_sans_biais;     --
 -- 0009 gestion : corriger un resto, corriger ou supprimer une sortie, effacer ses photos
 set role authenticated;
 set request.jwt.claim.sub = :M;
-insert into restaurants (nom, regime, pourquoi) values ('Envie', 'Végé', 'Idée de Mel') returning nom;
+insert into restaurants (nom, regime, pourquoi) values ('Envie', 'Végé', 'Idée de Lou') returning nom;
 update restaurants set cuisine = 'Thaï', regime = 'Vegan' where nom = 'Envie';    -- 1 ligne
 set request.jwt.claim.sub = :E;
 update restaurants set cuisine = 'Lao' where nom = 'Envie';                       -- 1 ligne (toute membre)
-update restaurants set pourquoi = 'Pas ton idée' where nom = 'Envie';             -- ERREUR attendue (pourquoi de Mel)
+update restaurants set pourquoi = 'Pas ton idée' where nom = 'Envie';             -- ERREUR attendue (pourquoi de Lou)
 update restaurants set nom = 'Autre' where nom = 'Envie';                         -- ERREUR attendue (nom non modifiable)
 insert into visits (restaurant_id, date) select id, current_date from restaurants where nom = 'Envie';
 insert into ratings (restaurant_id, plats) select id, 6 from restaurants where nom = 'Envie';  -- brouillon d'Emma
